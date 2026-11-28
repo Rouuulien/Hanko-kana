@@ -125,7 +125,9 @@ test('écran à 120 Hz : Koï est redessinée au plus 60 fois par seconde', asyn
         }, 200);
       }),
   );
-  expect(images).toBeGreaterThan(30);
+  // Le plafond seul compte ; en bas, on vérifie juste que la boucle tourne (le WebKit de la CI, sans carte
+  // graphique, ne dessine qu'une vingtaine d'images par seconde).
+  expect(images).toBeGreaterThan(5);
   expect(images).toBeLessThanOrEqual(66);
 });
 
