@@ -1,5 +1,5 @@
 /* ---------- La nage de Koï, vue du dessus (bassin : src/ui/pond.js ; dessin : src/ui/koi.js) ----------
-   Simulation pure, sans DOM, réglée par une graine. Koï est une colonne souple de N segments :
+   Simulation pure, sans DOM, réglée par une graine. La carpe est une colonne souple de N segments :
    - le museau suit une trajectoire : flânerie lente, allures qui s'enchaînent, demi-tour avant les bords ;
    - la colonne de base suit le museau, chaque articulation tirée par la précédente : le corps épouse la trajectoire,
      la tête et les épaules restent raides ;
@@ -13,7 +13,8 @@ const N = 36;
 const SEG = 6;
 
 const AMAX = 0.07 * B; // amplitude latérale à la base de la queue, battement plein
-const KW = (2 * Math.PI) / (1.08 * B); // nombre d'onde : une onde d'environ une longueur de corps
+/** Nombre d'onde de la nage (rad par unité) : une onde d'environ une longueur de corps. */
+const KW = (2 * Math.PI) / (1.08 * B);
 
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -305,4 +306,4 @@ function bend(sp, k, pts, out, ox, oy) {
   return out;
 }
 
-export { B, N, SEG, bend, createSwim, restSwim, spineOf, stepSwim };
+export { B, KW, N, SEG, bend, createSwim, restSwim, spineOf, stepSwim };

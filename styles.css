@@ -386,14 +386,6 @@ button {
   transform-origin: 60px 150px;
   animation: kt-tail 1.6s ease-in-out infinite;
 }
-.koi-top .kt-l {
-  transform-origin: 40px 66px;
-  animation: kt-pec 2.4s ease-in-out infinite;
-}
-.koi-top .kt-r {
-  transform-origin: 80px 66px;
-  animation: kt-pec 2.4s ease-in-out infinite reverse;
-}
 .pond-k svg {
   transform-origin: 50% 40%;
   animation: kt-sway 1.6s ease-in-out infinite;
