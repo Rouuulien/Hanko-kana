@@ -92,28 +92,78 @@ for (const [w, h] of [
   [390, 844],
   [1440, 900],
 ])
-  test(`Koï reste toujours dans la fenêtre (${w}×${h})`, async ({ hanko }) => {
+  test(`Koï est dessinée dans la fenêtre (${w}×${h})`, async ({ hanko }) => {
     await hanko.page.setViewportSize({ width: w, height: h });
-    await hanko.open({ state: REAL });
-    const dehors = await hanko.page.evaluate(async () => {
-      const { at } = await import('./src/ui/pond.js');
-      const out = [];
-      for (let t = 0; t < 90; t += 0.25) {
-        const { x, y } = at(t, innerWidth, innerHeight);
-        if (x < innerWidth * 0.15 || x > innerWidth * 0.85 || y < innerHeight * 0.13 || y > innerHeight * 0.87)
-          out.push(t);
-      }
-      return out;
-    });
-    expect(dehors).toEqual([]);
+    const page = (await hanko.open({ state: REAL })).page;
+    const corps = page.locator('.pond .koi-top .kt-body');
+    await expect(corps).toHaveAttribute('d', /^M/);
+    await expect(page.locator('.pond .kt-shadow .kt-sh')).toHaveAttribute('d', /^M/);
+    const r = await corps.evaluate(e => e.getBoundingClientRect().toJSON());
+    const [cx, cy] = [r.x + r.width / 2, r.y + r.height / 2];
+    expect(cx).toBeGreaterThan(0);
+    expect(cx).toBeLessThan(w);
+    expect(cy).toBeGreaterThan(0);
+    expect(cy).toBeLessThan(h);
   });
+
+test('écran à 120 Hz : Koï est redessinée au plus 60 fois par seconde', async ({ hanko }) => {
+  const page = (await hanko.open({ state: REAL })).page;
+  await expect(page.locator('.pond .koi-top .kt-body')).toHaveAttribute('d', /^M/);
+  const images = await page.evaluate(
+    () =>
+      new Promise(fin => {
+        // requestAnimationFrame d'un écran à 120 Hz (téléphones Android, ordinateurs récents), posé après l'horloge
+        // de test ; la boucle du bassin le reprend dès sa prochaine image.
+        window.requestAnimationFrame = cb => setTimeout(() => cb(performance.now()), 1000 / 120);
+        window.cancelAnimationFrame = id => clearTimeout(id);
+        setTimeout(() => {
+          let n = 0;
+          const corps = document.querySelector('.pond .kt-body');
+          const obs = new MutationObserver(l => (n += l.length));
+          obs.observe(corps, { attributes: true, attributeFilter: ['d'] });
+          setTimeout(() => (obs.disconnect(), fin(n)), 1000);
+        }, 200);
+      }),
+  );
+  // Le plafond seul compte ; en bas, on vérifie juste que la boucle tourne (le WebKit de la CI, sans carte
+  // graphique, ne dessine qu'une vingtaine d'images par seconde).
+  expect(images).toBeGreaterThan(5);
+  expect(images).toBeLessThanOrEqual(66);
+});
+
+test('bassin masqué : la nage s’arrête, puis reprend là où Koï en était', async ({ hanko }) => {
+  const page = (await hanko.open({ state: REAL })).page;
+  const corps = page.locator('.pond .koi-top .kt-body');
+  const boite = () => page.locator('.pond-k').evaluate(e => e.style.transform);
+  await expect(corps).toHaveAttribute('d', /^M/);
+  await page.locator('.hero [data-act="lesson"]').click();
+  await expect(page.locator('body')).toHaveClass(/\bpond-off\b/);
+  await page.waitForTimeout(900); // fondu de sortie (700 ms) terminé : plus aucune image
+  const forme = await corps.getAttribute('d'),
+    place = await boite();
+  await page.waitForTimeout(400);
+  expect(await corps.getAttribute('d')).toBe(forme);
+  expect(await boite()).toBe(place);
+  // retour sur l'onglet : la première image reprend la pose figée, sans bond
+  const reprise = await page.evaluate(() => {
+    /** @type {HTMLElement} */ (document.querySelector('[data-act="quit"]')).click();
+    return /** @type {HTMLElement} */ (document.querySelector('.pond-k')).style.transform;
+  });
+  await expect(page.locator('body')).not.toHaveClass(/\bpond-off\b/);
+  expect(reprise).toBe(place);
+  await expect.poll(boite).not.toBe(place);
+});
 
 test('Réduire les animations : Koï ne nage pas', async ({ hanko }) => {
   await hanko.page.emulateMedia({ reducedMotion: 'reduce' });
   const page = (await hanko.open({ state: REAL })).page;
   const pos = () => page.locator('.pond-k').evaluate(e => e.style.transform);
-  const a = await pos();
+  const forme = () => page.locator('.pond .koi-top .kt-body').getAttribute('d');
+  const a = await pos(),
+    f = await forme();
   expect(a).not.toBe('');
+  expect(f).toMatch(/^M/);
   await page.waitForTimeout(300);
   expect(await pos()).toBe(a);
+  expect(await forme()).toBe(f);
 });

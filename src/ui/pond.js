@@ -1,50 +1,73 @@
 /* ---------- Le bassin : Koï, vue du dessus, nage derrière les onglets ----------
    Posé une seule fois hors de #app (que render() remplace à chaque affichage) : la nage ne repart jamais de zéro.
-   Trajectoire : une courbe de Lissajous (2:3) à l'échelle de la fenêtre, qui garde toujours Koï à l'écran. */
-import { koiTop } from './koi.js';
+   La nage est simulée (src/ui/swim.js), le dessin déformé à chaque image (src/ui/koi.js). La boucle s'arrête quand
+   le bassin est masqué et reprend là où Koï en était. « Réduire les animations » : Koï posée, immobile. */
+import { KOI_BOX, koiPaths, koiTop } from './koi.js';
+import { N, createSwim, restSwim, spineOf, stepSwim } from './swim.js';
 
-const PERIOD = 90; // secondes pour une boucle complète (trois passages d'environ 30 s)
-const AX = 0.34, // amplitudes : le centre de Koï reste entre 16 % et 84 % de la fenêtre
-  AY = 0.36;
 let pond = null,
-  fish = null,
+  box = null, // boîte qui suit Koï
+  shade = null, // calque de l'ombre au fond
+  clip = null, // découpe des taches et des écailles : le contour du corps
+  swim = null,
   on = true,
   timer = 0,
+  last = 0,
   fadeEnd = 0; // la nage continue pendant le fondu de sortie
+/** Chemins SVG de Koï, par clé de koiPaths(). */
+const paths = {};
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 
-/** Position et cap de Koï à l'instant t (secondes), pour une fenêtre W × H. */
-function at(t, W, H) {
-  const a = (2 * Math.PI * t) / PERIOD;
-  const x = W / 2 + W * AX * Math.sin(2 * a + 0.6),
-    y = H / 2 + H * AY * Math.sin(3 * a);
-  const dx = 2 * W * AX * Math.cos(2 * a + 0.6),
-    dy = 3 * H * AY * Math.cos(3 * a);
-  return { x, y, deg: (Math.atan2(dy, dx) * 180) / Math.PI + 90 }; // dessin tête en haut : +90°
+/** Dessine Koï dans l'état de nage `st`. */
+function draw(st) {
+  const ox = Math.round(st.chain[N]) - KOI_BOX / 2,
+    oy = Math.round(st.chain[N + 1]) - KOI_BOX / 2;
+  const P = koiPaths(st, spineOf(st), ox, oy);
+  for (const key in P) paths[key].setAttribute('d', P[key]);
+  clip.setAttribute('d', P.body);
+  box.style.transform = `translate3d(${ox}px, ${oy}px, 0)`;
+  // profondeur : plus Koï remonte, plus son ombre au fond s'écarte et pâlit
+  shade.style.transform = `translate(${(5 + 9 * st.deep).toFixed(1)}px, ${(9 + 11 * st.deep).toFixed(1)}px)`;
+  shade.style.opacity = (1 - 0.35 * st.deep).toFixed(2);
 }
-function place(t) {
-  const { x, y, deg } = at(t, innerWidth, innerHeight);
-  fish.style.transform = `translate(${x - fish.offsetWidth / 2}px, ${y - fish.offsetHeight / 2}px) rotate(${deg}deg)`;
-}
-function tick() {
+function tick(now) {
   timer = 0;
-  if (still.matches) return place(PERIOD * 0.15); // immobile, à une place fixe
-  place(performance.now() / 1000);
+  if (still.matches) {
+    last = 0;
+    return draw((swim = restSwim(innerWidth, innerHeight))); // immobile ; la nage reprendra de cette pose
+  }
+  const gap = now - last;
+  // Écran à 90-144 Hz : une image sur deux suffit à un décor qui avance de moins d'un pixel par image (batterie).
+  if (last && gap >= 0 && gap < 12) {
+    timer = requestAnimationFrame(tick);
+    return;
+  }
+  const dt = last && gap > 0 ? Math.min(gap / 1000, 0.05) : 0; // retour d'arrière-plan : pas de bond
+  last = now;
+  stepSwim(swim, dt, innerWidth, innerHeight);
+  draw(swim);
   // Bassin masqué (leçon, jeu, réglages) : on attend sans redessiner ; requestAnimationFrame s'arrête seul en arrière-plan.
-  if (on || performance.now() < fadeEnd) timer = requestAnimationFrame(tick);
+  if (on || now < fadeEnd) timer = requestAnimationFrame(tick);
+  else last = 0;
 }
 function mount() {
   pond = document.createElement('div');
   pond.className = 'pond';
   pond.setAttribute('aria-hidden', 'true');
   pond.innerHTML = `<div class="pond-k">${koiTop()}</div>`;
-  fish = /** @type {HTMLElement} */ (pond.firstElementChild);
+  box = /** @type {HTMLElement} */ (pond.firstElementChild);
+  shade = /** @type {HTMLElement} */ (box.querySelector('.kt-shadow'));
+  clip = box.querySelector('.kt-clip');
+  swim = createSwim({ W: innerWidth, H: innerHeight, seed: (Math.random() * 2 ** 31) | 0 });
+  for (let t = 0; t < 1; t += 1 / 60) stepSwim(swim, 1 / 60, innerWidth, innerHeight); // corps déjà en mouvement
+  for (const key in koiPaths(swim, spineOf(swim), 0, 0)) paths[key] = box.querySelector('.kt-' + key);
   document.body.prepend(pond);
   still.addEventListener('change', () => {
     cancelAnimationFrame(timer);
-    tick();
+    last = 0;
+    tick(performance.now());
   });
-  addEventListener('resize', () => still.matches && tick());
+  addEventListener('resize', () => still.matches && tick(performance.now()));
 }
 /** Affiche ou masque le bassin (fondu CSS), en le créant au premier appel. */
 function showPond(show) {
@@ -53,7 +76,7 @@ function showPond(show) {
   on = show;
   if (!show) fadeEnd = performance.now() + 700;
   document.body.classList.toggle('pond-off', !show);
-  if (show && !timer) tick();
+  if (show && !timer) tick(performance.now());
 }
 
-export { at, showPond };
+export { showPond };

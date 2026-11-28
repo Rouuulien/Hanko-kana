@@ -56,15 +56,32 @@ const sur = (voile, fond) => {
   const c = i => Math.round(parseInt(voile.slice(i, i + 2), 16) * a + parseInt(fond.slice(i, i + 2), 16) * (1 - a));
   return '#' + [1, 3, 5].map(i => c(i).toString(16).padStart(2, '0')).join('');
 };
-for (const f of ['pond-body', 'pond-fin', 'pond-patch'])
+/** Les textes posés sur le voile du contenu, au-dessus d'une couleur de Koï `sous`, tiennent 4,5:1 (thème i). */
+const lisibleSurVoile = (sous, i, theme, quoi) => {
+  for (const t of ['ink', 'mut', 'ac-ink']) {
+    const fond = sur(vars['pond-veil'][i], sous),
+      r = ratio(vars[t][i], fond);
+    assert.ok(r >= 4.5, `${theme}, ${quoi} : --${t} sur ${fond} = ${r.toFixed(2)}`);
+  }
+};
+for (const f of ['pond-body', 'pond-fin', 'pond-patch', 'pond-line', 'pond-eye'])
   test(`textes lisibles quand Koï (${f}) passe sous le voile du contenu`, () => {
-    for (const [i, theme] of ['clair', 'sombre'].entries())
-      for (const t of ['ink', 'mut', 'ac-ink']) {
-        const fond = sur(vars['pond-veil'][i], vars[f][i]),
-          r = ratio(vars[t][i], fond);
-        assert.ok(r >= 4.5, `${theme} : --${t} sur ${fond} = ${r.toFixed(2)}`);
-      }
+    assert.ok(vars[f], `variable --${f} définie dans :root`);
+    for (const [i, theme] of ['clair', 'sombre'].entries()) lisibleSurVoile(vars[f][i], i, theme, f);
   });
+
+test('ombre de Koï sous le voile', () => {
+  assert.ok(vars['pond-shadow'], 'variable --pond-shadow définie dans :root');
+  for (const [i, theme] of ['clair', 'sombre'].entries())
+    lisibleSurVoile(sur(vars['pond-shadow'][i], vars.bg[i]), i, theme, 'ombre sur le fond');
+});
+
+test('écailles de Koï sous le voile', () => {
+  assert.ok(vars['pond-scale'], 'variable --pond-scale définie dans :root');
+  for (const [i, theme] of ['clair', 'sombre'].entries())
+    for (const f of ['pond-body', 'pond-patch'])
+      lisibleSurVoile(sur(vars['pond-scale'][i], vars[f][i]), i, theme, `écailles sur ${f}`);
+});
 
 test('plus aucune trace de l’ancienne charte', () => {
   const ROOT = new URL('../../', import.meta.url).pathname;
