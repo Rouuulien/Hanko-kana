@@ -2,13 +2,14 @@
    Posé une seule fois hors de #app (que render() remplace à chaque affichage) : la nage ne repart jamais de zéro.
    La nage est simulée (src/ui/swim.js), le dessin déformé à chaque image (src/ui/koi.js). La boucle s'arrête quand
    le bassin est masqué et reprend là où Koï en était. « Réduire les animations » : Koï posée, immobile. */
-import { KOI_BOX, koiPaths, koiTop } from './koi.js';
+import { KOI_BOX, koiPaths, koiShadow, koiTop } from './koi.js';
 import { N, createSwim, restSwim, spineOf, stepSwim } from './swim.js';
 
 let pond = null,
   box = null, // boîte qui suit Koï
   shade = null, // calque de l'ombre au fond
   clip = null, // découpe des taches et des écailles : le contour du corps
+  discs = [], // disques de l'ombre
   swim = null,
   on = true,
   timer = 0,
@@ -22,9 +23,15 @@ const still = matchMedia('(prefers-reduced-motion: reduce)');
 function draw(st) {
   const ox = Math.round(st.chain[N]) - KOI_BOX / 2,
     oy = Math.round(st.chain[N + 1]) - KOI_BOX / 2;
-  const P = koiPaths(st, spineOf(st), ox, oy);
+  const sp = spineOf(st),
+    P = koiPaths(st, sp, ox, oy);
   for (const key in P) paths[key].setAttribute('d', P[key]);
   clip.setAttribute('d', P.body);
+  koiShadow(st, sp, ox, oy).forEach(([x, y, r], i) => {
+    discs[i].setAttribute('cx', x);
+    discs[i].setAttribute('cy', y);
+    discs[i].setAttribute('r', r);
+  });
   box.style.transform = `translate3d(${ox}px, ${oy}px, 0)`;
   // profondeur : plus Koï remonte, plus son ombre au fond s'écarte et pâlit
   shade.style.transform = `translate(${(5 + 9 * st.deep).toFixed(1)}px, ${(9 + 11 * st.deep).toFixed(1)}px)`;
@@ -58,6 +65,7 @@ function mount() {
   box = /** @type {HTMLElement} */ (pond.firstElementChild);
   shade = /** @type {HTMLElement} */ (box.querySelector('.kt-shadow'));
   clip = box.querySelector('.kt-clip');
+  discs = [...box.querySelectorAll('.kt-sh')];
   swim = createSwim({ W: innerWidth, H: innerHeight, seed: (Math.random() * 2 ** 31) | 0 });
   for (let t = 0; t < 1; t += 1 / 60) stepSwim(swim, 1 / 60, innerWidth, innerHeight); // corps déjà en mouvement
   for (const key in koiPaths(swim, spineOf(swim), 0, 0)) paths[key] = box.querySelector('.kt-' + key);

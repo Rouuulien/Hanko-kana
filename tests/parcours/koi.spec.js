@@ -97,7 +97,7 @@ for (const [w, h] of [
     const page = (await hanko.open({ state: REAL })).page;
     const corps = page.locator('.pond .koi-top .kt-body');
     await expect(corps).toHaveAttribute('d', /^M/);
-    await expect(page.locator('.pond .kt-shadow .kt-sh')).toHaveAttribute('d', /^M/);
+    await expect(page.locator('.pond .kt-shadow .kt-sh').first()).toHaveAttribute('r', /^\d/); // ombre posée
     const r = await corps.evaluate(e => e.getBoundingClientRect().toJSON());
     const [cx, cy] = [r.x + r.width / 2, r.y + r.height / 2];
     expect(cx).toBeGreaterThan(0);

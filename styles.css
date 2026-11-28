@@ -376,15 +376,10 @@ button {
   left: 0;
   overflow: visible;
 }
-/* Ombre au fond du bassin : décalée et pâlie selon la profondeur (pond.js). La carpe, à peine floue, est sous l'eau. */
-.kt-shadow {
-  filter: blur(5px);
-}
-.kt-sh {
-  fill: var(--pond-shadow);
-}
-.koi-top {
-  filter: blur(0.4px);
+/* Ombre au fond du bassin, décalée et pâlie selon la profondeur (pond.js) : disques au dégradé radial, sans filtre
+   CSS (sur iPhone, un flou sur un SVG redessiné à chaque image sort en basse résolution et coupé net à son cadre). */
+.kt-shade stop {
+  stop-color: var(--pond-shadow);
 }
 .kt-body {
   fill: var(--pond-body);

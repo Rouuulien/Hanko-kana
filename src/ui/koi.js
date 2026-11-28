@@ -236,6 +236,28 @@ const DORSAL_W = table([
   [112, 0],
 ]);
 
+// Ombre au fond du bassin : des disques au dégradé radial le long de la colonne (station s, rayon en unités). Pas de
+// flou CSS : sur iPhone, un flou sur un SVG redessiné à chaque image sort en basse résolution, coupé net à son cadre.
+const SHADE = [
+  [10, 21],
+  [28, 25],
+  [46, 27.5],
+  [64, 27.5],
+  [82, 25],
+  [100, 21.5],
+  [118, 17],
+  [136, 14],
+  [154, 13],
+  [172, 20],
+  [188, 18],
+];
+// Opacité du dégradé, du centre au bord du disque : là où les disques se chevauchent, la somme ne dépasse pas 1.
+const SHADE_STOPS = [
+  [0, 0.42],
+  [0.5, 0.3],
+  [1, 0],
+];
+
 // ---------- Chemins SVG
 
 const f = v => Math.round(v * 10) / 10;
@@ -294,7 +316,7 @@ const buf = new Float64Array(2 * SCALES.length);
 
 /**
  * Chemins SVG de Koï, déformée le long de la colonne de nage, en px relatifs à la boîte (origine ox, oy).
- * Chaque clé est le suffixe de la classe du chemin dans koiTop() : `kt-<clé>`.
+ * Chaque clé est le suffixe de la classe du chemin dans koiTop() : `kt-<clé>`. L'ombre : koiShadow().
  * @param {{ k: number, t: number, w: number, phase: number, beat: number, spread: number }} st état de la nage
  * @param {import('./swim.js').Spine} sp colonne rendue (spineOf)
  */
@@ -321,11 +343,9 @@ function koiPaths(st, sp, ox, oy) {
     ...DORSAL_S.map(s => [DORSAL_W(s) + flop(s), s]),
     ...[...DORSAL_S].reverse().map(s => [-DORSAL_W(s) + flop(s), s]),
   ];
-  const body = C(BODY),
-    tail = C(TAIL, TAIL_CORNER);
   return {
-    body,
-    tail,
+    body: C(BODY),
+    tail: C(TAIL, TAIL_CORNER),
     pec,
     pel,
     ray: rays.map(O).join(''),
@@ -335,16 +355,35 @@ function koiPaths(st, sp, ox, oy) {
     dorsal: C(dorsal),
     eye: HEAD.eyes.map(e => C(e)).join(''),
     barbel: HEAD.barbels.map(O).join(''),
-    sh: body + tail + pec + pel,
   };
 }
 
-/** Koï du bassin : l'ombre au fond, puis la carpe. Chemins vides, remplis à chaque image par koiPaths(). */
+/** Disques de l'ombre [cx, cy, r] en px relatifs à la boîte, le long de la colonne de nage.
+ *  @param {{ k: number }} st @param {import('./swim.js').Spine} sp */
+function koiShadow(st, sp, ox, oy) {
+  const c = bend(
+    sp,
+    st.k,
+    SHADE.map(([s]) => [0, s]),
+    buf,
+    ox,
+    oy,
+  );
+  return SHADE.map(([, r], i) => [f(c[2 * i]), f(c[2 * i + 1]), f(r * st.k)]);
+}
+
+/** Koï du bassin : l'ombre au fond, puis la carpe. Formes vides, placées à chaque image par koiShadow() et koiPaths(). */
 function koiTop() {
   const svg = (cls, inner) =>
     `<svg class="${cls}" viewBox="0 0 ${KOI_BOX} ${KOI_BOX}" width="${KOI_BOX}" height="${KOI_BOX}" aria-hidden="true">${inner}</svg>`;
   return (
-    svg('kt-shadow', '<path class="kt-sh"/>') +
+    svg(
+      'kt-shadow',
+      '<defs><radialGradient id="kt-shade" class="kt-shade">' +
+        SHADE_STOPS.map(([o, a]) => `<stop offset="${o}" stop-opacity="${a}"/>`).join('') +
+        '</radialGradient></defs>' +
+        '<circle class="kt-sh" fill="url(#kt-shade)"/>'.repeat(SHADE.length),
+    ) +
     svg(
       'koi-top',
       '<defs><clipPath id="kt-clip"><path class="kt-clip"/></clipPath></defs>' +
@@ -365,4 +404,4 @@ function koiSeal(size) {
   return `<svg class="seal" viewBox="0 0 256 256" width="${size}" height="${size}" aria-hidden="true"><circle class="seal-c" cx="128" cy="128" r="120"/><g class="seal-k" transform="translate(128 128) rotate(35) scale(0.92) translate(-60 -104)"><path d="M60 148 C50 164 37 178 32 197 C45 191 54 184 60 175 C66 184 75 191 88 197 C83 178 70 164 60 148 Z"/><path d="M39 60 C21 57 9 74 13 94 C24 85 33 79 42 76 Z"/><path d="M81 60 C99 57 111 74 107 94 C96 85 87 79 78 76 Z"/><path d="${SEAL_BODY}"/></g></svg>`;
 }
 
-export { KOI_BOX, koiPaths, koiSeal, koiTop };
+export { KOI_BOX, koiPaths, koiSeal, koiShadow, koiTop };
