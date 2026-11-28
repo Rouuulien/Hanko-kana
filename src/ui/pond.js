@@ -36,7 +36,13 @@ function tick(now) {
     last = 0;
     return draw((swim = restSwim(innerWidth, innerHeight))); // immobile ; la nage reprendra de cette pose
   }
-  const dt = last ? Math.min((now - last) / 1000, 0.05) : 0; // retour d'arrière-plan : pas de bond
+  const gap = now - last;
+  // Écran à 90-144 Hz : une image sur deux suffit à un décor qui avance de moins d'un pixel par image (batterie).
+  if (last && gap >= 0 && gap < 12) {
+    timer = requestAnimationFrame(tick);
+    return;
+  }
+  const dt = last && gap > 0 ? Math.min(gap / 1000, 0.05) : 0; // retour d'arrière-plan : pas de bond
   last = now;
   stepSwim(swim, dt, innerWidth, innerHeight);
   draw(swim);
