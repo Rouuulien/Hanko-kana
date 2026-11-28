@@ -1,6 +1,6 @@
 # Hanko · contexte pour Claude Code
 
-Jeu web (PWA) pour apprendre les hiragana et katakana, avec Koï, une carpe koï vue du dessus qui nage en fond derrière les onglets (`src/ui/pond.js`, dessin `koiTop()` dans `src/ui/koi.js`). L'ancienne mascotte de profil qui parlait dans des bulles a été retirée le 26/11/2026 (son dessin d'origine reste dans `koi/`, non publié).
+Jeu web (PWA) pour apprendre les hiragana et katakana, avec Koï, une carpe koï vue du dessus qui nage en fond derrière les onglets (bassin `src/ui/pond.js`, nage simulée dans `src/ui/swim.js`, dessin déformé le long de la colonne de nage dans `src/ui/koi.js`). L'ancienne mascotte de profil qui parlait dans des bulles a été retirée le 26/11/2026 (son dessin d'origine reste dans `koi/`, non publié).
 Projet personnel de Julien, en français, tutoiement. En ligne : https://rouuulien.github.io/Hanko-kana/
 
 ## Architecture
@@ -11,7 +11,7 @@ Projet personnel de Julien, en français, tutoiement. En ligne : https://rouuuli
 - `src/core/` : logique pure sans DOM, testée en unitaire : `state.js` (objet `S`, `fresh()`, chargement/sauvegarde locale), `merge.js` (fusion local/en ligne), `srs.js` (révisions espacées), `progress.js` (jours, série, déblocage), `reading.js` (mots lisibles), `romaji.js`. `S` n'est jamais réaffecté : utiliser `replaceState()`.
 - `src/draw/` : `strokes.js` (chargement des tracés KanjiVG), `recognize.js` (reconnaissance du tracé), `svg.js` (modèle animé, aides).
 - `src/sync/cloud.js` : synchronisation (compte Claude ou Supabase), `save()`, fusion à la réception. Ne connaît pas l'interface : `main.js` la lui branche par `bindUI()`.
-- `src/ui/` : `app-state.js` (objet `ui` : écran courant, onglet `ui.tab` et mode d'entraînement `ui.train`, session, Rafale, Pinceau, zone de dessin ; jamais sauvegardé : l'appli s'ouvre toujours sur Accueil, et `S.page` est conservé dans les sauvegardes mais n'est plus utilisé), `render.js`, `views.js` (écrans), `account.js`, `events.js` (un écouteur délégué sur `data-act`), `pad.js` (zone de dessin), `voice.js`, `sounds.js`, `daru.js`, `icons.js`.
+- `src/ui/` : `app-state.js` (objet `ui` : écran courant, onglet `ui.tab` et mode d'entraînement `ui.train`, session, Rafale, Pinceau, zone de dessin ; jamais sauvegardé : l'appli s'ouvre toujours sur Accueil, et `S.page` est conservé dans les sauvegardes mais n'est plus utilisé), `render.js`, `views.js` (écrans), `account.js`, `events.js` (un écouteur délégué sur `data-act`), `pad.js` (zone de dessin), `voice.js`, `sounds.js`, `icons.js`, `transition.js`, `pond.js` (bassin), `swim.js` (nage de Koï, pure, testée en unitaire), `koi.js` (dessin de Koï et sceau Koï).
 - `src/modes/` : `quiz.js` (leçons, quiz, tests, révisions), `rush.js` (Rafale), `brush.js` (Pinceau).
 - Tests : `npm test` (unitaires Node puis Playwright, voir `tests/README.md`), lancés en CI à chaque PR. Ils doivent rester verts à chaque étape ; les références `tests/golden/` ne se régénèrent (`npm run golden`) que pour un changement de comportement voulu.
 - `sw.js` : service worker (hors ligne). `manifest.webmanifest`, `icons/` : appli installable.

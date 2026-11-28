@@ -68,3 +68,7 @@ Julien veut la voir clairement, mais atténuée selon sa position, pour qu'elle 
 ## Suite (26/11) : la Koï du bassin devient la seule
 
 Julien retire la Koï de profil partout (bulles de Mots, d'Entraîner et de la fiche, retour du quiz, en-têtes et résultats de Rafale et de Pinceau, résultats de leçon). Ses textes deviennent de simples paragraphes (`.lead`), sans « je ». La carpe du bassin est la seule incarnation de Koï. Prochaine étape : un sceau rond où Koï vue du dessus est gravée en réserve, signature de l'appli (en-tête, fin de leçon).
+
+## Suite (28/11) : Koï nage pour de vrai
+
+Nouveau dessin détaillé et nage souple simulée (le corps ondule, allures variées, demi-tours avant les bords), ombre au fond du bassin. Le principe et les lieux ne changent pas. Conception : `2026-11-28-koi-nage-design.md`.
