@@ -77,3 +77,11 @@ L'actuelle est une amande plate, sans tête distincte, avec trois taches rondes.
   - dessin intact quand la colonne est droite ;
   - immobile en mouvement réduit ;
   - contraste des nouvelles couleurs.
+
+## Correctif (28/11, sur iPhone)
+
+Julien voit un trait sombre et rectiligne au bord de Koï, comme le cadre de son dessin, et la carpe paraît plus floue que prévu. La cause : sur iPhone (WebKit), un flou CSS (`filter: blur()`) posé sur un SVG redessiné à chaque image est calculé en basse résolution et coupé net au cadre du dessin. Il n'y a donc plus aucun filtre CSS sur Koï :
+- la carpe est nette ;
+- l'ombre est faite de disques au dégradé radial posés le long de la colonne de nage. Leurs opacités additionnées ne dépassent jamais la teinte `--pond-shadow`.
+
+Un test interdit tout filtre CSS sur les règles du bassin.
