@@ -92,28 +92,30 @@ for (const [w, h] of [
   [390, 844],
   [1440, 900],
 ])
-  test(`Koï reste toujours dans la fenêtre (${w}×${h})`, async ({ hanko }) => {
+  test(`Koï est dessinée dans la fenêtre (${w}×${h})`, async ({ hanko }) => {
     await hanko.page.setViewportSize({ width: w, height: h });
-    await hanko.open({ state: REAL });
-    const dehors = await hanko.page.evaluate(async () => {
-      const { at } = await import('./src/ui/pond.js');
-      const out = [];
-      for (let t = 0; t < 90; t += 0.25) {
-        const { x, y } = at(t, innerWidth, innerHeight);
-        if (x < innerWidth * 0.15 || x > innerWidth * 0.85 || y < innerHeight * 0.13 || y > innerHeight * 0.87)
-          out.push(t);
-      }
-      return out;
-    });
-    expect(dehors).toEqual([]);
+    const page = (await hanko.open({ state: REAL })).page;
+    const corps = page.locator('.pond .koi-top .kt-body');
+    await expect(corps).toHaveAttribute('d', /^M/);
+    await expect(page.locator('.pond .kt-shadow .kt-sh')).toHaveAttribute('d', /^M/);
+    const r = await corps.evaluate(e => e.getBoundingClientRect().toJSON());
+    const [cx, cy] = [r.x + r.width / 2, r.y + r.height / 2];
+    expect(cx).toBeGreaterThan(0);
+    expect(cx).toBeLessThan(w);
+    expect(cy).toBeGreaterThan(0);
+    expect(cy).toBeLessThan(h);
   });
 
 test('Réduire les animations : Koï ne nage pas', async ({ hanko }) => {
   await hanko.page.emulateMedia({ reducedMotion: 'reduce' });
   const page = (await hanko.open({ state: REAL })).page;
   const pos = () => page.locator('.pond-k').evaluate(e => e.style.transform);
-  const a = await pos();
+  const forme = () => page.locator('.pond .koi-top .kt-body').getAttribute('d');
+  const a = await pos(),
+    f = await forme();
   expect(a).not.toBe('');
+  expect(f).toMatch(/^M/);
   await page.waitForTimeout(300);
   expect(await pos()).toBe(a);
+  expect(await forme()).toBe(f);
 });

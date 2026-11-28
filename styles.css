@@ -60,10 +60,14 @@
   --sumi: #282824;
   /* Bassin (src/ui/pond.js) : Koï vue du dessus, bien visible hors du contenu. Sous la colonne de contenu, un voile
      couleur de fond (--pond-veil) l'estompe assez pour que --ink, --mut et --ac-ink y tiennent 4,5:1
-     (tests/unit/contraste.test.js) : on y devine seulement ses couleurs. */
-  --pond-body: light-dark(#e8dfd0, #8a857b);
-  --pond-fin: light-dark(#eee7da, #6a665e);
-  --pond-patch: light-dark(#d9806f, #a8483a);
+     (tests/unit/contraste.test.js) : on y devine seulement ses couleurs. Ombre et écailles sont translucides. */
+  --pond-body: light-dark(#fffdf8, #8d877c);
+  --pond-fin: light-dark(#fffdf8, #77726a);
+  --pond-patch: light-dark(#dc8572, #b4503f);
+  --pond-line: light-dark(#d8ccb8, #6e695f);
+  --pond-eye: light-dark(#8a8174, #1d1c19);
+  --pond-shadow: light-dark(#28282426, #00000070);
+  --pond-scale: light-dark(#28282414, #00000030);
   --pond-veil: light-dark(#f7f5efed, #1b1a17dc);
   /* Polices (fonts/README.md) */
   --f-ui: 'Noto Sans JP', system-ui, sans-serif;
@@ -361,67 +365,64 @@ button {
   position: absolute;
   top: 0;
   left: 0;
+  width: 300px;
+  height: 300px;
   line-height: 0;
   will-change: transform;
 }
-.koi-top {
-  display: block;
+.pond-k svg {
+  position: absolute;
+  top: 0;
+  left: 0;
   overflow: visible;
-  filter: blur(1.5px);
 }
-.koi-top .kt-body {
+/* Ombre au fond du bassin : décalée et pâlie selon la profondeur (pond.js). La carpe, à peine floue, est sous l'eau. */
+.kt-shadow {
+  filter: blur(5px);
+}
+.kt-sh {
+  fill: var(--pond-shadow);
+}
+.koi-top {
+  filter: blur(0.4px);
+}
+.kt-body {
   fill: var(--pond-body);
 }
-.koi-top .kt-fin {
-  fill: var(--pond-fin);
-}
-.koi-top .kt-patch {
+.kt-patch {
   fill: var(--pond-patch);
 }
-.koi-top > *,
-.koi-top g {
-  transform-box: view-box;
+.kt-fin {
+  fill: var(--pond-fin);
+  fill-opacity: 0.78;
 }
-.koi-top .kt-tail {
-  transform-origin: 60px 150px;
-  animation: kt-tail 1.6s ease-in-out infinite;
+.kt-dorsal {
+  fill: var(--pond-line);
+  fill-opacity: 0.45;
 }
-.pond-k svg {
-  transform-origin: 50% 40%;
-  animation: kt-sway 1.6s ease-in-out infinite;
+.kt-eye {
+  fill: var(--pond-eye);
 }
-@keyframes kt-tail {
-  0%,
-  100% {
-    transform: rotate(-16deg);
-  }
-  50% {
-    transform: rotate(16deg);
-  }
+.kt-ray,
+.kt-scale,
+.kt-gill,
+.kt-barbel {
+  fill: none;
+  stroke: var(--pond-line);
+  stroke-linecap: round;
 }
-@keyframes kt-pec {
-  0%,
-  100% {
-    transform: rotate(-8deg);
-  }
-  50% {
-    transform: rotate(10deg);
-  }
+.kt-ray,
+.kt-scale {
+  stroke-width: 0.5;
 }
-@keyframes kt-sway {
-  0%,
-  100% {
-    transform: rotate(-4deg);
-  }
-  50% {
-    transform: rotate(4deg);
-  }
+.kt-scale {
+  stroke: var(--pond-scale);
 }
-@media (prefers-reduced-motion: reduce) {
-  .pond-k svg,
-  .koi-top g {
-    animation: none;
-  }
+.kt-gill {
+  stroke-width: 0.6;
+}
+.kt-barbel {
+  stroke-width: 0.8;
 }
 
 .lead {
