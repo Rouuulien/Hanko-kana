@@ -1,6 +1,8 @@
 /* ---------- synchronisation de la progression ----------
    Local d'abord : chaque save() écrit dans localStorage, puis envoie en ligne 1,2 s plus tard (cloudSoon).
    À la connexion et au retour sur l'onglet, cloudPull() fusionne la version en ligne avec la locale (merge) sans rien perdre.
+   Chaque envoi (cloudPush) lit et fusionne d'abord, pour ne pas écraser ce qu'un autre appareil a mis en ligne.
+   Seule exception : la remise à zéro voulue (resetProgress), qui remplace la version en ligne.
    Deux services : compte Claude (window.claude, version claude.ai) ou Supabase (connexion e-mail).
    Le module ne connaît pas l'interface : elle lui est branchée par bindUI() (afficher, écran courant, changer d'écran). */
 import { S, fresh, replaceState, readSave, saveLocal } from '../core/state.js';
@@ -23,6 +25,8 @@ const cloud = {
   ready: false,
   busy: false,
   dirty: false,
+  wipe: null, // remise à zéro à écrire telle quelle : { api } du compte visé
+  gen: 0, // nombre de remises à zéro écrites en ligne : une lecture commencée avant l'une d'elles est périmée
   t: 0,
   last: 0,
   sb: null,
@@ -38,8 +42,25 @@ function cloudSoon() {
   clearTimeout(cloud.t);
   cloud.t = setTimeout(cloudPush, 1200);
 }
+/** Vrai si une remise à zéro attend d'être écrite sur ce compte. */
+const wiping = api => !!cloud.wipe && cloud.wipe.api === api;
+/** Progression en texte comparable : l'ordre des clés (que Supabase ne garde pas) ne compte pas. */
+const canon = v =>
+  JSON.stringify(v, (k, x) =>
+    x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort()) : x,
+  );
+/** Pendant un envoi : si la version en ligne apporte du neuf, le fusionne ici et réaffiche l'Accueil. */
+function absorb(lu) {
+  const m = merge(S, lu);
+  if (canon(m) === canon(S)) return;
+  replaceState(m);
+  saveLocal();
+  // Accueil seulement : réafficher les Réglages effacerait une saisie en cours (code de secours, mot de passe).
+  if (ui.view() === 'home') ui.render();
+}
 async function cloudPush() {
-  if (!cloud.api) return;
+  const api = cloud.api;
+  if (!api) return;
   if (cloud.busy) {
     cloud.dirty = true;
     return;
@@ -48,9 +69,19 @@ async function cloudPush() {
   cloud.st = 'sync';
   paintCloud();
   try {
-    await cloud.api.put(S);
-    cloud.st = 'ok';
-    cloud.last = Date.now();
+    const lu = wiping(api) ? null : readSave(await api.get()); // lecture impossible : on n'écrit rien
+    if (api === cloud.api) {
+      // (sinon le compte a changé pendant la lecture : rien à écrire ici)
+      const wipe = wiping(api) ? cloud.wipe : null;
+      if (lu && !wipe) absorb(lu);
+      await api.put(S);
+      if (wipe) {
+        cloud.gen++;
+        if (cloud.wipe === wipe) cloud.wipe = null;
+      }
+      cloud.st = 'ok';
+      cloud.last = Date.now();
+    }
   } catch (e) {
     cloud.st = e && e.code === 'revoked' ? 'local' : 'err';
   }
@@ -63,6 +94,7 @@ async function cloudPush() {
 async function cloudPull() {
   const api = cloud.api;
   if (!api) return;
+  const gen = cloud.gen;
   let rem;
   try {
     rem = await api.get();
@@ -72,6 +104,11 @@ async function cloudPull() {
     return;
   }
   if (api !== cloud.api) return;
+  if (wiping(api) || gen !== cloud.gen) {
+    // remise à zéro pendant ou avant cette lecture : la version lue ne doit pas revenir
+    cloud.ready = true;
+    return cloudPush();
+  }
   const lu = readSave(rem);
   if (lu) {
     const m = merge(S, lu),
@@ -297,12 +334,22 @@ async function sbDelete() {
     cloud.msg = 'Suppression impossible pour le moment. Réessaie plus tard.';
     return ui.render();
   }
+  cloud.api = null; // un envoi en cours ne doit plus rien lire ni écrire pour ce compte
   await sb.auth.signOut();
   replaceState(fresh());
   saveLocal();
   ui.home(); // « ← Retour » mène ensuite à l'Accueil, comme après « Effacer ma progression »
   cloud.msg = 'Ton compte et ta progression en ligne ont été supprimés.';
   ui.render();
+}
+/**
+ * Remise à zéro voulue (Réglages → Effacer). Compte connecté : la prochaine écriture remplace la version en ligne
+ * au lieu de la fusionner, sinon l'ancienne progression reviendrait. Sans compte : cet appareil seulement.
+ */
+function resetProgress() {
+  replaceState(fresh());
+  if (cloud.api) cloud.wipe = { api: cloud.api };
+  save();
 }
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && cloud.api && !cloud.busy) cloudPull();
@@ -334,6 +381,7 @@ export {
   cloudSoon,
   cloudPush,
   cloudPull,
+  resetProgress,
   cloudInit,
   sbLogin,
   sbSetPw,

@@ -12,14 +12,30 @@ beforeEach(() => {
 });
 afterEach(() => mock.timers.reset());
 
-test('boîtes de Leitner : +1 si juste (plafond 6), retour en 1 si faux', () => {
+test('boîtes de Leitner : à l’échéance, +1 si juste (plafond 6) ; retour en 1 si faux', () => {
   assert.deepEqual(IV, [0, 4 * HOUR, DAY, 3 * DAY, 7 * DAY, 16 * DAY, 35 * DAY]);
-  S.learned.あ = { box: 1, due: 0 };
-  const boxes = [true, true, true, true, true, true, false].map(ok => (grade('あ', ok), S.learned.あ.box));
+  S.learned.あ = { box: 1, due: T0 };
+  const boxes = [true, true, true, true, true, true, false].map(ok => {
+    horloge(S.learned.あ.due); // on attend que le kana soit à revoir
+    grade('あ', ok);
+    return S.learned.あ.box;
+  });
   assert.deepEqual(boxes, [2, 3, 4, 5, 6, 6, 1]);
-  assert.equal(S.learned.あ.due, T0 + 4 * HOUR);
+  assert.equal(S.learned.あ.due, Date.now() + 4 * HOUR);
   grade('い', true);
   assert.equal(S.learned.い, undefined);
+});
+
+test('une réussite avant l’échéance ne change rien : ni boîte, ni date', () => {
+  S.learned.あ = { box: 3, due: T0 + 1 };
+  grade('あ', true);
+  assert.deepEqual(S.learned.あ, { box: 3, due: T0 + 1 });
+});
+
+test('un échec compte toujours, même avant l’échéance, et sa date est gardée', () => {
+  S.learned.あ = { box: 4, due: T0 + 3 * DAY };
+  grade('あ', false);
+  assert.deepEqual(S.learned.あ, { box: 1, due: T0 + 4 * HOUR, lapse: T0 });
 });
 
 test('vraie sauvegarde : kana dus dans le temps, du plus urgent au moins urgent', () => {

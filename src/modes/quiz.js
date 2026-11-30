@@ -113,6 +113,14 @@ function startReview(practice) {
   render();
 }
 const cur = () => ui.ses.queue[ui.ses.i];
+/** Note la réponse affichée dans les révisions, si ce n'est pas déjà fait. */
+function commitGrade() {
+  const A = ui.ses && ui.ses.ans;
+  if (!A || !A.toGrade) return;
+  grade(A.toGrade, A.ok);
+  A.toGrade = null;
+  save();
+}
 function settle(ok, extra) {
   const Q = cur();
   if (ok) {
@@ -143,8 +151,9 @@ function settle(ok, extra) {
     const g = ui.ses.kind === 'review' || ui.ses.kind === 'test' || (ui.ses.kind === 'lesson' && Q.rev);
     if (g && !ui.ses.graded.has(Q.c)) {
       ui.ses.graded.add(Q.c);
-      grade(Q.c, ok);
-      save();
+      ui.ses.ans.toGrade = Q.c;
+      // un tracé refusé n'est noté qu'en continuant : « J'avais juste » reste possible jusque-là
+      if (ok || !ui.ses.ans.draw) commitGrade();
     }
   }
   if (!ok) ui.ses.queue.push({ c: Q.c, type: Q.type === 'type' ? 'k2r' : Q.type, retry: true });
@@ -164,6 +173,7 @@ function answerTyped(v) {
 }
 function next() {
   if (!ui.ses || !ui.ses.ans) return;
+  commitGrade();
   ui.ses.ans = null;
   ui.ses.i++;
   if (ui.ses.i >= ui.ses.queue.length) return finish();
@@ -201,6 +211,7 @@ export {
   startTest,
   startReview,
   cur,
+  commitGrade,
   settle,
   answer,
   answerTyped,

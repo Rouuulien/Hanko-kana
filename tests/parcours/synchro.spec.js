@@ -36,6 +36,36 @@ test.describe('Supabase', () => {
     expect(row.xp).toBe(510);
   });
 
+  test('un échec subi hors ligne n’est pas effacé au retour en ligne', async ({ hanko }) => {
+    const echec = { box: 1, due: T0 + 3 * HOUR, lapse: T0 - HOUR };
+    const local = { ...REAL, at: T0 - HOUR, learned: { ...REAL.learned, お: echec } };
+    await hanko.open({ state: local, supabase: { session: SESSION, remote: REAL } }); // en ligne : お en boîte 2
+    await synced(hanko);
+    await expect.poll(async () => (await hanko.fake()).rows['joueur-1'].learned.お, { timeout: 5000 }).toEqual(echec);
+    expect((await hanko.stored()).learned.お).toEqual(echec);
+  });
+
+  test('« Effacer ma progression » connecté : la version en ligne est effacée aussi et ne revient pas', async ({
+    hanko,
+  }) => {
+    const page = (await hanko.open({ state: REAL, supabase: { session: SESSION, remote: REAL } })).page;
+    await synced(hanko);
+    await page.locator('header [data-act="settings"]').click();
+    await page.locator('[data-act="reset"]').click();
+    await page.locator('[data-act="reset"]').click();
+    await expect
+      .poll(async () => Object.keys((await hanko.fake()).rows['joueur-1'].learned), { timeout: 5000 })
+      .toEqual([]);
+    const lectures = (await hanko.fake()).calls.filter(c => c === 'select').length;
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); // retour sur l'onglet
+    await expect
+      .poll(async () => (await hanko.fake()).calls.filter(c => c === 'select').length)
+      .toBeGreaterThan(lectures);
+    await synced(hanko);
+    expect((await hanko.stored()).learned).toEqual({});
+    expect((await hanko.fake()).rows['joueur-1']).toMatchObject({ learned: {}, done: {}, xp: 0 });
+  });
+
   test('une leçon jouée connecté est envoyée en ligne', async ({ hanko }) => {
     const page = (await hanko.open({ state: REAL, supabase: { session: SESSION, remote: REAL } })).page;
     await synced(hanko);

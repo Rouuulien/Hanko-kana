@@ -1,5 +1,4 @@
 /* ---------- événements : un seul écouteur de clics délégué (data-act), formulaires, clavier ---------- */
-import { grade } from '../core/srs.js';
 import { S, fresh, replaceState, readSave } from '../core/state.js';
 import { LES } from '../data/kana.js';
 import { judgeDraw } from '../draw/recognize.js';
@@ -8,6 +7,7 @@ import { bCheck, bClock, bNext, startBrush, stopBrush } from '../modes/brush.js'
 import {
   answer,
   answerTyped,
+  commitGrade,
   cur,
   initQuiz,
   lessonQueue,
@@ -18,7 +18,7 @@ import {
   startTest,
 } from '../modes/quiz.js';
 import { rKey, startRush, stopRush } from '../modes/rush.js';
-import { cloud, save, sbDelete, sbLogin, sbSetPw } from '../sync/cloud.js';
+import { cloud, resetProgress, save, sbDelete, sbLogin, sbSetPw } from '../sync/cloud.js';
 import { deleteLabel } from './account.js';
 import { ui } from './app-state.js';
 import { BASE_AID, strokesOf } from './pad.js';
@@ -157,8 +157,6 @@ app.addEventListener('click', e => {
       const r = judgeDraw(st, Q.c);
       ui.PAD.locked = true;
       ui.PAD.fade = true;
-      ui.ses.prevBox = ui.ses.prevBox || {};
-      if (S.learned[Q.c] && ui.ses.prevBox[Q.c] == null) ui.ses.prevBox[Q.c] = S.learned[Q.c].box;
       settle(r.ok, { tip: r.tip, draw: true });
       break;
     }
@@ -174,11 +172,6 @@ app.addEventListener('click', e => {
         ui.ses.ok++;
         ui.ses.xp += 2;
         ui.ses.miss.delete(Q.c);
-        if (ui.ses.graded.has(Q.c) && S.learned[Q.c]) {
-          S.learned[Q.c].box = ui.ses.prevBox[Q.c] || 1;
-          grade(Q.c, true);
-          save();
-        }
       }
       const lq = ui.ses.queue[ui.ses.queue.length - 1];
       if (lq && lq.retry && lq.c === Q.c) ui.ses.queue.pop();
@@ -314,6 +307,7 @@ app.addEventListener('click', e => {
       break;
     case 'quit':
     case 'home':
+      commitGrade(); // quitter sur un tracé refusé le note
       stopRush();
       stopBrush();
       ui.ses = null;
@@ -348,8 +342,7 @@ app.addEventListener('click', e => {
         relabel(); // sans réafficher la page : une saisie en cours est gardée
       } else {
         ui.armed = false;
-        replaceState(fresh());
-        save();
+        resetProgress();
         ui.view = 'home';
         ui.tab = 'home';
         render();

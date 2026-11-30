@@ -5,31 +5,37 @@ import assert from 'node:assert/strict';
 import { fauxStockage, fixture, T0, HOUR } from './_outils.js';
 
 globalThis.document = { addEventListener() {}, querySelectorAll: () => [], visibilityState: 'visible' };
-const { cloud, save, cloudPull, cloudPush, cloudText, bindUI } = await import('../../src/sync/cloud.js');
+const { cloud, save, cloudPull, cloudPush, cloudText, bindUI, resetProgress } = await import('../../src/sync/cloud.js');
 const { S, fresh, replaceState, KEY } = await import('../../src/core/state.js');
 
 const REAL = fixture('vraie-sauvegarde');
 let renders, stock;
 const flush = () => new Promise(r => setImmediate(r));
 
-/** Faux service : `remote` = document en ligne ; `delay` : la promesse de put reste en attente jusqu'à release(). */
-function service(remote = null, { failGet, failPut, delay } = {}) {
-  const f = { remote, puts: [], pending: [] };
+/**
+ * Faux service : `remote` = document en ligne. `delay` : chaque envoi reste en attente jusqu'à pending.shift()().
+ * `delayGet` : de même pour les lectures (dans `reads`), qui rendent le document tel qu'il était à la demande.
+ */
+function service(remote = null, { failGet, failPut, delay, delayGet } = {}) {
+  const f = { remote, puts: [], pending: [], reads: [] };
   f.api = {
     get: async () => {
       if (failGet) throw new Error('réseau');
-      return f.remote && JSON.parse(JSON.stringify(f.remote));
+      const v = f.remote && JSON.parse(JSON.stringify(f.remote));
+      if (delayGet) await new Promise(ok => f.reads.push(ok));
+      return v;
     },
     put: st => {
-      f.puts.push(JSON.parse(JSON.stringify(st)));
+      const envoi = JSON.parse(JSON.stringify(st)); // comme les vrais services : figé au départ de l'envoi
+      f.puts.push(envoi);
       if (failPut) return Promise.reject(failPut);
       if (!delay) {
-        f.remote = JSON.parse(JSON.stringify(st));
+        f.remote = envoi;
         return Promise.resolve();
       }
       return new Promise(ok =>
         f.pending.push(() => {
-          f.remote = JSON.parse(JSON.stringify(st));
+          f.remote = envoi;
           ok();
         }),
       );
@@ -82,6 +88,7 @@ test('sauvegarde pendant un envoi en cours : un seul envoi supplémentaire, avec
   brancher(f);
   S.xp = 1;
   const p = cloudPush();
+  await flush(); // la version en ligne est lue, le premier envoi est en cours
   S.xp = 2;
   cloudPush();
   S.xp = 3;
@@ -184,6 +191,174 @@ test('réception d’une sauvegarde en ligne abîmée (learned à null) : fusion
   assert.equal(S.xp, 300);
   assert.equal(f.puts.length, 1, 'la version réparée et fusionnée est renvoyée');
   assert.deepEqual(f.remote.learned, { あ: { box: 3, due: T0 } });
+});
+
+/* ---------- lire avant d'écrire : un envoi ne doit pas écraser ce qu'un autre appareil a mis en ligne ---------- */
+const AUTRE = { learned: { い: { box: 4, due: T0 } }, done: { 'h-ka': true }, xp: 300, at: T0 - HOUR };
+const MOI = () => ({ ...fresh(), learned: { あ: { box: 2, due: T0 } }, xp: 10, at: T0 });
+
+test('envoi : la version en ligne est lue et fusionnée avant d’écrire, des deux côtés', async () => {
+  replaceState(MOI());
+  const f = service(AUTRE);
+  brancher(f);
+  await cloudPush();
+  assert.deepEqual(Object.keys(f.remote.learned).sort(), ['あ', 'い']);
+  assert.deepEqual(f.remote.done, { 'h-ka': true });
+  assert.equal(f.remote.xp, 300);
+  assert.ok(S.learned.い, 'la progression de cet appareil est complétée aussi');
+  assert.ok(JSON.parse(stock.get(KEY)).learned.い);
+  assert.equal(renders, 1, 'l’accueil est réaffiché');
+});
+
+test('envoi sans rien de nouveau en ligne : pas de réaffichage', async () => {
+  replaceState(MOI());
+  const f = service(MOI());
+  brancher(f);
+  await cloudPush();
+  assert.equal(f.puts.length, 1);
+  assert.equal(renders, 0);
+});
+
+test('envoi : version en ligne illisible (réseau) → rien n’est écrit', async () => {
+  replaceState(MOI());
+  const f = service(AUTRE, { failGet: true });
+  brancher(f);
+  await cloudPush();
+  assert.equal(f.puts.length, 0);
+  assert.equal(cloud.st, 'err');
+});
+
+test('changement de compte pendant un envoi : rien n’est lu pour l’un et écrit chez l’autre', async () => {
+  replaceState(MOI());
+  const a = service(AUTRE, { delayGet: true }),
+    b = service(null);
+  brancher(a);
+  const p = cloudPush();
+  cloud.api = b.api; // déconnexion puis autre compte, pendant la lecture
+  a.reads.shift()();
+  await p;
+  assert.equal(a.puts.length + b.puts.length, 0);
+  assert.equal(S.learned.い, undefined);
+});
+
+/* ---------- remise à zéro voulue (Réglages → Effacer) : elle remplace la version en ligne ---------- */
+const vide = r => assert.deepEqual([r.learned, r.done, r.tests, r.xp], [{}, {}, {}, 0]);
+
+test('remise à zéro : la version en ligne est remplacée, pas fusionnée ; ensuite on fusionne de nouveau', async () => {
+  replaceState(REAL);
+  const f = service(REAL);
+  brancher(f);
+  resetProgress();
+  vide(S);
+  vide(JSON.parse(stock.get(KEY)));
+  mock.timers.tick(1200);
+  await flush();
+  vide(f.remote);
+  vide(S);
+  f.remote = { ...f.remote, learned: { い: { box: 1, due: T0 } } }; // ajouté ensuite par un autre appareil
+  await cloudPush();
+  assert.ok(S.learned.い);
+});
+
+test('remise à zéro sans réseau : la version en ligne est quand même remplacée au retour de la connexion', async () => {
+  replaceState(REAL);
+  const f = service(REAL, { failPut: new Error('réseau') });
+  brancher(f);
+  resetProgress();
+  mock.timers.tick(1200);
+  await flush();
+  assert.equal(cloud.st, 'err');
+  f.api.put = async st => {
+    f.remote = JSON.parse(JSON.stringify(st));
+  };
+  await cloudPull(); // retour sur l'onglet
+  await flush();
+  vide(f.remote);
+  vide(S);
+});
+
+test('remise à zéro pendant une lecture : la version lue avant ne revient pas', async () => {
+  for (const lancer of [cloudPush, cloudPull]) {
+    replaceState(REAL);
+    const f = service(REAL, { delayGet: true });
+    brancher(f);
+    const p = lancer();
+    resetProgress();
+    f.reads.shift()();
+    await p;
+    await flush();
+    mock.timers.tick(1200);
+    await flush();
+    for (const r of f.reads.splice(0)) r();
+    await flush();
+    vide(S);
+    vide(f.remote);
+  }
+});
+
+test('remise à zéro pendant une réception lente, déjà remplacée en ligne : l’ancienne version ne revient pas', async () => {
+  replaceState(REAL);
+  const f = service(REAL, { delayGet: true });
+  brancher(f);
+  const p = cloudPull(); // lecture de l'ancienne version, réponse lente
+  const lente = f.reads.shift();
+  resetProgress();
+  mock.timers.tick(1200); // l'envoi qui remplace la version en ligne passe avant la réponse lente
+  await flush();
+  vide(f.remote);
+  lente();
+  await flush();
+  for (const r of f.reads.splice(0)) r(); // la lecture de l'envoi qui suit
+  await p;
+  await flush();
+  vide(S);
+  vide(f.remote);
+});
+
+test('seconde remise à zéro pendant que la première s’écrit : la progression effacée ne revient pas', async () => {
+  replaceState(REAL);
+  const f = service(REAL, { delay: true });
+  brancher(f);
+  resetProgress();
+  S.xp = 7; // rejoué un peu après la première
+  save();
+  mock.timers.tick(1200);
+  await flush(); // l'envoi (avec ces 7 XP) est en cours
+  resetProgress();
+  mock.timers.tick(1200);
+  f.pending.shift()();
+  await flush();
+  for (const r of f.pending.splice(0)) r();
+  await flush();
+  vide(S);
+  vide(f.remote);
+});
+
+test('remise à zéro en attente puis autre compte : sa progression en ligne n’est pas effacée', async () => {
+  replaceState(REAL);
+  const a = service(REAL, { failPut: new Error('réseau') });
+  brancher(a);
+  resetProgress();
+  mock.timers.tick(1200);
+  await flush();
+  const b = service(REAL);
+  brancher(b);
+  cloud.ready = false;
+  await cloudPull();
+  await flush();
+  assert.deepEqual(b.remote.learned, REAL.learned);
+});
+
+test('remise à zéro sans compte connecté : rien à remplacer plus tard', async () => {
+  Object.assign(cloud, { api: null, ready: false });
+  replaceState(REAL);
+  resetProgress();
+  const f = service(REAL);
+  brancher(f);
+  cloud.ready = false;
+  await cloudPull();
+  await flush();
+  assert.equal(S.xp, REAL.xp, 'la progression du compte est récupérée, comme avant');
 });
 
 test('textes d’état', () => {
