@@ -35,7 +35,9 @@ test('XP et horodatage : le maximum des deux', async ({ hanko }) => {
   expect(r.at).toBe(T0);
 });
 
-test('réglages et série de jours : ceux de la version la plus récente', async ({ hanko }) => {
+test('réglages : ceux de la version la plus récente ; série coupée par un jour sans jeu : la plus récente', async ({
+  hanko,
+}) => {
   const a = { learned: {}, streak: 9, last: '2026-01-10', snd: false, tab: 'k', at: T0 - DAY };
   const b = { learned: {}, streak: 2, last: '2026-01-15', snd: true, tab: 'h', at: T0 };
   const r = await merge(hanko, a, b);

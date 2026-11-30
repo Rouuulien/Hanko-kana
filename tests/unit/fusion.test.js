@@ -125,3 +125,52 @@ test('propriétés avec des échecs datés : l’échec inconnu de l’autre ver
   }
   assert.ok(parEchec > 200, 'le cas de l’échec est bien couvert');
 });
+
+/* ---------- série de jours : les jours joués sur les deux appareils sont réunis ---------- */
+/** Série affichée après fusion : `streak` jours de suite finissant le `last`. */
+const serie = (a, b) => {
+  const r = merge(a, b),
+    r2 = merge(b, a);
+  assert.deepEqual([r2.streak, r2.last], [r.streak, r.last], 'ordre des arguments indifférent');
+  return [r.streak, r.last];
+};
+
+test('série : un appareil en retard qui enregistre après coup ne la fait pas reculer', () => {
+  const iphone = { learned: {}, streak: 6, last: '2026-01-15', at: T0 };
+  // réglage changé sur l'ordinateur, qui n'a pas reçu les dernières parties
+  assert.deepEqual(serie(iphone, { learned: {}, streak: 2, last: '2026-01-12', at: T0 + HOUR }), [6, '2026-01-15']);
+  // partie jouée le même jour sur l'ordinateur pas à jour (il repart de 1)
+  assert.deepEqual(serie(iphone, { learned: {}, streak: 1, last: '2026-01-15', at: T0 + HOUR }), [6, '2026-01-15']);
+});
+
+test('série : des jours qui se suivent sur deux appareils s’ajoutent', () => {
+  const lundiSamedi = { learned: {}, streak: 6, last: '2026-01-10', at: T0 - DAY },
+    dimanche = { learned: {}, streak: 1, last: '2026-01-11', at: T0 };
+  assert.deepEqual(serie(lundiSamedi, dimanche), [7, '2026-01-11']);
+  // à cheval : du 5 au 10 d'un côté, du 8 au 12 de l'autre
+  assert.deepEqual(
+    serie({ learned: {}, streak: 6, last: '2026-01-10' }, { learned: {}, streak: 5, last: '2026-01-12', at: 1 }),
+    [8, '2026-01-12'],
+  );
+  // passage de mois : du 29 au 31 janvier, puis le 1er février
+  assert.deepEqual(
+    serie({ learned: {}, streak: 3, last: '2026-01-31' }, { learned: {}, streak: 1, last: '2026-02-01', at: 1 }),
+    [4, '2026-02-01'],
+  );
+});
+
+test('série : un jour sans jouer entre les deux coupe la série, la plus récente reste', () => {
+  const avant = { learned: {}, streak: 9, last: '2026-01-10', at: T0 },
+    apres = { learned: {}, streak: 2, last: '2026-01-15', at: T0 - DAY };
+  assert.deepEqual(serie(avant, apres), [2, '2026-01-15']);
+});
+
+test('série : appareil qui n’a jamais joué, ou valeurs abîmées → l’autre série telle quelle', () => {
+  const joue = { learned: {}, streak: 4, last: '2026-01-15', at: T0 - DAY };
+  for (const vide of [
+    { learned: {}, at: T0 },
+    { learned: {}, streak: 0, last: '', at: T0 },
+    { learned: {}, streak: 'x', last: 'pas une date', at: T0 },
+  ])
+    assert.deepEqual(serie(joue, vide), [4, '2026-01-15'], JSON.stringify(vide));
+});

@@ -2,7 +2,7 @@
 /* ---------- fusion de deux progressions (cet appareil / en ligne) ----------
    Rien ne doit être perdu : union des kana, des leçons, meilleurs scores et records, XP maximale.
    Kana connu des deux côtés : un échec que l'autre version ne connaît pas l'emporte, sinon la meilleure boîte.
-   Réglages et série de jours : ceux de la version la plus récente (champ at). */
+   Série de jours : les jours joués des deux côtés sont réunis. Réglages : ceux de la version la plus récente (champ at). */
 import { fresh } from './state.js';
 import { IV } from './srs.js';
 /** @typedef {import('../../types/hanko').Learned} Learned */
@@ -21,6 +21,34 @@ function pickLearned(o, n) {
   // la date du dernier échec connu reste attachée au kana, pour les fusions suivantes
   const lapse = Math.max(o.lapse || 0, n.lapse || 0);
   return lapse > (w.lapse || 0) ? { ...w, lapse } : w;
+}
+/** Numéro du jour d'une date « AAAA-MM-JJ », ou NaN si ce n'en est pas une. @param {unknown} d */
+const dayNo = d =>
+  typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) ? Date.parse(d + 'T00:00:00Z') / 864e5 : NaN;
+/**
+ * Série de jours d'une version : `streak` jours joués d'affilée jusqu'au `last` inclus, ou null.
+ * @param {import('../../types/hanko').SavedState} s @returns {{ from: number, to: number, last: string } | null}
+ */
+function run(s) {
+  const to = dayNo(s.last),
+    n = Number(s.streak);
+  if (!Number.isFinite(to) || !Number.isFinite(n) || n < 1) return null;
+  return { from: to - Math.floor(n) + 1, to, last: /** @type {string} */ (s.last) };
+}
+/**
+ * Réunit les séries des deux versions : chaque jour compté a été joué sur l'un des appareils.
+ * Deux séries qui se touchent ou se chevauchent s'ajoutent ; sinon la plus récente reste.
+ * @param {import('../../types/hanko').SavedState} a @param {import('../../types/hanko').SavedState} b
+ * @returns {{ streak: number, last: string } | null}
+ */
+function mergeRun(a, b) {
+  const x = run(a),
+    y = run(b);
+  if (!x || !y)
+    return x ? { streak: x.to - x.from + 1, last: x.last } : y && { streak: y.to - y.from + 1, last: y.last };
+  const [p, q] = x.to >= y.to ? [x, y] : [y, x]; // p : celle qui finit le plus tard
+  const from = q.to >= p.from - 1 ? Math.min(p.from, q.from) : p.from;
+  return { streak: p.to - from + 1, last: p.last };
 }
 /**
  * @param {import('../../types/hanko').SavedState} a
@@ -44,6 +72,8 @@ function merge(a, b) {
     const p = r.best[k];
     if (!p || (v.ms != null ? p.n !== v.n || v.ms < p.ms : v.kpm > p.kpm)) r.best[k] = v;
   }
+  const sr = mergeRun(a, b);
+  if (sr) Object.assign(r, sr);
   r.xp = Math.max(a.xp || 0, b.xp || 0);
   r.at = Math.max(a.at || 0, b.at || 0);
   return r;
