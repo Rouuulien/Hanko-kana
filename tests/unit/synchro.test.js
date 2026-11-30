@@ -6,7 +6,7 @@ import { fauxStockage, fixture, T0, HOUR } from './_outils.js';
 
 globalThis.document = { addEventListener() {}, querySelectorAll: () => [], visibilityState: 'visible' };
 const { cloud, save, cloudPull, cloudPush, cloudText, bindUI, resetProgress } = await import('../../src/sync/cloud.js');
-const { S, fresh, replaceState, KEY } = await import('../../src/core/state.js');
+const { S, fresh, replaceState, loadLocal, KEY } = await import('../../src/core/state.js');
 
 const REAL = fixture('vraie-sauvegarde');
 let renders, stock;
@@ -15,10 +15,12 @@ const flush = () => new Promise(r => setImmediate(r));
 /**
  * Faux service : `remote` = document en ligne. `delay` : chaque envoi reste en attente jusqu'à pending.shift()().
  * `delayGet` : de même pour les lectures (dans `reads`), qui rendent le document tel qu'il était à la demande.
+ * `id` : le compte (deux services de même id = le même compte, par exemple après relance de l'appli).
  */
-function service(remote = null, { failGet, failPut, delay, delayGet } = {}) {
+function service(remote = null, { failGet, failPut, delay, delayGet, id = 'joueur-1' } = {}) {
   const f = { remote, puts: [], pending: [], reads: [] };
   f.api = {
+    id,
     get: async () => {
       if (failGet) throw new Error('réseau');
       const v = f.remote && JSON.parse(JSON.stringify(f.remote));
@@ -60,6 +62,7 @@ beforeEach(() => {
   stock = fauxStockage();
   replaceState(fresh());
   renders = 0;
+  cloud.reset = null;
   bindUI({ render: () => renders++, view: () => 'home', go() {} });
 });
 afterEach(() => mock.timers.reset());
@@ -285,6 +288,8 @@ test('remise à zéro pendant une lecture : la version lue avant ne revient pas'
     const p = lancer();
     resetProgress();
     f.reads.shift()();
+    await flush();
+    for (const r of f.reads.splice(0)) r(); // lecture de l'envoi qui suit une réception
     await p;
     await flush();
     mock.timers.tick(1200);
@@ -304,6 +309,8 @@ test('remise à zéro pendant une réception lente, déjà remplacée en ligne :
   const lente = f.reads.shift();
   resetProgress();
   mock.timers.tick(1200); // l'envoi qui remplace la version en ligne passe avant la réponse lente
+  await flush();
+  for (const r of f.reads.splice(0)) r(); // sa propre lecture
   await flush();
   vide(f.remote);
   lente();
@@ -341,12 +348,49 @@ test('remise à zéro en attente puis autre compte : sa progression en ligne n�
   resetProgress();
   mock.timers.tick(1200);
   await flush();
-  const b = service(REAL);
+  const b = service(REAL, { id: 'joueur-2' });
   brancher(b);
   cloud.ready = false;
   await cloudPull();
   await flush();
   assert.deepEqual(b.remote.learned, REAL.learned);
+});
+
+/** Appli fermée puis rouverte sur le même compte : la mémoire est perdue, il reste le stockage de l'appareil. */
+async function relancer(f) {
+  clearTimeout(cloud.t);
+  cloud.reset = null;
+  replaceState(fresh());
+  loadLocal();
+  brancher(f);
+  cloud.ready = false;
+  await cloudPull();
+  await flush();
+}
+
+test('remise à zéro puis appli fermée avant l’envoi : au retour, la version en ligne est effacée', async () => {
+  replaceState(REAL);
+  brancher(service(REAL));
+  resetProgress();
+  const g = service(REAL); // l'envoi n'est jamais parti
+  await relancer(g);
+  vide(g.remote);
+  vide(S);
+  assert.equal(stock.get('hanko-kana-reset'), undefined, 'faite, elle est oubliée');
+});
+
+test('remise à zéro restée en attente : ce qu’un autre appareil a enregistré depuis n’est pas effacé', async () => {
+  replaceState(REAL);
+  brancher(service(REAL, { failPut: new Error('réseau') }));
+  resetProgress();
+  mock.timers.tick(1200);
+  await flush();
+  const depuis = { ...REAL, xp: 900, at: T0 + HOUR }; // enregistré après la remise à zéro
+  const g = service(depuis);
+  await relancer(g);
+  assert.equal(g.remote.xp, 900);
+  assert.equal(S.xp, 900);
+  assert.equal(stock.get('hanko-kana-reset'), undefined, 'dépassée, elle est abandonnée');
 });
 
 test('remise à zéro sans compte connecté : rien à remplacer plus tard', async () => {

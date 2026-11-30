@@ -2,7 +2,8 @@
    Local d'abord : chaque save() écrit dans localStorage, puis envoie en ligne 1,2 s plus tard (cloudSoon).
    À la connexion et au retour sur l'onglet, cloudPull() fusionne la version en ligne avec la locale (merge) sans rien perdre.
    Chaque envoi (cloudPush) lit et fusionne d'abord, pour ne pas écraser ce qu'un autre appareil a mis en ligne.
-   Seule exception : la remise à zéro voulue (resetProgress), qui remplace la version en ligne.
+   Seule exception : la remise à zéro voulue (resetProgress), qui remplace la version en ligne, sauf si on y a
+   enregistré quelque chose depuis. Tant qu'elle n'y est pas écrite, elle est gardée sous la clé RESET_KEY.
    Deux services : compte Claude (window.claude, version claude.ai) ou Supabase (connexion e-mail).
    Le module ne connaît pas l'interface : elle lui est branchée par bindUI() (afficher, écran courant, changer d'écran). */
 import { S, fresh, replaceState, readSave, saveLocal } from '../core/state.js';
@@ -25,7 +26,7 @@ const cloud = {
   ready: false,
   busy: false,
   dirty: false,
-  wipe: null, // remise à zéro à écrire telle quelle : { api } du compte visé
+  reset: null, // remise à zéro pas encore écrite en ligne (copie en mémoire de RESET_KEY)
   gen: 0, // nombre de remises à zéro écrites en ligne : une lecture commencée avant l'une d'elles est périmée
   t: 0,
   last: 0,
@@ -42,8 +43,33 @@ function cloudSoon() {
   clearTimeout(cloud.t);
   cloud.t = setTimeout(cloudPush, 1200);
 }
-/** Vrai si une remise à zéro attend d'être écrite sur ce compte. */
-const wiping = api => !!cloud.wipe && cloud.wipe.api === api;
+/** Clé à part (jamais celle de la progression) : une remise à zéro pas encore écrite survit à la fermeture. */
+const RESET_KEY = 'hanko-kana-reset';
+/** Remise à zéro pas encore écrite en ligne : { id : compte visé, at : date }, ou null. */
+function pendingReset() {
+  try {
+    return JSON.parse(localStorage.getItem(RESET_KEY)) || cloud.reset;
+  } catch (e) {
+    return cloud.reset; // stockage indisponible : gardée en mémoire seulement
+  }
+}
+function setPendingReset(r) {
+  cloud.reset = r;
+  try {
+    if (r) localStorage.setItem(RESET_KEY, JSON.stringify(r));
+    else localStorage.removeItem(RESET_KEY);
+  } catch (e) {}
+}
+/** La remise à zéro en attente, si elle vise ce compte. */
+const resetFor = api => {
+  const r = pendingReset();
+  return r && r.id === api.id ? r : null;
+};
+/** Écrite (ou dépassée) : on l'oublie, sauf si une nouvelle remise à zéro a eu lieu entre-temps. */
+function forgetReset(done) {
+  const r = pendingReset();
+  if (r && r.id === done.id && r.at === done.at) setPendingReset(null);
+}
 /** Progression en texte comparable : l'ordre des clés (que Supabase ne garde pas) ne compte pas. */
 const canon = v =>
   JSON.stringify(v, (k, x) =>
@@ -69,16 +95,16 @@ async function cloudPush() {
   cloud.st = 'sync';
   paintCloud();
   try {
-    const lu = wiping(api) ? null : readSave(await api.get()); // lecture impossible : on n'écrit rien
+    const lu = readSave(await api.get()); // lecture impossible : on n'écrit rien
     if (api === cloud.api) {
       // (sinon le compte a changé pendant la lecture : rien à écrire ici)
-      const wipe = wiping(api) ? cloud.wipe : null;
-      if (lu && !wipe) absorb(lu);
+      const reset = resetFor(api);
+      // remise à zéro : elle remplace la version en ligne, sauf si on y a enregistré depuis (autre appareil)
+      const replace = !!reset && !(lu && lu.at > reset.at);
+      if (lu && !replace) absorb(lu);
       await api.put(S);
-      if (wipe) {
-        cloud.gen++;
-        if (cloud.wipe === wipe) cloud.wipe = null;
-      }
+      if (reset) forgetReset(reset);
+      if (replace) cloud.gen++;
       cloud.st = 'ok';
       cloud.last = Date.now();
     }
@@ -104,8 +130,8 @@ async function cloudPull() {
     return;
   }
   if (api !== cloud.api) return;
-  if (wiping(api) || gen !== cloud.gen) {
-    // remise à zéro pendant ou avant cette lecture : la version lue ne doit pas revenir
+  if (resetFor(api) || gen !== cloud.gen) {
+    // remise à zéro en attente, ou écrite pendant cette lecture : cloudPush relit et décide
     cloud.ready = true;
     return cloudPush();
   }
@@ -143,6 +169,7 @@ async function cloudInit() {
       if (!id) return clearTimeout(to);
       const ref = db.doc('data/users/' + id + '/progress');
       cloud.api = {
+        id,
         get: async () => {
           const s = await ref.get();
           if (!s.exists) return null;
@@ -228,6 +255,7 @@ function sbSession(ses) {
   cloud.msg = '';
   const sb = cloud.sb;
   cloud.api = {
+    id: uid,
     get: async () => {
       const { data, error } = await sb.from('progress').select('data').eq('user_id', uid).maybeSingle();
       if (error) throw error;
@@ -348,8 +376,8 @@ async function sbDelete() {
  */
 function resetProgress() {
   replaceState(fresh());
-  if (cloud.api) cloud.wipe = { api: cloud.api };
   save();
+  if (cloud.api) setPendingReset({ id: cloud.api.id, at: S.at });
 }
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && cloud.api && !cloud.busy) cloudPull();

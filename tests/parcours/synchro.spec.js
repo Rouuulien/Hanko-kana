@@ -66,6 +66,19 @@ test.describe('Supabase', () => {
     expect((await hanko.fake()).rows['joueur-1']).toMatchObject({ learned: {}, done: {}, xp: 0 });
   });
 
+  test('« Effacer » puis appli fermée aussitôt : au retour, la version en ligne est effacée', async ({ hanko }) => {
+    const page = (await hanko.open({ state: REAL, supabase: { session: SESSION, remote: REAL } })).page;
+    await synced(hanko);
+    await page.locator('header [data-act="settings"]').click();
+    await page.locator('[data-act="reset"]').click();
+    await page.locator('[data-act="reset"]').click();
+    await page.reload(); // le faux serveur repart de l'ancienne version : l'effacement n'y est pas arrivé
+    await page.waitForFunction(() => !!globalThis.__hanko);
+    await synced(hanko);
+    await expect.poll(async () => (await hanko.fake()).rows['joueur-1'].learned, { timeout: 5000 }).toEqual({});
+    expect((await hanko.stored()).learned).toEqual({});
+  });
+
   test('une leçon jouée connecté est envoyée en ligne', async ({ hanko }) => {
     const page = (await hanko.open({ state: REAL, supabase: { session: SESSION, remote: REAL } })).page;
     await synced(hanko);
