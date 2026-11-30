@@ -1,6 +1,6 @@
 // Parcours d'un joueur : première leçon, révisions, test d'unité.
 import { test, expect, T0, HOUR } from '../helpers/hanko.js';
-import { finirQuiz } from '../helpers/joueur.js';
+import { finirQuiz, repondreSansContinuer } from '../helpers/joueur.js';
 import { REAL, ouvrir } from './_commun.js';
 
 test('premier lancement → première leçon → résultat → progression conservée au rechargement', async ({ hanko }) => {
@@ -47,11 +47,49 @@ test('révision des kana échus : une erreur renvoie le kana en boîte 1, les au
 
   const { learned } = await hanko.stored();
   for (const c of ['お', 'こ', 'け', 'し']) {
-    if (c === first) expect(learned[c]).toEqual({ box: 1, due: T0 + 7 * HOUR });
+    if (c === first) expect(learned[c]).toEqual({ box: 1, due: T0 + 7 * HOUR, lapse: T0 + 3 * HOUR });
     else expect(learned[c]).toEqual({ box: 3, due: T0 + 3 * HOUR + 3 * 864e5 });
   }
   await page.locator('.gacts [data-act="home"]').click();
   await expect(page.locator('.rev-n')).toHaveText('0');
+});
+
+/* Tracé refusé : « J’avais juste » reste possible, l'échec n'est donc noté qu'en continuant ou en quittant. */
+async function dessinRefuse(hanko) {
+  const page = (await hanko.open({ state: REAL, now: T0 + 3 * HOUR })).page;
+  await page.locator('[data-act="review"]').click();
+  await hanko.run(H => {
+    // お (3 traits, à revoir) en premier, à dessiner
+    const q = H.ses.queue,
+      i = q.findIndex(x => x.c === 'お');
+    [q[0], q[i]] = [q[i], q[0]];
+    q[0].type = 'draw';
+    H.render();
+  });
+  await repondreSansContinuer(hanko, false); // traits dans le désordre : refusé
+  return page;
+}
+const o = async hanko => (await hanko.stored()).learned.お;
+const ECHEC = { box: 1, due: T0 + 7 * HOUR, lapse: T0 + 3 * HOUR };
+
+test('tracé refusé puis « J’avais juste » : compté réussi, aucun échec enregistré', async ({ hanko }) => {
+  const page = await dessinRefuse(hanko);
+  expect(await o(hanko), 'rien n’est noté tant qu’on peut contester').toEqual(REAL.learned.お);
+  await page.locator('[data-act="qself"]').click();
+  await page.locator('#nb').click();
+  expect(await o(hanko)).toEqual({ box: 3, due: T0 + 3 * HOUR + 3 * 864e5 });
+});
+
+test('tracé refusé puis Continuer : l’échec est enregistré', async ({ hanko }) => {
+  const page = await dessinRefuse(hanko);
+  await page.locator('#nb').click();
+  expect(await o(hanko)).toEqual(ECHEC);
+});
+
+test('quitter sur un tracé refusé : l’échec est enregistré', async ({ hanko }) => {
+  const page = await dessinRefuse(hanko);
+  await page.locator('[data-act="quit"]').click();
+  expect(await o(hanko)).toEqual(ECHEC);
 });
 
 test('test d’unité réussi : tampon obtenu et score enregistré', async ({ hanko }) => {

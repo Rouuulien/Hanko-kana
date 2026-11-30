@@ -5,6 +5,8 @@
 export interface Learned {
   box: number;
   due: number;
+  /** Date du dernier échec (ms) : sert à la fusion entre appareils. Absente si jamais raté depuis son ajout. */
+  lapse?: number;
 }
 
 /** Record d'une partie : paquet (temps `ms` pour `n` cartes) ou contre la montre (`kpm` kana par minute). */

@@ -9,11 +9,12 @@ test('intervalles des boîtes : 4 h, 1 j, 3 j, 7 j, 16 j, 35 j', async ({ hanko 
   expect(await hanko.run(H => H.IV)).toEqual([0, 4 * HOUR, DAY, 3 * DAY, 7 * DAY, 16 * DAY, 35 * DAY]);
 });
 
-test('bonne réponse : boîte suivante (plafond 6) ; erreur : retour en boîte 1', async ({ hanko }) => {
+test('à l’échéance, bonne réponse : boîte suivante (plafond 6) ; erreur : retour en boîte 1', async ({ hanko }) => {
   const r = await hanko.run(H => {
     H.S.learned = { あ: { box: 1, due: 0 } };
     const seq = [];
     for (const ok of [true, true, true, true, true, true, false, true]) {
+      H.S.learned.あ.due = 0; // à revoir
       H.grade('あ', ok);
       seq.push({ ...H.S.learned.あ });
     }
@@ -21,7 +22,10 @@ test('bonne réponse : boîte suivante (plafond 6) ; erreur : retour en boîte 1
   });
   const now = T0,
     IV = [0, 4 * HOUR, DAY, 3 * DAY, 7 * DAY, 16 * DAY, 35 * DAY];
-  expect(r).toEqual([2, 3, 4, 5, 6, 6, 1, 2].map(box => ({ box, due: now + IV[box] })));
+  // à partir de l'échec (7e réponse), sa date reste attachée au kana
+  expect(r).toEqual(
+    [2, 3, 4, 5, 6, 6, 1, 2].map((box, i) => ({ box, due: now + IV[box], ...(i >= 6 && { lapse: now }) })),
+  );
 });
 
 test('noter un kana jamais appris ne crée rien', async ({ hanko }) => {
