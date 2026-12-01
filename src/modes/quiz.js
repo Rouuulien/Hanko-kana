@@ -5,7 +5,9 @@ import { IV, dueList, grade } from '../core/srs.js';
 import { S } from '../core/state.js';
 import { ITEMS, LES, UN, unitItems } from '../data/kana.js';
 import { NOTE_P, NOTE_S } from '../data/notes.js';
-import { WORDS } from '../data/words.js';
+import { NOTIONS } from '../data/notions.js';
+import { WORD, WORDS } from '../data/words.js';
+import { readingOk } from '../core/wordquiz.js';
 import { KS, canDraw, drawOK } from '../draw/strokes.js';
 import { save } from '../sync/cloud.js';
 import { ui } from '../ui/app-state.js';
@@ -73,7 +75,16 @@ function startLesson(id) {
   ui.view = 'cards';
   render();
 }
+/** Quiz d'une leçon de notion : chaque mot en « Comment se lit ce mot ? », puis la moitié à taper. */
+function notionQueue(id) {
+  const ws = NOTIONS[id].words;
+  return [
+    ...shuffle(ws).map(c => ({ c, type: 'w2r' })),
+    ...sample(ws, Math.ceil(ws.length / 2)).map(c => ({ c, type: 'wtype' })),
+  ];
+}
 function lessonQueue() {
+  if (LES[ui.ses.id].notion) return notionQueue(ui.ses.id);
   const N = ui.ses.items,
     s = ITEMS[N[0]].s,
     cap = Math.min(N.length, 6);
@@ -142,7 +153,7 @@ function settle(ok, extra) {
   let msg = ok ? pick(['Bien vu !', 'Exact !', 'Parfait.', 'Oui, c’est ça !', 'Sugoi !']) : 'Pas tout à fait.';
   if (ok && ui.ses.combo >= 3 && ui.ses.combo % 3 === 0) msg = `Série de ${ui.ses.combo} !`;
   let tip = '';
-  if (!ok) {
+  if (!ok && ITEMS[Q.c]) {
     const h = K2H(Q.c);
     tip =
       NOTE_S[Q.c] ||
@@ -168,19 +179,22 @@ function settle(ok, extra) {
       if (ok || !ui.ses.ans.draw) commitGrade();
     }
   }
-  if (!ok) ui.ses.queue.push({ c: Q.c, type: Q.type === 'type' ? 'k2r' : Q.type, retry: true });
+  const again = { type: 'k2r', wtype: 'w2r' }[Q.type] || Q.type; // une question tapée revient en choix
+  if (!ok) ui.ses.queue.push({ c: Q.c, type: again, retry: true });
   render();
 }
 function answer(i) {
   if (ui.ses.ans) return;
   const Q = cur();
-  settle(Q.o[i] === Q.c, { i });
+  settle(Q.o[i] === (Q.type === 'w2r' ? WORD[Q.c].r : Q.c), { i });
 }
 function answerTyped(v) {
   if (ui.ses.ans) return;
-  const it = ITEMS[cur().c],
+  const Q = cur(),
     n = v.trim().toLowerCase().replace(/\s+/g, '');
   if (!n) return;
+  if (Q.type === 'wtype') return settle(readingOk(WORD[Q.c], v), { v });
+  const it = ITEMS[Q.c];
   settle(n === it.r || it.al.includes(n), { v });
 }
 function next() {

@@ -5,7 +5,9 @@ import { dueList, nextDue } from '../core/srs.js';
 import { S } from '../core/state.js';
 import { ITEMS, LES, TOTAL, UNITS, lineCue, unitItems } from '../data/kana.js';
 import { NOTE_H, NOTE_L, NOTE_P, NOTE_S, fr } from '../data/notes.js';
-import { WORDS } from '../data/words.js';
+import { NOTIONS } from '../data/notions.js';
+import { WORD, WORDS } from '../data/words.js';
+import { readingChoices } from '../core/wordquiz.js';
 import { KS, canDraw } from '../draw/strokes.js';
 import { modelSVG } from '../draw/svg.js';
 import { brushSetupV } from '../modes/brush.js';
@@ -173,7 +175,23 @@ function wordsV() {
 
 /** Bouton Quitter de la fiche et du quiz. */
 const quitBtn = () => `<button class="x" data-act="quit" aria-label="Quitter">${CLOSE}</button>`;
+/** Fiches d'une leçon de notion : glyphe, explication, deux mots en exemple. */
+function notionV(L) {
+  const N = NOTIONS[L.id],
+    n = N.cards.length,
+    k = N.cards[ui.ses.ci],
+    last = ui.ses.ci === n - 1;
+  const ex = j =>
+    `<button class="nex" data-act="say" data-t="${j}"><span class="j" lang="ja">${j}</span><span class="r">${WORD[j].r}</span><span class="f">${WORD[j].f}</span></button>`;
+  return `<div class="qtop">${quitBtn()}<div class="bar"><i style="width:${Math.round(((ui.ses.ci + 1) / n) * 30)}%"></i></div></div>
+  <div class="qz"><p class="qcap">${L.t}</p><div class="card notion">
+  <div class="pk" lang="ja">${N.g}</div><p class="nx">${k.x}</p><div class="nexs">${k.ex.map(ex).join('')}</div></div>
+  <div class="dots">${N.cards.map((_, i) => `<i class="${i <= ui.ses.ci ? 'on' : ''}"></i>`).join('')}</div>
+  <div class="cnav"><button class="btn gh" data-act="prev" ${ui.ses.ci ? '' : 'disabled'}>Précédent</button><button class="btn ac" data-act="${last ? 'go' : 'cnext'}">${last ? 'Passer au quiz' : 'Suivant'}</button></div>
+  ${!last ? `<p class="skip"><button class="link" data-act="go">Je connais déjà, aller au quiz</button></p>` : ''}</div>`;
+}
 function cardsV() {
+  if (LES[ui.ses.id].notion) return notionV(LES[ui.ses.id]);
   const L = LES[ui.ses.id],
     n = L.items.length,
     c = L.items[ui.ses.ci],
@@ -219,9 +237,11 @@ function cardsV() {
 
 function quizV() {
   const Q = cur(),
-    it = ITEMS[Q.c],
+    w = Q.type === 'w2r' || Q.type === 'wtype' ? WORD[Q.c] : null, // question sur un mot
+    it = w ? { c: w.j, r: /** @type {string} */ (w.r), al: [] } : ITEMS[Q.c],
     A = ui.ses.ans;
-  if (Q.type !== 'type' && Q.type !== 'draw' && !Q.o) Q.o = opts(Q.c);
+  if (Q.type === 'w2r' && !Q.o) Q.o = readingChoices(/** @type {any} */ (w), WORDS);
+  else if (!w && Q.type !== 'type' && Q.type !== 'draw' && !Q.o) Q.o = opts(Q.c);
   const base = ui.ses.kind === 'lesson' ? 30 : 0,
     pct = base + Math.round(((ui.ses.i + (A ? 1 : 0)) / ui.ses.queue.length) * (100 - base));
   const ask = {
@@ -230,6 +250,8 @@ function quizV() {
     ear: 'Quel kana entends-tu ?',
     type: 'Écris sa lecture en romaji',
     draw: 'Dessine ce kana',
+    w2r: 'Comment se lit ce mot ?',
+    wtype: 'Écris sa lecture',
   }[Q.type];
   const pr =
     Q.type === 'draw'
@@ -238,16 +260,16 @@ function quizV() {
         ? `<div class="pr">${it.r}</div>`
         : Q.type === 'ear'
           ? `<button class="ear" data-act="say" data-t="${it.c}" aria-label="Réécouter">${SPK}</button>`
-          : `<div class="pk" lang="ja">${it.c}</div>`;
+          : `<div class="pk${w ? ' pkw' : ''}" lang="ja">${it.c}</div>`;
   const body =
     Q.type === 'draw'
       ? `${padHTML('qp', null).replace('class="pad"', `class="pad" data-key="q${ui.ses.i}"`)}${A ? '' : padTools('qcheck', hintBtn('qhint', Q.h, 0))}`
-      : Q.type === 'type'
-        ? `<form id="tf" class="tf"><input id="ti" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="ex. ka" aria-label="Lecture en romaji" ${A ? `disabled value="${esc(A.v)}" class="${A.ok ? 'ok' : 'bad'}"` : ''}>${A ? '' : '<button class="btn ac">Valider</button>'}</form>`
+      : Q.type === 'type' || Q.type === 'wtype'
+        ? `<form id="tf" class="tf"><input id="ti" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="${w ? 'ex. kitte' : 'ex. ka'}" aria-label="Lecture en romaji" ${A ? `disabled value="${esc(A.v)}" class="${A.ok ? 'ok' : 'bad'}"` : ''}>${A ? '' : '<button class="btn ac">Valider</button>'}</form>`
         : `<div class="opts">${Q.o
             .map((c, i) => {
-              const cls = A ? (c === Q.c ? 'ok' : i === A.i ? 'bad' : '') : '';
-              return `<button class="opt ${Q.type === 'k2r' ? 'ro' : 'ka'} ${cls}" data-act="opt" data-i="${i}" ${A ? 'disabled' : ''}><kbd>${i + 1}</kbd>${Q.type === 'k2r' ? ITEMS[c].r : `<span lang="ja">${c}</span>`}${cls === 'ok' ? CHECK : ''}</button>`;
+              const cls = A ? (c === (w ? w.r : Q.c) ? 'ok' : i === A.i ? 'bad' : '') : '';
+              return `<button class="opt ${w || Q.type === 'k2r' ? 'ro' : 'ka'} ${cls}" data-act="opt" data-i="${i}" ${A ? 'disabled' : ''}><kbd>${i + 1}</kbd>${w ? c : Q.type === 'k2r' ? ITEMS[c].r : `<span lang="ja">${c}</span>`}${cls === 'ok' ? CHECK : ''}</button>`;
             })
             .join('')}</div>`;
   const note =
@@ -310,7 +332,7 @@ function resV() {
   <div class="stamp ${ui.ses.pass ? 'on' : 'off'}">${ui.ses.pass ? koiSeal(96) : `<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="currentColor" stroke-width="6"/><circle cx="60" cy="60" r="43" fill="none" stroke="currentColor" stroke-width="2"/><text x="60" y="78" text-anchor="middle" font-size="52" fill="currentColor" font-family="Zen Old Mincho, serif" font-weight="700">再</text></svg>`}</div>
   <h1>${title}</h1>${k === 'test' && !ui.ses.pass ? `<p class="gsub">${sub}</p>` : ''}
   <div class="rfigs"><div class="fig1"><b>${pc} %</b><span>du premier coup</span></div><div class="fig1"><b>×${ui.ses.best}</b><span>meilleure série</span></div><div class="fig1"><b>+${ui.ses.xp}</b><span>XP</span></div></div>
-  ${miss.length ? `<div class="gmiss"><p>À retravailler</p><div class="mrow">${miss.map(c => `<button class="mk" data-act="say" data-t="${c}"><span lang="ja">${c}</span><small>${ITEMS[c].r}</small></button>`).join('')}</div></div>` : ''}
+  ${miss.length ? `<div class="gmiss"><p>À retravailler</p><div class="mrow">${miss.map(c => `<button class="mk" data-act="say" data-t="${c}"><span lang="ja">${c}</span><small>${ITEMS[c] ? ITEMS[c].r : WORD[c].r}</small></button>`).join('')}</div></div>` : ''}
   <p class="lead">${talk}</p>
   <div class="gacts">${nl ? `<button class="btn ac" data-act="lesson" data-id="${nl.id}">Leçon suivante</button>` : ''}${k === 'test' && !ui.ses.pass ? `<button class="btn ac" data-act="test" data-id="${ui.ses.id}">Retenter</button>` : ''}<button class="btn gh" data-act="home">Retour</button></div></div>`;
 }

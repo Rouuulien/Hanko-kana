@@ -2185,6 +2185,51 @@ textarea {
 }
 /* mots japonais dans une phrase d'explication : jamais coupés en fin de ligne */
 .hint [lang='ja'],
-.wlong [lang='ja'] {
+.wlong [lang='ja'],
+.nx [lang='ja'] {
   white-space: nowrap;
+}
+/* leçon de notion : explication et mots en exemple (cartes comme dans Mots) */
+.card.notion .pk {
+  font-size: clamp(64px, 20vw, 96px);
+}
+.card.notion .nx {
+  margin: 4px 0 0;
+  font-size: 17px;
+  line-height: 1.55;
+  text-align: left;
+}
+.nexs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: 100%;
+  margin-top: 10px;
+}
+.nex {
+  border: 1px solid var(--line);
+  background: var(--bg);
+  border-radius: var(--r-m);
+  padding: 10px 12px;
+  min-height: 44px;
+  text-align: left;
+  display: grid;
+  gap: 2px;
+  color: var(--ink);
+  font: inherit;
+}
+.nex .j {
+  font-size: 22px;
+  font-weight: 500;
+}
+.nex .r {
+  font-weight: 500;
+}
+.nex .f {
+  color: var(--mut);
+  font-size: 14px;
+}
+/* question sur un mot : le mot entier tient sur une ligne */
+.pk.pkw {
+  font-size: clamp(44px, 13vw, 72px);
 }
