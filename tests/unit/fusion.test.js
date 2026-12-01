@@ -174,3 +174,22 @@ test('série : appareil qui n’a jamais joué, ou valeurs abîmées → l’aut
   ])
     assert.deepEqual(serie(joue, vide), [4, '2026-01-15'], JSON.stringify(vide));
 });
+
+test('échec envoyé en ligne (appli mise en arrière-plan) puis « J’avais juste » : la réussite plus récente l’emporte', () => {
+  const echec = { box: 1, due: T0 + 4 * HOUR, lapse: T0 },
+    corrige = { box: 3, due: T0 + 1000 + IV[3] }; // copie d'avant l'échec reprise, notée juste une seconde plus tard
+  for (const [a, b] of [
+    [
+      { learned: { あ: echec }, at: T0 },
+      { learned: { あ: corrige }, at: T0 + 1000 },
+    ],
+    [
+      { learned: { あ: corrige }, at: T0 + 1000 },
+      { learned: { あ: echec }, at: T0 },
+    ],
+  ]) {
+    const r = merge(a, b).learned.あ;
+    assert.equal(r.box, 3);
+    assert.equal(r.due, corrige.due);
+  }
+});

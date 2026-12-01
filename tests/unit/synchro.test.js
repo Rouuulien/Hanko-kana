@@ -5,7 +5,8 @@ import assert from 'node:assert/strict';
 import { fauxStockage, fixture, T0, HOUR } from './_outils.js';
 
 globalThis.document = { addEventListener() {}, querySelectorAll: () => [], visibilityState: 'visible' };
-const { cloud, save, cloudPull, cloudPush, cloudText, bindUI, resetProgress } = await import('../../src/sync/cloud.js');
+const { cloud, save, cloudPull, cloudPush, cloudFlush, cloudText, bindUI, resetProgress } =
+  await import('../../src/sync/cloud.js');
 const { S, fresh, replaceState, loadLocal, KEY } = await import('../../src/core/state.js');
 
 const REAL = fixture('vraie-sauvegarde');
@@ -84,6 +85,23 @@ test('save() écrit tout de suite en local, puis envoie en ligne 1,2 s après la
   assert.equal(f.puts.length, 1);
   assert.equal(f.puts[0].xp, 2);
   assert.equal(cloud.st, 'ok');
+});
+
+test('appli mise en arrière-plan : l’envoi en attente part tout de suite, sans doublon', async () => {
+  const f = service();
+  brancher(f);
+  cloudFlush();
+  await flush();
+  assert.equal(f.puts.length, 0, 'rien en attente : rien à envoyer');
+  S.xp = 5;
+  save();
+  cloudFlush();
+  await flush();
+  assert.equal(f.puts.length, 1);
+  assert.equal(f.puts[0].xp, 5);
+  mock.timers.tick(2000);
+  await flush();
+  assert.equal(f.puts.length, 1, 'l’envoi différé est annulé');
 });
 
 test('sauvegarde pendant un envoi en cours : un seul envoi supplémentaire, avec le dernier état', async () => {
@@ -412,4 +430,13 @@ test('textes d’état', () => {
   assert.equal(cloudText(), 'Sauvegardée automatiquement sur ton compte Claude.');
   cloud.st = 'anon';
   assert.match(cloudText(), /Crée un compte gratuit/);
+  assert.doesNotMatch(cloudText(), /7 jours/);
+  // Safari sur iPhone, hors appli installée : les données d'un site non ouvert depuis 7 jours sont effacées
+  Object.defineProperty(globalThis.navigator, 'standalone', { value: false, configurable: true });
+  try {
+    assert.match(cloudText(), /Safari efface .* 7 jours/);
+    assert.match(cloudText(), /écran d’accueil/);
+  } finally {
+    delete globalThis.navigator.standalone;
+  }
 });

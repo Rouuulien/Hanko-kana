@@ -41,8 +41,20 @@ const SB_URL = 'https://hxnptpndukqivjewwxnj.supabase.co',
 function cloudSoon() {
   if (!cloud.ready || !cloud.api) return;
   clearTimeout(cloud.t);
-  cloud.t = setTimeout(cloudPush, 1200);
+  cloud.t = setTimeout(() => {
+    cloud.t = 0;
+    cloudPush();
+  }, 1200);
 }
+/** Appli mise en arrière-plan (souvent fermée ensuite sans autre signal) : l'envoi en attente part tout de suite. */
+function cloudFlush() {
+  if (!cloud.t) return;
+  clearTimeout(cloud.t);
+  cloud.t = 0;
+  cloudPush();
+}
+/** Safari sur iPhone, hors appli installée : il efface les données d'un site qu'on n'a pas ouvert depuis 7 jours. */
+const safariTab = () => typeof navigator !== 'undefined' && /** @type {any} */ (navigator).standalone === false;
 /** Clé à part (jamais celle de la progression) : une remise à zéro pas encore écrite survit à la fermeture. */
 const RESET_KEY = 'hanko-kana-reset';
 /** Remise à zéro pas encore écrite en ligne : { id : compte visé, at : date }, ou null. */
@@ -394,7 +406,9 @@ const cloudText = () =>
         : `Sauvegardée automatiquement sur ton compte Claude${syncAt()}.`,
     sync: 'Synchronisation en cours…',
     err: 'Serveur injoignable pour l’instant : ta progression est gardée sur cet appareil et sera synchronisée dès que possible.',
-    anon: 'Progression enregistrée sur cet appareil uniquement. Crée un compte gratuit dans Réglages pour la sauvegarder en ligne.',
+    anon: safariTab()
+      ? 'Progression enregistrée sur cet appareil uniquement. Attention : Safari efface les données d’un site que tu n’as pas ouvert depuis 7 jours. Pour la garder, ajoute Hanko à ton écran d’accueil (Partager, puis « Sur l’écran d’accueil ») ou crée un compte gratuit dans Réglages.'
+      : 'Progression enregistrée sur cet appareil uniquement. Crée un compte gratuit dans Réglages pour la sauvegarder en ligne.',
     off: 'Hors ligne : progression gardée sur cet appareil.',
     local: 'Enregistrée seulement dans ce navigateur.',
   })[cloud.st];
@@ -408,6 +422,7 @@ export {
   save,
   cloudSoon,
   cloudPush,
+  cloudFlush,
   cloudPull,
   resetProgress,
   cloudInit,
