@@ -47,7 +47,7 @@ test('après une visite, le jeu fonctionne sans réseau', async ({ hanko, contex
 
   await context.setOffline(true);
   await page.reload();
-  await expect(page.locator('.figs .fig1 b').first()).toHaveText('15 / 208');
+  await expect(page.locator('.figs .fig1 b').first()).toHaveText('15 / 224');
   await ouvrir(page, 'brush'); // tracés des kana (data/kana-strokes.json) en cache
   await expect(page.locator('[data-act="bstart"]')).toBeEnabled();
   await ouvrir(page, 'home');

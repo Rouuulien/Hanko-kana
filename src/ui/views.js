@@ -144,6 +144,7 @@ function sheetV() {
   <div class="tabs"><button data-act="tab" data-id="h" aria-pressed="${s === 'h'}">Hiragana</button><button data-act="tab" data-id="k" aria-pressed="${s === 'k'}">Katakana</button></div>
   <div class="g5">${base.map(cell).join('')}</div><p class="sub">Sons voisés</p><div class="g5">${unitItems(us[1]).map(cell).join('')}</div>
   <p class="sub">Combinaisons</p><div class="g3">${unitItems(us[2]).map(cell).join('')}</div>
+  ${us[3] && unitItems(us[3]).length ? `<p class="sub">Sons étrangers</p><div class="g5">${unitItems(us[3]).map(cell).join('')}</div>` : ''}
   <div class="leg">Nouveau <i></i> Maîtrisé</div></div>`;
 }
 

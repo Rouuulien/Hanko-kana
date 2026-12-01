@@ -60,7 +60,7 @@ test('page autonome : un seul script, aucun module ni service worker, progressio
   hanko.page.on('pageerror', e => errors.push(e.message));
 
   const page = (await hanko.open({ hook: false, path: '/maj/claude/', claude: { remote: REAL } })).page;
-  await expect(page.locator('.figs .fig1 b').first()).toHaveText('15 / 208');
+  await expect(page.locator('.figs .fig1 b').first()).toHaveText('15 / 224');
   await page.locator('header [data-act="settings"]').click();
   await expect(page.locator('.set [data-cloud]')).toContainText('compte Claude');
   await page.locator('.set [data-act="home"]').click();

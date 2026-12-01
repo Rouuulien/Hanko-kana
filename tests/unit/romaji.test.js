@@ -6,7 +6,7 @@ import { WORDS } from '../../src/data/words.js';
 import { romaji, toks, typingTokens } from '../../src/core/romaji.js';
 
 // Mêmes références que les tests navigateur (tests/golden/), enregistrées sur le code d'origine.
-test('208 kana : lectures et variantes', () => {
+test('224 kana : lectures et variantes', () => {
   assert.deepEqual(
     Object.values(ITEMS).map(i => [i.c, i.s, i.r, i.al]),
     golden('kana'),

@@ -23,7 +23,7 @@ test('accueil sur la vraie sauvegarde : chiffres affichés', async ({ hanko }) =
   await hanko.open({ state: REAL });
   const figs = await hanko.page.locator('.figs .fig1 b').allTextContents();
   const words = await hanko.run(H => H.WORDS.filter(w => H.canRead(w)).length);
-  expect(figs).toEqual(['15 / 208', '0', `${words} / ${await hanko.run(H => H.WORDS.length)}`, '500']);
+  expect(figs).toEqual(['15 / 224', '0', `${words} / ${await hanko.run(H => H.WORDS.length)}`, '500']);
   await expect(hanko.page.locator('.rev-n')).toHaveText('0');
   await expect(hanko.page.locator('.hero h1')).toHaveText('Ligne T'); // leçon suivante : h-ta
 });

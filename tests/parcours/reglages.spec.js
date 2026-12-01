@@ -23,7 +23,7 @@ test('effacer la progression demande une confirmation', async ({ hanko }) => {
   expect((await hanko.run(H => H.S)).xp).toBe(500);
 
   await page.locator('[data-act="reset"]').click();
-  await expect(page.locator('.figs .fig1 b').first()).toHaveText('0 / 208');
+  await expect(page.locator('.figs .fig1 b').first()).toHaveText('0 / 224');
   const st = await hanko.stored();
   expect(st.xp).toBe(0);
   expect(st.learned).toEqual({});
