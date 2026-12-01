@@ -3,6 +3,7 @@
    Rien ne doit être perdu : union des kana, des leçons, meilleurs scores et records, XP maximale.
    Kana connu des deux côtés : un échec que l'autre version ne connaît pas l'emporte, sinon la meilleure boîte.
    Série de jours : les jours joués des deux côtés sont réunis. Réglages : ceux de la version la plus récente (champ at). */
+import { beats } from './records.js';
 import { fresh } from './state.js';
 import { IV } from './srs.js';
 /** @typedef {import('../../types/hanko').Learned} Learned */
@@ -69,8 +70,7 @@ function merge(a, b) {
   for (const [k, v] of Object.entries(n.tests || {})) r.tests[k] = Math.max(v, r.tests[k] || 0);
   r.best = Object.assign({}, o.best);
   for (const [k, v] of Object.entries(n.best || {})) {
-    const p = r.best[k];
-    if (!p || (v.ms != null ? p.n !== v.n || v.ms < p.ms : v.kpm > p.kpm)) r.best[k] = v;
+    if (beats(k, v, r.best[k])) r.best[k] = v;
   }
   const sr = mergeRun(a, b);
   if (sr) Object.assign(r, sr);

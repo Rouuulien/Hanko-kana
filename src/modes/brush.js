@@ -1,4 +1,5 @@
 /* ---------- mode Pinceau : on entend ou lit le son, on dessine le kana ---------- */
+import { beats } from '../core/records.js';
 import { S } from '../core/state.js';
 import { ITEMS } from '../data/kana.js';
 import { judgeDraw } from '../draw/recognize.js';
@@ -168,8 +169,9 @@ function endBrush() {
   ui.bs.acc = Math.round((ui.bs.ok / n) * 100);
   const k = bkey(),
     b = S.best[k];
-  ui.bs.record = ui.bs.ok > 0 && (!b || b.n !== n || ms < b.ms || (ms === b.ms && ui.bs.acc > b.acc));
-  if (ui.bs.record) S.best[k] = { ms, n, acc: ui.bs.acc };
+  const v = { ms, n, acc: ui.bs.acc };
+  ui.bs.record = ui.bs.ok > 0 && beats(k, v, b);
+  if (ui.bs.record) S.best[k] = v;
   ui.bs.prev = b;
   if (ui.bs.ok) sfx('done');
   addXp(ui.bs.ok * 2 - ui.bs.hinted.size + (ui.bs.lvl - 1) * ui.bs.ok);

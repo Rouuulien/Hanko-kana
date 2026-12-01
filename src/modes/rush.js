@@ -1,4 +1,5 @@
 /* ---------- mode Rafale : paquet de cartes à taper au clavier, en paquet complet ou contre la montre ---------- */
+import { beats } from '../core/records.js';
 import { canRead } from '../core/reading.js';
 import { typingTokens } from '../core/romaji.js';
 import { S } from '../core/state.js';
@@ -237,13 +238,10 @@ function endRush() {
   ui.rs.acc = tot ? Math.round((ui.rs.ok / tot) * 100) : 0;
   const k = rkey(),
     b = S.best[k];
-  if (ui.rs.fmt === 'deck') {
-    ui.rs.record = !!ui.rs.ok && (!b || b.n !== ui.rs.q.length || ui.rs.ms < b.ms);
-    if (ui.rs.record) S.best[k] = { ms: ui.rs.ms, n: ui.rs.q.length, acc: ui.rs.acc };
-  } else {
-    ui.rs.record = !!ui.rs.ok && (!b || ui.rs.kpm > b.kpm);
-    if (ui.rs.record) S.best[k] = { kpm: ui.rs.kpm, acc: ui.rs.acc };
-  }
+  const v =
+    ui.rs.fmt === 'deck' ? { ms: ui.rs.ms, n: ui.rs.q.length, acc: ui.rs.acc } : { kpm: ui.rs.kpm, acc: ui.rs.acc };
+  ui.rs.record = !!ui.rs.ok && beats(k, v, b);
+  if (ui.rs.record) S.best[k] = v;
   ui.rs.prev = b;
   if (ui.rs.ok) sfx('done');
   if (ui.rs.ok) addXp(ui.rs.ok);
