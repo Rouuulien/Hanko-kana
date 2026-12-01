@@ -168,6 +168,23 @@ function rMiss() {
   }
   ui.rs.wrong = true;
 }
+/** Kana suivant (ou carte suivante au bout du mot) ; fin du paquet complet. */
+function rAdvance() {
+  ui.rs.wrong = false;
+  ui.rs.k++;
+  ui.rs.typed = '';
+  if (ui.rs.k >= ui.rs.q[ui.rs.u].t.length) {
+    sfx(ui.rs.res[ui.rs.u] === false ? 'tick' : 'card');
+    if (ui.rs.res[ui.rs.u] !== false) ui.rs.res[ui.rs.u] = true;
+    ui.rs.u++;
+    ui.rs.k = 0;
+  } else sfx('tick');
+  if (ui.rs.k === 0) {
+    if (ui.rs.fmt === 'time') rFill();
+    else if (ui.rs.u >= ui.rs.q.length) return endRush();
+  }
+  return rPaint();
+}
 function rKey(k) {
   if (!ui.rs || ui.view !== 'rush') return;
   if (k === 'back') {
@@ -179,11 +196,12 @@ function rKey(k) {
     return rPaint();
   }
   if (k === 'skip') {
+    // « Passer » : faute comptée (une seule fois), et on passe vraiment au kana suivant
     rStart();
     if (!ui.rs.wrong) sfx('bad');
     rMiss();
-    ui.rs.typed = '';
-    return rPaint();
+    ui.rs.afterN = false;
+    return rAdvance();
   }
   if (k === 'restart') {
     stopRush();
@@ -203,20 +221,7 @@ function rKey(k) {
   if (c.includes(v)) {
     if (!ui.rs.wrong) ui.rs.ok++;
     ui.rs.afterN = T.r === 'n';
-    ui.rs.wrong = false;
-    ui.rs.k++;
-    ui.rs.typed = '';
-    if (ui.rs.k >= ui.rs.q[ui.rs.u].t.length) {
-      sfx(ui.rs.res[ui.rs.u] === false ? 'tick' : 'card');
-      if (ui.rs.res[ui.rs.u] !== false) ui.rs.res[ui.rs.u] = true;
-      ui.rs.u++;
-      ui.rs.k = 0;
-    } else sfx('tick');
-    if (ui.rs.k === 0) {
-      if (ui.rs.fmt === 'time') rFill();
-      else if (ui.rs.u >= ui.rs.q.length) return endRush();
-    }
-    return rPaint();
+    return rAdvance();
   }
   if (c.some(x => x.startsWith(v))) {
     ui.rs.typed = v;

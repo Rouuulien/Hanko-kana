@@ -3,7 +3,7 @@ import { allDone, nextLesson, streak, testOpen, unlocked } from '../core/progres
 import { canRead, wordsWith } from '../core/reading.js';
 import { dueList, nextDue } from '../core/srs.js';
 import { S } from '../core/state.js';
-import { ITEMS, LES, TOTAL, UNITS, unitItems } from '../data/kana.js';
+import { ITEMS, LES, TOTAL, UNITS, lineCue, unitItems } from '../data/kana.js';
 import { NOTE_P, NOTE_S, fr } from '../data/notes.js';
 import { WORDS } from '../data/words.js';
 import { KS, canDraw } from '../draw/strokes.js';
@@ -216,7 +216,7 @@ function quizV() {
   }[Q.type];
   const pr =
     Q.type === 'draw'
-      ? `<div class="bprompt"><span class="pr">${it.r}</span></div>`
+      ? `<div class="bprompt"><span class="pr">${it.r}</span>${lineCue(it.c) ? `<span class="bcount">${lineCue(it.c)}</span>` : ''}</div>`
       : Q.type === 'r2k'
         ? `<div class="pr">${it.r}</div>`
         : Q.type === 'ear'

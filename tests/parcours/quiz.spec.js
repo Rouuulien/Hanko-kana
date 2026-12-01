@@ -164,6 +164,17 @@ test('fiche : astuces sous la carte', async ({ hanko }) => {
   await expect(page.locator('.hints .hint').first()).toBeVisible();
 });
 
+test('dessin de ぢ : la consigne précise « ligne D » (じ se lit aussi ji)', async ({ hanko }) => {
+  const page = await quiz(hanko);
+  await forcer(hanko, 'draw');
+  await hanko.run(H => {
+    H.ses.queue[H.ses.i].c = 'ぢ';
+    H.render();
+  });
+  await expect(page.locator('.bprompt')).toContainText('ji');
+  await expect(page.locator('.bprompt')).toContainText('ligne D');
+});
+
 test('dessin faux : « J’avais juste » sur sa propre ligne', async ({ hanko }) => {
   const page = await quiz(hanko);
   await forcer(hanko, 'draw');
