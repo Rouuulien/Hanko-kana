@@ -49,32 +49,33 @@
   "dir": false,
   "order": true,
   "sd": 0.0059,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de gauche à droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "あ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 51,
-  "like": "ち",
-  "need": 3,
-  "got": 3,
-  "dir": true,
-  "order": false,
-  "sd": 0.365,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">ち</span> (chi)."
- },
- {
-  "c": "あ",
-  "v": "trait-manquant",
   "ok": true,
   "rank": 0,
   "like": "あ",
   "need": 3,
+  "got": 3,
+  "dir": true,
+  "order": false,
+  "sd": 0.0081,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 3. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
+ },
+ {
+  "c": "あ",
+  "v": "trait-manquant",
+  "ok": false,
+  "rank": 5,
+  "like": "す",
+  "need": 3,
   "got": 2,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace normalement en 3 traits (tu en as fait 2)."
+  "sd": 0.1964,
+  "tip": "Ce kana se trace en 3 traits (tu en as fait 2). Ton tracé ressemble plutôt à <span lang=\"ja\">す</span> (su)."
  },
  {
   "c": "い",
@@ -126,32 +127,33 @@
   "dir": false,
   "order": true,
   "sd": 0.006,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de haut en bas. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "い",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 69,
-  "like": "け",
+  "ok": true,
+  "rank": 0,
+  "like": "い",
   "need": 2,
   "got": 2,
   "dir": true,
   "order": false,
-  "sd": 0.8355,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">け</span> (ke)."
+  "sd": 0.009,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 2. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "い",
   "v": "trait-manquant",
   "ok": false,
-  "rank": 70,
-  "like": "を",
+  "rank": 11,
+  "like": "し",
   "need": 2,
   "got": 1,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace en 2 traits (tu en as fait 1). Ton tracé ressemble plutôt à <span lang=\"ja\">を</span> (wo)."
+  "sd": 0.4222,
+  "tip": "Ce kana se trace en 2 traits (tu en as fait 1). Ton tracé ressemble plutôt à <span lang=\"ja\">し</span> (shi)."
  },
  {
   "c": "う",
@@ -203,32 +205,33 @@
   "dir": false,
   "order": true,
   "sd": 0.0073,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace en descendant vers la droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "う",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 53,
-  "like": "さ",
+  "ok": true,
+  "rank": 0,
+  "like": "う",
   "need": 2,
   "got": 2,
   "dir": true,
   "order": false,
-  "sd": 0.5292,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">さ</span> (sa)."
+  "sd": 0.0063,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 2. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "う",
   "v": "trait-manquant",
   "ok": false,
-  "rank": 9,
-  "like": "べ",
+  "rank": 4,
+  "like": "つ",
   "need": 2,
   "got": 1,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace en 2 traits (tu en as fait 1). Ton tracé ressemble plutôt à <span lang=\"ja\">べ</span> (be)."
+  "sd": 0.2943,
+  "tip": "Ce kana se trace en 2 traits (tu en as fait 1). Ton tracé ressemble plutôt à <span lang=\"ja\">つ</span> (tsu)."
  },
  {
   "c": "え",
@@ -280,32 +283,33 @@
   "dir": false,
   "order": true,
   "sd": 0.01,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace en descendant vers la droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "え",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 62,
-  "like": "あ",
+  "ok": true,
+  "rank": 0,
+  "like": "え",
   "need": 2,
   "got": 2,
   "dir": true,
   "order": false,
-  "sd": 0.6665,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">あ</span> (a)."
+  "sd": 0.0051,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 2. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "え",
   "v": "trait-manquant",
   "ok": false,
-  "rank": 47,
-  "like": "ぺ",
+  "rank": 8,
+  "like": "へ",
   "need": 2,
   "got": 1,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace en 2 traits (tu en as fait 1). Ton tracé ressemble plutôt à <span lang=\"ja\">ぺ</span> (pe)."
+  "sd": 0.3746,
+  "tip": "Ce kana se trace en 2 traits (tu en as fait 1). Ton tracé ressemble plutôt à <span lang=\"ja\">へ</span> (he)."
  },
  {
   "c": "お",
@@ -357,32 +361,33 @@
   "dir": false,
   "order": true,
   "sd": 0.0114,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de gauche à droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "お",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 46,
-  "like": "わ",
+  "ok": true,
+  "rank": 0,
+  "like": "お",
   "need": 3,
   "got": 3,
   "dir": true,
   "order": false,
-  "sd": 0.3689,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">わ</span> (wa)."
+  "sd": 0.0091,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 3. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "お",
   "v": "trait-manquant",
-  "ok": true,
+  "ok": false,
   "rank": 0,
   "like": "お",
   "need": 3,
   "got": 2,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace normalement en 3 traits (tu en as fait 2)."
+  "sd": 0.1602,
+  "tip": "Ce kana se trace en 3 traits (tu en as fait 2)."
  },
  {
   "c": "か",
@@ -434,32 +439,33 @@
   "dir": false,
   "order": true,
   "sd": 0.0081,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de haut en bas. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "か",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 44,
-  "like": "た",
+  "ok": true,
+  "rank": 0,
+  "like": "か",
   "need": 3,
   "got": 3,
   "dir": true,
   "order": false,
-  "sd": 0.3677,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">た</span> (ta)."
+  "sd": 0.0087,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 3. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "か",
   "v": "trait-manquant",
   "ok": false,
-  "rank": 31,
-  "like": "あ",
+  "rank": 6,
+  "like": "り",
   "need": 3,
   "got": 2,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace en 3 traits (tu en as fait 2). Ton tracé ressemble plutôt à <span lang=\"ja\">あ</span> (a)."
+  "sd": 0.2603,
+  "tip": "Ce kana se trace en 3 traits (tu en as fait 2). Ton tracé ressemble plutôt à <span lang=\"ja\">り</span> (ri)."
  },
  {
   "c": "き",
@@ -511,32 +517,33 @@
   "dir": false,
   "order": true,
   "sd": 0.008,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de gauche à droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "き",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 60,
-  "like": "さ",
+  "ok": true,
+  "rank": 0,
+  "like": "き",
   "need": 4,
   "got": 4,
   "dir": true,
   "order": false,
-  "sd": 0.5195,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">さ</span> (sa)."
+  "sd": 0.0061,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 4. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "き",
   "v": "trait-manquant",
   "ok": false,
-  "rank": 8,
-  "like": "ち",
+  "rank": 2,
+  "like": "も",
   "need": 4,
   "got": 3,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace en 4 traits (tu en as fait 3). Ton tracé ressemble plutôt à <span lang=\"ja\">ち</span> (chi)."
+  "sd": 0.1745,
+  "tip": "Ce kana se trace en 4 traits (tu en as fait 3). Ton tracé ressemble plutôt à <span lang=\"ja\">も</span> (mo)."
  },
  {
   "c": "く",
@@ -588,7 +595,7 @@
   "dir": false,
   "order": true,
   "sd": 0.0062,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de haut en bas. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "け",
@@ -640,32 +647,33 @@
   "dir": false,
   "order": true,
   "sd": 0.0067,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de haut en bas. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "け",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 49,
-  "like": "ほ",
-  "need": 3,
-  "got": 3,
-  "dir": true,
-  "order": false,
-  "sd": 0.4252,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">ほ</span> (ho)."
- },
- {
-  "c": "け",
-  "v": "trait-manquant",
   "ok": true,
   "rank": 0,
   "like": "け",
   "need": 3,
+  "got": 3,
+  "dir": true,
+  "order": false,
+  "sd": 0.0102,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 3. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
+ },
+ {
+  "c": "け",
+  "v": "trait-manquant",
+  "ok": false,
+  "rank": 2,
+  "like": "い",
+  "need": 3,
   "got": 2,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace normalement en 3 traits (tu en as fait 2)."
+  "sd": 0.1942,
+  "tip": "Ce kana se trace en 3 traits (tu en as fait 2). Ton tracé ressemble plutôt à <span lang=\"ja\">い</span> (i)."
  },
  {
   "c": "こ",
@@ -717,32 +725,33 @@
   "dir": false,
   "order": true,
   "sd": 0.0087,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de gauche à droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "こ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 68,
-  "like": "じ",
+  "ok": true,
+  "rank": 0,
+  "like": "こ",
   "need": 2,
   "got": 2,
   "dir": true,
   "order": false,
-  "sd": 0.8967,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">じ</span> (ji)."
+  "sd": 0.0071,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 2. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "こ",
   "v": "trait-manquant",
   "ok": false,
-  "rank": 68,
-  "like": "ぺ",
+  "rank": 10,
+  "like": "へ",
   "need": 2,
   "got": 1,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace en 2 traits (tu en as fait 1). Ton tracé ressemble plutôt à <span lang=\"ja\">ぺ</span> (pe)."
+  "sd": 0.4637,
+  "tip": "Ce kana se trace en 2 traits (tu en as fait 1). Ton tracé ressemble plutôt à <span lang=\"ja\">へ</span> (he)."
  },
  {
   "c": "さ",
@@ -794,44 +803,46 @@
   "dir": false,
   "order": true,
   "sd": 0.0063,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de gauche à droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "さ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 53,
-  "like": "き",
+  "ok": true,
+  "rank": 0,
+  "like": "さ",
   "need": 3,
   "got": 3,
   "dir": true,
   "order": false,
-  "sd": 0.465,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">き</span> (ki)."
+  "sd": 0.0058,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 3. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "さ",
   "v": "trait-manquant",
   "ok": false,
-  "rank": 9,
-  "like": "べ",
+  "rank": 0,
+  "like": "さ",
   "need": 3,
   "got": 2,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace en 3 traits (tu en as fait 2). Ton tracé ressemble plutôt à <span lang=\"ja\">べ</span> (be)."
+  "sd": 0.1948,
+  "tip": "Ce kana se trace en 3 traits (tu en as fait 2)."
  },
  {
   "c": "さ",
   "v": "voisin",
-  "ok": true,
+  "ok": false,
   "rank": 1,
   "like": "き",
   "need": 3,
   "got": 4,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace normalement en 3 traits (tu en as fait 4)."
+  "sd": 0.0981,
+  "tip": "Ce kana se trace en 3 traits (tu en as fait 4). Ton tracé ressemble plutôt à <span lang=\"ja\">き</span> (ki)."
  },
  {
   "c": "し",
@@ -883,7 +894,7 @@
   "dir": false,
   "order": true,
   "sd": 0.0067,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace en descendant vers la droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "す",
@@ -935,32 +946,33 @@
   "dir": false,
   "order": true,
   "sd": 0.005,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de gauche à droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "す",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 50,
-  "like": "ず",
+  "ok": true,
+  "rank": 0,
+  "like": "す",
   "need": 2,
   "got": 2,
   "dir": true,
   "order": false,
-  "sd": 0.4484,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">ず</span> (zu)."
+  "sd": 0.0056,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 2. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "す",
   "v": "trait-manquant",
   "ok": false,
-  "rank": 16,
-  "like": "を",
+  "rank": 9,
+  "like": "へ",
   "need": 2,
   "got": 1,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace en 2 traits (tu en as fait 1). Ton tracé ressemble plutôt à <span lang=\"ja\">を</span> (wo)."
+  "sd": 0.4041,
+  "tip": "Ce kana se trace en 2 traits (tu en as fait 1). Ton tracé ressemble plutôt à <span lang=\"ja\">へ</span> (he)."
  },
  {
   "c": "せ",
@@ -1012,32 +1024,33 @@
   "dir": false,
   "order": true,
   "sd": 0.0067,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de gauche à droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "せ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 16,
-  "like": "ぜ",
+  "ok": true,
+  "rank": 0,
+  "like": "せ",
   "need": 3,
   "got": 3,
   "dir": true,
   "order": false,
-  "sd": 0.2681,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">ぜ</span> (ze)."
+  "sd": 0.0067,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 3. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "せ",
   "v": "trait-manquant",
   "ok": false,
-  "rank": 3,
-  "like": "あ",
+  "rank": 2,
+  "like": "け",
   "need": 3,
   "got": 2,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace en 3 traits (tu en as fait 2). Ton tracé ressemble plutôt à <span lang=\"ja\">あ</span> (a)."
+  "sd": 0.2094,
+  "tip": "Ce kana se trace en 3 traits (tu en as fait 2). Ton tracé ressemble plutôt à <span lang=\"ja\">け</span> (ke)."
  },
  {
   "c": "そ",
@@ -1089,7 +1102,7 @@
   "dir": false,
   "order": true,
   "sd": 0.0095,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace en descendant vers la droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "た",
@@ -1141,20 +1154,20 @@
   "dir": false,
   "order": true,
   "sd": 0.0083,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de gauche à droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "た",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 65,
-  "like": "だ",
+  "ok": true,
+  "rank": 0,
+  "like": "た",
   "need": 4,
   "got": 4,
   "dir": true,
   "order": false,
-  "sd": 0.7272,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">だ</span> (da)."
+  "sd": 0.0108,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 4. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "た",
@@ -1166,6 +1179,7 @@
   "got": 3,
   "dir": true,
   "order": true,
+  "sd": 0.1237,
   "tip": "Ce kana se trace normalement en 4 traits (tu en as fait 3)."
  },
  {
@@ -1218,32 +1232,33 @@
   "dir": false,
   "order": true,
   "sd": 0.0062,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de gauche à droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ち",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 53,
-  "like": "ぢ",
+  "ok": true,
+  "rank": 0,
+  "like": "ち",
   "need": 2,
   "got": 2,
   "dir": true,
   "order": false,
-  "sd": 0.4913,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">ぢ</span> (ji)."
+  "sd": 0.0063,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 2. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ち",
   "v": "trait-manquant",
   "ok": false,
-  "rank": 24,
-  "like": "を",
+  "rank": 9,
+  "like": "へ",
   "need": 2,
   "got": 1,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace en 2 traits (tu en as fait 1). Ton tracé ressemble plutôt à <span lang=\"ja\">を</span> (wo)."
+  "sd": 0.3912,
+  "tip": "Ce kana se trace en 2 traits (tu en as fait 1). Ton tracé ressemble plutôt à <span lang=\"ja\">へ</span> (he)."
  },
  {
   "c": "つ",
@@ -1295,7 +1310,7 @@
   "dir": false,
   "order": true,
   "sd": 0.0096,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace en descendant vers la droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "て",
@@ -1347,7 +1362,7 @@
   "dir": false,
   "order": true,
   "sd": 0.0081,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace en descendant vers la droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "と",
@@ -1399,31 +1414,32 @@
   "dir": false,
   "order": true,
   "sd": 0.0057,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de haut en bas. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "と",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 55,
-  "like": "じ",
+  "ok": true,
+  "rank": 0,
+  "like": "と",
   "need": 2,
   "got": 2,
   "dir": true,
   "order": false,
-  "sd": 0.5453,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">じ</span> (ji)."
+  "sd": 0.0067,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 2. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "と",
   "v": "trait-manquant",
   "ok": false,
-  "rank": 23,
+  "rank": 8,
   "like": "く",
   "need": 2,
   "got": 1,
   "dir": true,
   "order": true,
+  "sd": 0.2405,
   "tip": "Ce kana se trace en 2 traits (tu en as fait 1). Ton tracé ressemble plutôt à <span lang=\"ja\">く</span> (ku)."
  },
  {
@@ -1476,32 +1492,33 @@
   "dir": false,
   "order": true,
   "sd": 0.0062,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de gauche à droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "な",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 65,
-  "like": "か",
+  "ok": true,
+  "rank": 0,
+  "like": "な",
   "need": 4,
   "got": 4,
   "dir": true,
   "order": false,
-  "sd": 0.6838,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">か</span> (ka)."
+  "sd": 0.0071,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 4. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "な",
   "v": "trait-manquant",
   "ok": false,
-  "rank": 9,
-  "like": "れ",
+  "rank": 4,
+  "like": "む",
   "need": 4,
   "got": 3,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace en 4 traits (tu en as fait 3). Ton tracé ressemble plutôt à <span lang=\"ja\">れ</span> (re)."
+  "sd": 0.2388,
+  "tip": "Ce kana se trace en 4 traits (tu en as fait 3). Ton tracé ressemble plutôt à <span lang=\"ja\">む</span> (mu)."
  },
  {
   "c": "に",
@@ -1553,32 +1570,33 @@
   "dir": false,
   "order": true,
   "sd": 0.0074,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de haut en bas. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "に",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 51,
-  "like": "ぽ",
-  "need": 3,
-  "got": 3,
-  "dir": true,
-  "order": false,
-  "sd": 0.5037,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">ぽ</span> (po)."
- },
- {
-  "c": "に",
-  "v": "trait-manquant",
   "ok": true,
   "rank": 0,
   "like": "に",
   "need": 3,
+  "got": 3,
+  "dir": true,
+  "order": false,
+  "sd": 0.0066,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 3. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
+ },
+ {
+  "c": "に",
+  "v": "trait-manquant",
+  "ok": false,
+  "rank": 1,
+  "like": "い",
+  "need": 3,
   "got": 2,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace normalement en 3 traits (tu en as fait 2)."
+  "sd": 0.2142,
+  "tip": "Ce kana se trace en 3 traits (tu en as fait 2). Ton tracé ressemble plutôt à <span lang=\"ja\">い</span> (i)."
  },
  {
   "c": "ぬ",
@@ -1630,45 +1648,46 @@
   "dir": false,
   "order": true,
   "sd": 0.0103,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de haut en bas. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ぬ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 53,
-  "like": "あ",
+  "ok": true,
+  "rank": 0,
+  "like": "ぬ",
   "need": 2,
   "got": 2,
   "dir": true,
   "order": false,
-  "sd": 0.4675,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">あ</span> (a)."
+  "sd": 0.0079,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 2. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ぬ",
   "v": "trait-manquant",
   "ok": false,
-  "rank": 35,
+  "rank": 9,
   "like": "く",
   "need": 2,
   "got": 1,
   "dir": true,
   "order": true,
+  "sd": 0.339,
   "tip": "Ce kana se trace en 2 traits (tu en as fait 1). Ton tracé ressemble plutôt à <span lang=\"ja\">く</span> (ku)."
  },
  {
   "c": "ぬ",
   "v": "voisin",
   "ok": false,
-  "rank": 6,
+  "rank": 1,
   "like": "め",
   "need": 2,
   "got": 2,
   "dir": true,
   "order": true,
   "sd": 0.1756,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">め</span> (me)."
+  "tip": "Ton tracé ressemble plutôt à <span lang=\"ja\">め</span> (me). Proche de め, mais finit par une petite boucle."
  },
  {
   "c": "ね",
@@ -1720,37 +1739,38 @@
   "dir": false,
   "order": true,
   "sd": 0.0086,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de haut en bas. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ね",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 54,
-  "like": "あ",
+  "ok": true,
+  "rank": 0,
+  "like": "ね",
   "need": 2,
   "got": 2,
   "dir": true,
   "order": false,
-  "sd": 0.4966,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">あ</span> (a)."
+  "sd": 0.0079,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 2. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ね",
   "v": "trait-manquant",
   "ok": false,
-  "rank": 57,
+  "rank": 9,
   "like": "く",
   "need": 2,
   "got": 1,
   "dir": true,
   "order": true,
+  "sd": 0.4223,
   "tip": "Ce kana se trace en 2 traits (tu en as fait 1). Ton tracé ressemble plutôt à <span lang=\"ja\">く</span> (ku)."
  },
  {
   "c": "ね",
   "v": "voisin",
-  "ok": true,
+  "ok": false,
   "rank": 2,
   "like": "れ",
   "need": 2,
@@ -1758,7 +1778,7 @@
   "dir": true,
   "order": true,
   "sd": 0.1441,
-  "tip": ""
+  "tip": "Ton tracé ressemble plutôt à <span lang=\"ja\">れ</span> (re). Famille れ / わ / ね : seul ね finit par une boucle."
  },
  {
   "c": "の",
@@ -1810,7 +1830,7 @@
   "dir": false,
   "order": true,
   "sd": 0.0075,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de haut en bas. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "は",
@@ -1862,44 +1882,46 @@
   "dir": false,
   "order": true,
   "sd": 0.0104,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de haut en bas. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "は",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 46,
-  "like": "ほ",
+  "ok": true,
+  "rank": 0,
+  "like": "は",
   "need": 3,
   "got": 3,
   "dir": true,
   "order": false,
-  "sd": 0.441,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">ほ</span> (ho)."
+  "sd": 0.0084,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 3. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "は",
   "v": "trait-manquant",
   "ok": false,
-  "rank": 6,
-  "like": "に",
+  "rank": 4,
+  "like": "い",
   "need": 3,
   "got": 2,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace en 3 traits (tu en as fait 2). Ton tracé ressemble plutôt à <span lang=\"ja\">に</span> (ni)."
+  "sd": 0.2268,
+  "tip": "Ce kana se trace en 3 traits (tu en as fait 2). Ton tracé ressemble plutôt à <span lang=\"ja\">い</span> (i)."
  },
  {
   "c": "は",
   "v": "voisin",
-  "ok": true,
-  "rank": 1,
-  "like": "ほ",
+  "ok": false,
+  "rank": 2,
+  "like": "ぱ",
   "need": 3,
   "got": 4,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace normalement en 3 traits (tu en as fait 4)."
+  "sd": 0.1048,
+  "tip": "Pas de signe en haut à droite : avec, ce serait <span lang=\"ja\">ぱ</span> (pa)."
  },
  {
   "c": "ひ",
@@ -1951,7 +1973,7 @@
   "dir": false,
   "order": true,
   "sd": 0.0095,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace en descendant vers la droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ふ",
@@ -2003,32 +2025,33 @@
   "dir": false,
   "order": true,
   "sd": 0.0074,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace en descendant vers la droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ふ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 61,
-  "like": "ぷ",
+  "ok": true,
+  "rank": 0,
+  "like": "ふ",
   "need": 4,
   "got": 4,
   "dir": true,
   "order": false,
-  "sd": 0.6009,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">ぷ</span> (pu)."
+  "sd": 0.0077,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 4. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ふ",
   "v": "trait-manquant",
   "ok": false,
-  "rank": 9,
-  "like": "な",
+  "rank": 2,
+  "like": "よ",
   "need": 4,
   "got": 3,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace en 4 traits (tu en as fait 3). Ton tracé ressemble plutôt à <span lang=\"ja\">な</span> (na)."
+  "sd": 0.2263,
+  "tip": "Ce kana se trace en 4 traits (tu en as fait 3). Ton tracé ressemble plutôt à <span lang=\"ja\">よ</span> (yo)."
  },
  {
   "c": "へ",
@@ -2080,7 +2103,7 @@
   "dir": false,
   "order": true,
   "sd": 0.0048,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de gauche à droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ほ",
@@ -2132,32 +2155,33 @@
   "dir": false,
   "order": true,
   "sd": 0.0069,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de haut en bas. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ほ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 59,
-  "like": "は",
+  "ok": true,
+  "rank": 0,
+  "like": "ほ",
   "need": 4,
   "got": 4,
   "dir": true,
   "order": false,
-  "sd": 0.5133,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">は</span> (ha)."
+  "sd": 0.0075,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 4. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ほ",
   "v": "trait-manquant",
-  "ok": false,
-  "rank": 3,
-  "like": "ぽ",
+  "ok": true,
+  "rank": 0,
+  "like": "ほ",
   "need": 4,
   "got": 3,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace en 4 traits (tu en as fait 3). Ton tracé ressemble plutôt à <span lang=\"ja\">ぽ</span> (po)."
+  "sd": 0.1318,
+  "tip": "Ce kana se trace normalement en 4 traits (tu en as fait 3)."
  },
  {
   "c": "ま",
@@ -2209,32 +2233,33 @@
   "dir": false,
   "order": true,
   "sd": 0.0076,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de gauche à droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ま",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 47,
-  "like": "よ",
+  "ok": true,
+  "rank": 0,
+  "like": "ま",
   "need": 3,
   "got": 3,
   "dir": true,
   "order": false,
-  "sd": 0.386,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">よ</span> (yo)."
+  "sd": 0.0085,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 3. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ま",
   "v": "trait-manquant",
   "ok": false,
-  "rank": 33,
-  "like": "や",
+  "rank": 4,
+  "like": "ず",
   "need": 3,
   "got": 2,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace en 3 traits (tu en as fait 2). Ton tracé ressemble plutôt à <span lang=\"ja\">や</span> (ya)."
+  "sd": 0.2508,
+  "tip": "Ce kana se trace en 3 traits (tu en as fait 2). Ton tracé ressemble plutôt à <span lang=\"ja\">ず</span> (zu)."
  },
  {
   "c": "み",
@@ -2286,32 +2311,33 @@
   "dir": false,
   "order": true,
   "sd": 0.0079,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace en descendant vers la droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "み",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 52,
-  "like": "あ",
-  "need": 2,
-  "got": 2,
-  "dir": true,
-  "order": false,
-  "sd": 0.522,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">あ</span> (a)."
- },
- {
-  "c": "み",
-  "v": "trait-manquant",
   "ok": true,
   "rank": 0,
   "like": "み",
   "need": 2,
+  "got": 2,
+  "dir": true,
+  "order": false,
+  "sd": 0.0055,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 2. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
+ },
+ {
+  "c": "み",
+  "v": "trait-manquant",
+  "ok": false,
+  "rank": 1,
+  "like": "ん",
+  "need": 2,
   "got": 1,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace normalement en 2 traits (tu en as fait 1)."
+  "sd": 0.2814,
+  "tip": "Ce kana se trace en 2 traits (tu en as fait 1). Ton tracé ressemble plutôt à <span lang=\"ja\">ん</span> (n)."
  },
  {
   "c": "む",
@@ -2363,32 +2389,33 @@
   "dir": false,
   "order": true,
   "sd": 0.0069,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de gauche à droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "む",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 50,
-  "like": "わ",
+  "ok": true,
+  "rank": 0,
+  "like": "む",
   "need": 3,
   "got": 3,
   "dir": true,
   "order": false,
-  "sd": 0.4438,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">わ</span> (wa)."
+  "sd": 0.0093,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 3. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "む",
   "v": "trait-manquant",
   "ok": false,
-  "rank": 3,
-  "like": "を",
+  "rank": 5,
+  "like": "ち",
   "need": 3,
   "got": 2,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace en 3 traits (tu en as fait 2). Ton tracé ressemble plutôt à <span lang=\"ja\">を</span> (wo)."
+  "sd": 0.2061,
+  "tip": "Ce kana se trace en 3 traits (tu en as fait 2). Ton tracé ressemble plutôt à <span lang=\"ja\">ち</span> (chi)."
  },
  {
   "c": "め",
@@ -2440,45 +2467,46 @@
   "dir": false,
   "order": true,
   "sd": 0.0081,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de haut en bas. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "め",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 51,
-  "like": "あ",
+  "ok": true,
+  "rank": 0,
+  "like": "め",
   "need": 2,
   "got": 2,
   "dir": true,
   "order": false,
-  "sd": 0.4323,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">あ</span> (a)."
+  "sd": 0.0097,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 2. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "め",
   "v": "trait-manquant",
   "ok": false,
-  "rank": 42,
+  "rank": 8,
   "like": "く",
   "need": 2,
   "got": 1,
   "dir": true,
   "order": true,
+  "sd": 0.3534,
   "tip": "Ce kana se trace en 2 traits (tu en as fait 1). Ton tracé ressemble plutôt à <span lang=\"ja\">く</span> (ku)."
  },
  {
   "c": "め",
   "v": "voisin",
   "ok": false,
-  "rank": 5,
+  "rank": 2,
   "like": "ぬ",
   "need": 2,
   "got": 2,
   "dir": true,
   "order": true,
   "sd": 0.1745,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">ぬ</span> (nu)."
+  "tip": "Ton tracé ressemble plutôt à <span lang=\"ja\">ぬ</span> (nu). Proche de ぬ, sans boucle finale."
  },
  {
   "c": "も",
@@ -2530,20 +2558,20 @@
   "dir": false,
   "order": true,
   "sd": 0.005,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace en descendant vers la droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "も",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 8,
-  "like": "ち",
+  "ok": true,
+  "rank": 0,
+  "like": "も",
   "need": 3,
   "got": 3,
   "dir": true,
   "order": false,
-  "sd": 0.2335,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">ち</span> (chi)."
+  "sd": 0.0116,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 3. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "も",
@@ -2555,6 +2583,7 @@
   "got": 2,
   "dir": true,
   "order": true,
+  "sd": 0.1217,
   "tip": "Ce kana se trace normalement en 3 traits (tu en as fait 2)."
  },
  {
@@ -2607,32 +2636,33 @@
   "dir": false,
   "order": true,
   "sd": 0.0099,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de gauche à droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "や",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 35,
-  "like": "ぺ",
+  "ok": true,
+  "rank": 0,
+  "like": "や",
   "need": 3,
   "got": 3,
   "dir": true,
   "order": false,
-  "sd": 0.302,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">ぺ</span> (pe)."
+  "sd": 0.0064,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 3. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "や",
   "v": "trait-manquant",
   "ok": false,
-  "rank": 5,
-  "like": "あ",
+  "rank": 3,
+  "like": "べ",
   "need": 3,
   "got": 2,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace en 3 traits (tu en as fait 2). Ton tracé ressemble plutôt à <span lang=\"ja\">あ</span> (a)."
+  "sd": 0.2621,
+  "tip": "Ce kana se trace en 3 traits (tu en as fait 2). Ton tracé ressemble plutôt à <span lang=\"ja\">べ</span> (be)."
  },
  {
   "c": "ゆ",
@@ -2684,32 +2714,33 @@
   "dir": false,
   "order": true,
   "sd": 0.0052,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace en descendant vers la droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ゆ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 55,
-  "like": "け",
-  "need": 2,
-  "got": 2,
-  "dir": true,
-  "order": false,
-  "sd": 0.4476,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">け</span> (ke)."
- },
- {
-  "c": "ゆ",
-  "v": "trait-manquant",
   "ok": true,
   "rank": 0,
   "like": "ゆ",
   "need": 2,
+  "got": 2,
+  "dir": true,
+  "order": false,
+  "sd": 0.0084,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 2. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
+ },
+ {
+  "c": "ゆ",
+  "v": "trait-manquant",
+  "ok": false,
+  "rank": 6,
+  "like": "け",
+  "need": 2,
   "got": 1,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace normalement en 2 traits (tu en as fait 1)."
+  "sd": 0.4246,
+  "tip": "Ce kana se trace en 2 traits (tu en as fait 1). Ton tracé ressemble plutôt à <span lang=\"ja\">け</span> (ke)."
  },
  {
   "c": "よ",
@@ -2761,32 +2792,33 @@
   "dir": false,
   "order": true,
   "sd": 0.0058,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de gauche à droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "よ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 56,
-  "like": "ま",
+  "ok": true,
+  "rank": 0,
+  "like": "よ",
   "need": 2,
   "got": 2,
   "dir": true,
   "order": false,
-  "sd": 0.5771,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">ま</span> (ma)."
+  "sd": 0.007,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 2. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "よ",
   "v": "trait-manquant",
   "ok": false,
-  "rank": 45,
-  "like": "を",
+  "rank": 8,
+  "like": "ぺ",
   "need": 2,
   "got": 1,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace en 2 traits (tu en as fait 1). Ton tracé ressemble plutôt à <span lang=\"ja\">を</span> (wo)."
+  "sd": 0.3906,
+  "tip": "Ce kana se trace en 2 traits (tu en as fait 1). Ton tracé ressemble plutôt à <span lang=\"ja\">ぺ</span> (pe)."
  },
  {
   "c": "ら",
@@ -2838,31 +2870,32 @@
   "dir": false,
   "order": true,
   "sd": 0.0068,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace en descendant vers la droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ら",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 60,
-  "like": "を",
+  "ok": true,
+  "rank": 0,
+  "like": "ら",
   "need": 2,
   "got": 2,
   "dir": true,
   "order": false,
-  "sd": 0.6398,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">を</span> (wo)."
+  "sd": 0.0078,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 2. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ら",
   "v": "trait-manquant",
   "ok": false,
-  "rank": 16,
+  "rank": 7,
   "like": "へ",
   "need": 2,
   "got": 1,
   "dir": true,
   "order": true,
+  "sd": 0.318,
   "tip": "Ce kana se trace en 2 traits (tu en as fait 1). Ton tracé ressemble plutôt à <span lang=\"ja\">へ</span> (he)."
  },
  {
@@ -2915,31 +2948,32 @@
   "dir": false,
   "order": true,
   "sd": 0.0088,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de haut en bas. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "り",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 51,
-  "like": "け",
+  "ok": true,
+  "rank": 0,
+  "like": "り",
   "need": 2,
   "got": 2,
   "dir": true,
   "order": false,
-  "sd": 0.4452,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">け</span> (ke)."
+  "sd": 0.007,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 2. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "り",
   "v": "trait-manquant",
   "ok": false,
-  "rank": 23,
+  "rank": 9,
   "like": "く",
   "need": 2,
   "got": 1,
   "dir": true,
   "order": true,
+  "sd": 0.3786,
   "tip": "Ce kana se trace en 2 traits (tu en as fait 1). Ton tracé ressemble plutôt à <span lang=\"ja\">く</span> (ku)."
  },
  {
@@ -2992,7 +3026,7 @@
   "dir": false,
   "order": true,
   "sd": 0.0112,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace en descendant vers la droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "れ",
@@ -3044,31 +3078,32 @@
   "dir": false,
   "order": true,
   "sd": 0.0066,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de haut en bas. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "れ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 49,
-  "like": "あ",
+  "ok": true,
+  "rank": 0,
+  "like": "れ",
   "need": 2,
   "got": 2,
   "dir": true,
   "order": false,
-  "sd": 0.4433,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">あ</span> (a)."
+  "sd": 0.0097,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 2. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "れ",
   "v": "trait-manquant",
   "ok": false,
-  "rank": 38,
+  "rank": 9,
   "like": "く",
   "need": 2,
   "got": 1,
   "dir": true,
   "order": true,
+  "sd": 0.4294,
   "tip": "Ce kana se trace en 2 traits (tu en as fait 1). Ton tracé ressemble plutôt à <span lang=\"ja\">く</span> (ku)."
  },
  {
@@ -3121,7 +3156,7 @@
   "dir": false,
   "order": true,
   "sd": 0.0099,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de haut en bas. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "わ",
@@ -3173,37 +3208,38 @@
   "dir": false,
   "order": true,
   "sd": 0.0074,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de haut en bas. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "わ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 44,
-  "like": "あ",
+  "ok": true,
+  "rank": 0,
+  "like": "わ",
   "need": 2,
   "got": 2,
   "dir": true,
   "order": false,
-  "sd": 0.3996,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">あ</span> (a)."
+  "sd": 0.0059,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 2. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "わ",
   "v": "trait-manquant",
   "ok": false,
-  "rank": 46,
+  "rank": 9,
   "like": "く",
   "need": 2,
   "got": 1,
   "dir": true,
   "order": true,
+  "sd": 0.3998,
   "tip": "Ce kana se trace en 2 traits (tu en as fait 1). Ton tracé ressemble plutôt à <span lang=\"ja\">く</span> (ku)."
  },
  {
   "c": "わ",
   "v": "voisin",
-  "ok": true,
+  "ok": false,
   "rank": 1,
   "like": "れ",
   "need": 2,
@@ -3211,7 +3247,7 @@
   "dir": true,
   "order": true,
   "sd": 0.0815,
-  "tip": ""
+  "tip": "Ton tracé ressemble plutôt à <span lang=\"ja\">れ</span> (re). Famille れ / わ / ね : わ finit par une courbe ronde."
  },
  {
   "c": "を",
@@ -3263,32 +3299,33 @@
   "dir": false,
   "order": true,
   "sd": 0.0081,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de gauche à droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "を",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 50,
-  "like": "ぢ",
+  "ok": true,
+  "rank": 0,
+  "like": "を",
   "need": 3,
   "got": 3,
   "dir": true,
   "order": false,
-  "sd": 0.4197,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">ぢ</span> (ji)."
+  "sd": 0.0061,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 3. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "を",
   "v": "trait-manquant",
   "ok": false,
-  "rank": 2,
-  "like": "あ",
+  "rank": 3,
+  "like": "す",
   "need": 3,
   "got": 2,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace en 3 traits (tu en as fait 2). Ton tracé ressemble plutôt à <span lang=\"ja\">あ</span> (a)."
+  "sd": 0.2085,
+  "tip": "Ce kana se trace en 3 traits (tu en as fait 2). Ton tracé ressemble plutôt à <span lang=\"ja\">す</span> (su)."
  },
  {
   "c": "ん",
@@ -3340,7 +3377,7 @@
   "dir": false,
   "order": true,
   "sd": 0.0063,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace en descendant vers la droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "が",
@@ -3392,31 +3429,32 @@
   "dir": false,
   "order": true,
   "sd": 0.0074,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de haut en bas. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "が",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 64,
-  "like": "か",
+  "ok": true,
+  "rank": 0,
+  "like": "が",
   "need": 5,
   "got": 5,
   "dir": true,
   "order": false,
-  "sd": 0.6167,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">か</span> (ka)."
+  "sd": 0.0076,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 5. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "が",
   "v": "trait-manquant",
   "ok": true,
-  "rank": 1,
-  "like": "か",
+  "rank": 0,
+  "like": "が",
   "need": 5,
   "got": 4,
   "dir": true,
   "order": true,
+  "sd": 0.046,
   "tip": "Ce kana se trace normalement en 5 traits (tu en as fait 4)."
  },
  {
@@ -3469,31 +3507,32 @@
   "dir": false,
   "order": true,
   "sd": 0.0063,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de gauche à droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ぎ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 64,
-  "like": "ざ",
+  "ok": true,
+  "rank": 0,
+  "like": "ぎ",
   "need": 6,
   "got": 6,
   "dir": true,
   "order": false,
-  "sd": 0.5172,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">ざ</span> (za)."
+  "sd": 0.0079,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 6. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ぎ",
   "v": "trait-manquant",
   "ok": true,
-  "rank": 1,
-  "like": "き",
+  "rank": 0,
+  "like": "ぎ",
   "need": 6,
   "got": 5,
   "dir": true,
   "order": true,
+  "sd": 0.0567,
   "tip": "Ce kana se trace normalement en 6 traits (tu en as fait 5)."
  },
  {
@@ -3546,20 +3585,20 @@
   "dir": false,
   "order": true,
   "sd": 0.0082,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de haut en bas. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ぐ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 40,
-  "like": "な",
+  "ok": true,
+  "rank": 0,
+  "like": "ぐ",
   "need": 3,
   "got": 3,
   "dir": true,
   "order": false,
-  "sd": 0.3916,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">な</span> (na)."
+  "sd": 0.0086,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 3. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ぐ",
@@ -3571,6 +3610,7 @@
   "got": 2,
   "dir": true,
   "order": true,
+  "sd": 0.0568,
   "tip": "Ce kana se trace normalement en 3 traits (tu en as fait 2)."
  },
  {
@@ -3623,31 +3663,32 @@
   "dir": false,
   "order": true,
   "sd": 0.0065,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de haut en bas. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "げ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 63,
-  "like": "ほ",
+  "ok": true,
+  "rank": 0,
+  "like": "げ",
   "need": 5,
   "got": 5,
   "dir": true,
   "order": false,
-  "sd": 0.5457,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">ほ</span> (ho)."
+  "sd": 0.0105,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 5. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "げ",
   "v": "trait-manquant",
   "ok": true,
-  "rank": 1,
-  "like": "け",
+  "rank": 0,
+  "like": "げ",
   "need": 5,
   "got": 4,
   "dir": true,
   "order": true,
+  "sd": 0.0586,
   "tip": "Ce kana se trace normalement en 5 traits (tu en as fait 4)."
  },
  {
@@ -3700,20 +3741,20 @@
   "dir": false,
   "order": true,
   "sd": 0.009,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de gauche à droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ご",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 65,
-  "like": "ぷ",
+  "ok": true,
+  "rank": 0,
+  "like": "ご",
   "need": 4,
   "got": 4,
   "dir": true,
   "order": false,
-  "sd": 0.7392,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">ぷ</span> (pu)."
+  "sd": 0.0106,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 4. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ご",
@@ -3725,6 +3766,7 @@
   "got": 3,
   "dir": true,
   "order": true,
+  "sd": 0.0699,
   "tip": "Ce kana se trace normalement en 4 traits (tu en as fait 3)."
  },
  {
@@ -3777,20 +3819,20 @@
   "dir": false,
   "order": true,
   "sd": 0.006,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de gauche à droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ざ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 47,
-  "like": "ぎ",
+  "ok": true,
+  "rank": 0,
+  "like": "ざ",
   "need": 5,
   "got": 5,
   "dir": true,
   "order": false,
-  "sd": 0.4078,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">ぎ</span> (gi)."
+  "sd": 0.0107,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 5. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ざ",
@@ -3802,6 +3844,7 @@
   "got": 4,
   "dir": true,
   "order": true,
+  "sd": 0.0608,
   "tip": "Ce kana se trace normalement en 5 traits (tu en as fait 4)."
  },
  {
@@ -3854,31 +3897,32 @@
   "dir": false,
   "order": true,
   "sd": 0.0076,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace en descendant vers la droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "じ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 55,
-  "like": "な",
+  "ok": true,
+  "rank": 0,
+  "like": "じ",
   "need": 3,
   "got": 3,
   "dir": true,
   "order": false,
-  "sd": 0.4794,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">な</span> (na)."
+  "sd": 0.0104,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 3. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "じ",
   "v": "trait-manquant",
   "ok": true,
-  "rank": 1,
-  "like": "し",
+  "rank": 0,
+  "like": "じ",
   "need": 3,
   "got": 2,
   "dir": true,
   "order": true,
+  "sd": 0.0455,
   "tip": "Ce kana se trace normalement en 3 traits (tu en as fait 2)."
  },
  {
@@ -3931,31 +3975,32 @@
   "dir": false,
   "order": true,
   "sd": 0.0074,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de gauche à droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ず",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 60,
-  "like": "す",
+  "ok": true,
+  "rank": 0,
+  "like": "ず",
   "need": 4,
   "got": 4,
   "dir": true,
   "order": false,
-  "sd": 0.5176,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">す</span> (su)."
+  "sd": 0.005,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 4. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ず",
   "v": "trait-manquant",
   "ok": true,
-  "rank": 1,
-  "like": "す",
+  "rank": 0,
+  "like": "ず",
   "need": 4,
   "got": 3,
   "dir": true,
   "order": true,
+  "sd": 0.0476,
   "tip": "Ce kana se trace normalement en 4 traits (tu en as fait 3)."
  },
  {
@@ -4008,31 +4053,32 @@
   "dir": false,
   "order": true,
   "sd": 0.0089,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de gauche à droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ぜ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 56,
-  "like": "せ",
+  "ok": true,
+  "rank": 0,
+  "like": "ぜ",
   "need": 5,
   "got": 5,
   "dir": true,
   "order": false,
-  "sd": 0.4047,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">せ</span> (se)."
+  "sd": 0.0087,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 5. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ぜ",
   "v": "trait-manquant",
   "ok": true,
-  "rank": 1,
-  "like": "せ",
+  "rank": 0,
+  "like": "ぜ",
   "need": 5,
   "got": 4,
   "dir": true,
   "order": true,
+  "sd": 0.0541,
   "tip": "Ce kana se trace normalement en 5 traits (tu en as fait 4)."
  },
  {
@@ -4085,31 +4131,32 @@
   "dir": false,
   "order": true,
   "sd": 0.0055,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace en descendant vers la droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ぞ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 51,
-  "like": "そ",
+  "ok": true,
+  "rank": 0,
+  "like": "ぞ",
   "need": 3,
   "got": 3,
   "dir": true,
   "order": false,
-  "sd": 0.4411,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">そ</span> (so)."
+  "sd": 0.011,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 3. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ぞ",
   "v": "trait-manquant",
   "ok": true,
-  "rank": 1,
-  "like": "そ",
+  "rank": 0,
+  "like": "ぞ",
   "need": 3,
   "got": 2,
   "dir": true,
   "order": true,
+  "sd": 0.0618,
   "tip": "Ce kana se trace normalement en 3 traits (tu en as fait 2)."
  },
  {
@@ -4162,31 +4209,32 @@
   "dir": false,
   "order": true,
   "sd": 0.0096,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de gauche à droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "だ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 67,
-  "like": "た",
+  "ok": true,
+  "rank": 0,
+  "like": "だ",
   "need": 6,
   "got": 6,
   "dir": true,
   "order": false,
-  "sd": 0.6227,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">た</span> (ta)."
+  "sd": 0.0091,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 6. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "だ",
   "v": "trait-manquant",
   "ok": true,
-  "rank": 1,
-  "like": "た",
+  "rank": 0,
+  "like": "だ",
   "need": 6,
   "got": 5,
   "dir": true,
   "order": true,
+  "sd": 0.031,
   "tip": "Ce kana se trace normalement en 6 traits (tu en as fait 5)."
  },
  {
@@ -4239,31 +4287,32 @@
   "dir": false,
   "order": true,
   "sd": 0.0069,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de gauche à droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ぢ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 62,
-  "like": "お",
+  "ok": true,
+  "rank": 0,
+  "like": "ぢ",
   "need": 4,
   "got": 4,
   "dir": true,
   "order": false,
-  "sd": 0.567,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">お</span> (o)."
+  "sd": 0.0061,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 4. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ぢ",
   "v": "trait-manquant",
   "ok": true,
-  "rank": 1,
-  "like": "ち",
+  "rank": 0,
+  "like": "ぢ",
   "need": 4,
   "got": 3,
   "dir": true,
   "order": true,
+  "sd": 0.0448,
   "tip": "Ce kana se trace normalement en 4 traits (tu en as fait 3)."
  },
  {
@@ -4316,20 +4365,20 @@
   "dir": false,
   "order": true,
   "sd": 0.009,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace en descendant vers la droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "づ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 51,
-  "like": "ぺ",
+  "ok": true,
+  "rank": 0,
+  "like": "づ",
   "need": 3,
   "got": 3,
   "dir": true,
   "order": false,
-  "sd": 0.4471,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">ぺ</span> (pe)."
+  "sd": 0.0072,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 3. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "づ",
@@ -4341,6 +4390,7 @@
   "got": 2,
   "dir": true,
   "order": true,
+  "sd": 0.0669,
   "tip": "Ce kana se trace normalement en 3 traits (tu en as fait 2)."
  },
  {
@@ -4393,20 +4443,20 @@
   "dir": false,
   "order": true,
   "sd": 0.0078,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace en descendant vers la droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "で",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 30,
-  "like": "て",
+  "ok": true,
+  "rank": 0,
+  "like": "で",
   "need": 3,
   "got": 3,
   "dir": true,
   "order": false,
-  "sd": 0.3692,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">て</span> (te)."
+  "sd": 0.007,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 3. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "で",
@@ -4418,6 +4468,7 @@
   "got": 2,
   "dir": true,
   "order": true,
+  "sd": 0.0479,
   "tip": "Ce kana se trace normalement en 3 traits (tu en as fait 2)."
  },
  {
@@ -4470,20 +4521,20 @@
   "dir": false,
   "order": true,
   "sd": 0.0047,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de haut en bas. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ど",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 66,
-  "like": "じ",
+  "ok": true,
+  "rank": 0,
+  "like": "ど",
   "need": 4,
   "got": 4,
   "dir": true,
   "order": false,
-  "sd": 0.7401,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">じ</span> (ji)."
+  "sd": 0.0079,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 4. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ど",
@@ -4495,6 +4546,7 @@
   "got": 3,
   "dir": true,
   "order": true,
+  "sd": 0.0655,
   "tip": "Ce kana se trace normalement en 4 traits (tu en as fait 3)."
  },
  {
@@ -4547,32 +4599,33 @@
   "dir": false,
   "order": true,
   "sd": 0.0066,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de haut en bas. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ば",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 63,
-  "like": "ぱ",
+  "ok": true,
+  "rank": 0,
+  "like": "ば",
   "need": 5,
   "got": 5,
   "dir": true,
   "order": false,
-  "sd": 0.5659,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">ぱ</span> (pa)."
+  "sd": 0.0092,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 5. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ば",
   "v": "trait-manquant",
-  "ok": true,
-  "rank": 1,
-  "like": "は",
+  "ok": false,
+  "rank": 2,
+  "like": "ぱ",
   "need": 5,
   "got": 4,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace normalement en 5 traits (tu en as fait 4)."
+  "sd": 0.0696,
+  "tip": "Pour <span lang=\"ja\">ば</span> (ba), le signe en haut à droite est ゛ (deux petits traits). Ton tracé ressemble à <span lang=\"ja\">ぱ</span> (pa)."
  },
  {
   "c": "び",
@@ -4624,32 +4677,33 @@
   "dir": false,
   "order": true,
   "sd": 0.0053,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace en descendant vers la droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "び",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 51,
-  "like": "ぴ",
-  "need": 3,
-  "got": 3,
-  "dir": true,
-  "order": false,
-  "sd": 0.5098,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">ぴ</span> (pi)."
- },
- {
-  "c": "び",
-  "v": "trait-manquant",
   "ok": true,
   "rank": 0,
   "like": "び",
   "need": 3,
+  "got": 3,
+  "dir": true,
+  "order": false,
+  "sd": 0.0062,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 3. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
+ },
+ {
+  "c": "び",
+  "v": "trait-manquant",
+  "ok": false,
+  "rank": 1,
+  "like": "ぴ",
+  "need": 3,
   "got": 2,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace normalement en 3 traits (tu en as fait 2)."
+  "sd": 0.0583,
+  "tip": "Pour <span lang=\"ja\">び</span> (bi), le signe en haut à droite est ゛ (deux petits traits). Ton tracé ressemble à <span lang=\"ja\">ぴ</span> (pi)."
  },
  {
   "c": "ぶ",
@@ -4701,32 +4755,33 @@
   "dir": false,
   "order": true,
   "sd": 0.006,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace en descendant vers la droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ぶ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 68,
-  "like": "ぷ",
+  "ok": true,
+  "rank": 0,
+  "like": "ぶ",
   "need": 6,
   "got": 6,
   "dir": true,
   "order": false,
-  "sd": 0.673,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">ぷ</span> (pu)."
+  "sd": 0.007,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 6. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ぶ",
   "v": "trait-manquant",
   "ok": false,
-  "rank": 2,
-  "like": "ふ",
+  "rank": 1,
+  "like": "ぷ",
   "need": 6,
   "got": 5,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace en 6 traits (tu en as fait 5). Ton tracé ressemble plutôt à <span lang=\"ja\">ふ</span> (fu)."
+  "sd": 0.0381,
+  "tip": "Pour <span lang=\"ja\">ぶ</span> (bu), le signe en haut à droite est ゛ (deux petits traits). Ton tracé ressemble à <span lang=\"ja\">ぷ</span> (pu)."
  },
  {
   "c": "べ",
@@ -4778,32 +4833,33 @@
   "dir": false,
   "order": true,
   "sd": 0.0073,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de gauche à droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "べ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 36,
-  "like": "ぺ",
-  "need": 3,
-  "got": 3,
-  "dir": true,
-  "order": false,
-  "sd": 0.3523,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">ぺ</span> (pe)."
- },
- {
-  "c": "べ",
-  "v": "trait-manquant",
   "ok": true,
   "rank": 0,
   "like": "べ",
   "need": 3,
+  "got": 3,
+  "dir": true,
+  "order": false,
+  "sd": 0.007,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 3. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
+ },
+ {
+  "c": "べ",
+  "v": "trait-manquant",
+  "ok": false,
+  "rank": 1,
+  "like": "ぺ",
+  "need": 3,
   "got": 2,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace normalement en 3 traits (tu en as fait 2)."
+  "sd": 0.0531,
+  "tip": "Pour <span lang=\"ja\">べ</span> (be), le signe en haut à droite est ゛ (deux petits traits). Ton tracé ressemble à <span lang=\"ja\">ぺ</span> (pe)."
  },
  {
   "c": "ぼ",
@@ -4855,32 +4911,33 @@
   "dir": false,
   "order": true,
   "sd": 0.0074,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de haut en bas. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ぼ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 65,
-  "like": "ぽ",
+  "ok": true,
+  "rank": 0,
+  "like": "ぼ",
   "need": 6,
   "got": 6,
   "dir": true,
   "order": false,
-  "sd": 0.5739,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">ぽ</span> (po)."
+  "sd": 0.0065,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 6. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ぼ",
   "v": "trait-manquant",
-  "ok": true,
+  "ok": false,
   "rank": 1,
   "like": "ぽ",
   "need": 6,
   "got": 5,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace normalement en 6 traits (tu en as fait 5)."
+  "sd": 0.0628,
+  "tip": "Pour <span lang=\"ja\">ぼ</span> (bo), le signe en haut à droite est ゛ (deux petits traits). Ton tracé ressemble à <span lang=\"ja\">ぽ</span> (po)."
  },
  {
   "c": "ぱ",
@@ -4932,32 +4989,33 @@
   "dir": false,
   "order": true,
   "sd": 0.0071,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de haut en bas. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ぱ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 70,
-  "like": "ば",
+  "ok": true,
+  "rank": 0,
+  "like": "ぱ",
   "need": 4,
   "got": 4,
   "dir": true,
   "order": false,
-  "sd": 0.7398,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">ば</span> (ba)."
+  "sd": 0.007,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 4. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ぱ",
   "v": "trait-manquant",
   "ok": false,
-  "rank": 2,
+  "rank": 3,
   "like": "は",
   "need": 4,
   "got": 3,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace en 4 traits (tu en as fait 3). Ton tracé ressemble plutôt à <span lang=\"ja\">は</span> (ha)."
+  "sd": 0.1381,
+  "tip": "Il manque le signe ゜ (un petit rond) en haut à droite : sans lui, c’est <span lang=\"ja\">は</span> (ha)."
  },
  {
   "c": "ぴ",
@@ -5009,32 +5067,33 @@
   "dir": false,
   "order": true,
   "sd": 0.0089,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace en descendant vers la droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ぴ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 63,
-  "like": "び",
+  "ok": true,
+  "rank": 0,
+  "like": "ぴ",
   "need": 2,
   "got": 2,
   "dir": true,
   "order": false,
-  "sd": 0.7265,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">び</span> (bi)."
+  "sd": 0.0135,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 2. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ぴ",
   "v": "trait-manquant",
-  "ok": true,
+  "ok": false,
   "rank": 1,
   "like": "ひ",
   "need": 2,
   "got": 1,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace normalement en 2 traits (tu en as fait 1)."
+  "sd": 0.2854,
+  "tip": "Il manque le signe ゜ (un petit rond) en haut à droite : sans lui, c’est <span lang=\"ja\">ひ</span> (hi)."
  },
  {
   "c": "ぷ",
@@ -5086,32 +5145,33 @@
   "dir": false,
   "order": true,
   "sd": 0.0084,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace en descendant vers la droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ぷ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 21,
-  "like": "ぶ",
+  "ok": true,
+  "rank": 0,
+  "like": "ぷ",
   "need": 5,
   "got": 5,
   "dir": true,
   "order": false,
-  "sd": 0.3469,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">ぶ</span> (bu)."
+  "sd": 0.0074,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 5. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ぷ",
   "v": "trait-manquant",
   "ok": false,
-  "rank": 2,
+  "rank": 1,
   "like": "ふ",
   "need": 5,
   "got": 4,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace en 5 traits (tu en as fait 4). Ton tracé ressemble plutôt à <span lang=\"ja\">ふ</span> (fu)."
+  "sd": 0.1055,
+  "tip": "Il manque le signe ゜ (un petit rond) en haut à droite : sans lui, c’est <span lang=\"ja\">ふ</span> (fu)."
  },
  {
   "c": "ぺ",
@@ -5163,32 +5223,33 @@
   "dir": false,
   "order": true,
   "sd": 0.012,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de gauche à droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ぺ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 46,
-  "like": "べ",
+  "ok": true,
+  "rank": 0,
+  "like": "ぺ",
   "need": 2,
   "got": 2,
   "dir": true,
   "order": false,
-  "sd": 0.4682,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">べ</span> (be)."
+  "sd": 0.0086,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 2. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ぺ",
   "v": "trait-manquant",
-  "ok": true,
+  "ok": false,
   "rank": 1,
   "like": "へ",
   "need": 2,
   "got": 1,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace normalement en 2 traits (tu en as fait 1)."
+  "sd": 0.3403,
+  "tip": "Il manque le signe ゜ (un petit rond) en haut à droite : sans lui, c’est <span lang=\"ja\">へ</span> (he)."
  },
  {
   "c": "ぽ",
@@ -5240,32 +5301,33 @@
   "dir": false,
   "order": true,
   "sd": 0.0062,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de haut en bas. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ぽ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 68,
-  "like": "ぼ",
+  "ok": true,
+  "rank": 0,
+  "like": "ぽ",
   "need": 5,
   "got": 5,
   "dir": true,
   "order": false,
-  "sd": 0.6417,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">ぼ</span> (bo)."
+  "sd": 0.0085,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 5. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ぽ",
   "v": "trait-manquant",
   "ok": false,
-  "rank": 3,
+  "rank": 4,
   "like": "ほ",
   "need": 5,
   "got": 4,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace en 5 traits (tu en as fait 4). Ton tracé ressemble plutôt à <span lang=\"ja\">ほ</span> (ho)."
+  "sd": 0.1307,
+  "tip": "Il manque le signe ゜ (un petit rond) en haut à droite : sans lui, c’est <span lang=\"ja\">ほ</span> (ho)."
  },
  {
   "c": "ア",
@@ -5317,32 +5379,33 @@
   "dir": false,
   "order": true,
   "sd": 0.0076,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace en descendant vers la droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ア",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 57,
-  "like": "フ",
+  "ok": true,
+  "rank": 0,
+  "like": "ア",
   "need": 2,
   "got": 2,
   "dir": true,
   "order": false,
-  "sd": 0.63,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">フ</span> (fu)."
+  "sd": 0.0107,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 2. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ア",
   "v": "trait-manquant",
   "ok": false,
-  "rank": 61,
-  "like": "ペ",
+  "rank": 9,
+  "like": "ヘ",
   "need": 2,
   "got": 1,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace en 2 traits (tu en as fait 1). Ton tracé ressemble plutôt à <span lang=\"ja\">ペ</span> (pe)."
+  "sd": 0.3978,
+  "tip": "Ce kana se trace en 2 traits (tu en as fait 1). Ton tracé ressemble plutôt à <span lang=\"ja\">ヘ</span> (he)."
  },
  {
   "c": "イ",
@@ -5394,31 +5457,32 @@
   "dir": false,
   "order": true,
   "sd": 0.0059,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace en descendant vers la gauche. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "イ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 41,
-  "like": "サ",
+  "ok": true,
+  "rank": 0,
+  "like": "イ",
   "need": 2,
   "got": 2,
   "dir": true,
   "order": false,
-  "sd": 0.4052,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">サ</span> (sa)."
+  "sd": 0.0075,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 2. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "イ",
   "v": "trait-manquant",
   "ok": false,
-  "rank": 17,
+  "rank": 8,
   "like": "ノ",
   "need": 2,
   "got": 1,
   "dir": true,
   "order": true,
+  "sd": 0.376,
   "tip": "Ce kana se trace en 2 traits (tu en as fait 1). Ton tracé ressemble plutôt à <span lang=\"ja\">ノ</span> (no)."
  },
  {
@@ -5471,43 +5535,45 @@
   "dir": false,
   "order": true,
   "sd": 0.0075,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de haut en bas. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ウ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 31,
-  "like": "ラ",
+  "ok": true,
+  "rank": 0,
+  "like": "ウ",
   "need": 3,
   "got": 3,
   "dir": true,
   "order": false,
-  "sd": 0.3053,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">ラ</span> (ra)."
+  "sd": 0.0065,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 3. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ウ",
   "v": "trait-manquant",
   "ok": false,
-  "rank": 29,
-  "like": "ブ",
+  "rank": 8,
+  "like": "ノ",
   "need": 3,
   "got": 2,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace en 3 traits (tu en as fait 2). Ton tracé ressemble plutôt à <span lang=\"ja\">ブ</span> (bu)."
+  "sd": 0.3606,
+  "tip": "Ce kana se trace en 3 traits (tu en as fait 2). Ton tracé ressemble plutôt à <span lang=\"ja\">ノ</span> (no)."
  },
  {
   "c": "ウ",
   "v": "voisin",
   "ok": false,
-  "rank": 5,
+  "rank": 2,
   "like": "ワ",
   "need": 3,
   "got": 2,
   "dir": true,
   "order": true,
+  "sd": 0.174,
   "tip": "Ce kana se trace en 3 traits (tu en as fait 2). Ton tracé ressemble plutôt à <span lang=\"ja\">ワ</span> (wa)."
  },
  {
@@ -5560,32 +5626,33 @@
   "dir": false,
   "order": true,
   "sd": 0.0063,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de gauche à droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "エ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 43,
-  "like": "ユ",
+  "ok": true,
+  "rank": 0,
+  "like": "エ",
   "need": 3,
   "got": 3,
   "dir": true,
   "order": false,
-  "sd": 0.3789,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">ユ</span> (yu)."
+  "sd": 0.0065,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 3. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "エ",
   "v": "trait-manquant",
   "ok": false,
-  "rank": 24,
-  "like": "チ",
+  "rank": 8,
+  "like": "ア",
   "need": 3,
   "got": 2,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace en 3 traits (tu en as fait 2). Ton tracé ressemble plutôt à <span lang=\"ja\">チ</span> (chi)."
+  "sd": 0.2132,
+  "tip": "Ce kana se trace en 3 traits (tu en as fait 2). Ton tracé ressemble plutôt à <span lang=\"ja\">ア</span> (a)."
  },
  {
   "c": "オ",
@@ -5637,32 +5704,33 @@
   "dir": false,
   "order": true,
   "sd": 0.0102,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de gauche à droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "オ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 26,
-  "like": "ネ",
-  "need": 3,
-  "got": 3,
-  "dir": true,
-  "order": false,
-  "sd": 0.252,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">ネ</span> (ne)."
- },
- {
-  "c": "オ",
-  "v": "trait-manquant",
   "ok": true,
   "rank": 0,
   "like": "オ",
   "need": 3,
+  "got": 3,
+  "dir": true,
+  "order": false,
+  "sd": 0.0056,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 3. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
+ },
+ {
+  "c": "オ",
+  "v": "trait-manquant",
+  "ok": false,
+  "rank": 1,
+  "like": "ナ",
+  "need": 3,
   "got": 2,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace normalement en 3 traits (tu en as fait 2)."
+  "sd": 0.1654,
+  "tip": "Ce kana se trace en 3 traits (tu en as fait 2). Ton tracé ressemble plutôt à <span lang=\"ja\">ナ</span> (na)."
  },
  {
   "c": "カ",
@@ -5714,32 +5782,33 @@
   "dir": false,
   "order": true,
   "sd": 0.0076,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace en descendant vers la droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "カ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 48,
-  "like": "オ",
+  "ok": true,
+  "rank": 0,
+  "like": "カ",
   "need": 2,
   "got": 2,
   "dir": true,
   "order": false,
-  "sd": 0.4103,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">オ</span> (o)."
+  "sd": 0.008,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 2. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "カ",
   "v": "trait-manquant",
   "ok": false,
-  "rank": 15,
-  "like": "マ",
+  "rank": 8,
+  "like": "フ",
   "need": 2,
   "got": 1,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace en 2 traits (tu en as fait 1). Ton tracé ressemble plutôt à <span lang=\"ja\">マ</span> (ma)."
+  "sd": 0.3792,
+  "tip": "Ce kana se trace en 2 traits (tu en as fait 1). Ton tracé ressemble plutôt à <span lang=\"ja\">フ</span> (fu)."
  },
  {
   "c": "キ",
@@ -5791,32 +5860,33 @@
   "dir": false,
   "order": true,
   "sd": 0.0085,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de gauche à droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "キ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 16,
-  "like": "ネ",
+  "ok": true,
+  "rank": 0,
+  "like": "キ",
   "need": 3,
   "got": 3,
   "dir": true,
   "order": false,
-  "sd": 0.2715,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">ネ</span> (ne)."
+  "sd": 0.0068,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 3. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "キ",
   "v": "trait-manquant",
   "ok": false,
-  "rank": 10,
-  "like": "ベ",
+  "rank": 6,
+  "like": "ニ",
   "need": 3,
   "got": 2,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace en 3 traits (tu en as fait 2). Ton tracé ressemble plutôt à <span lang=\"ja\">ベ</span> (be)."
+  "sd": 0.2349,
+  "tip": "Ce kana se trace en 3 traits (tu en as fait 2). Ton tracé ressemble plutôt à <span lang=\"ja\">ニ</span> (ni)."
  },
  {
   "c": "ク",
@@ -5868,44 +5938,46 @@
   "dir": false,
   "order": true,
   "sd": 0.0095,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace en descendant vers la gauche. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ク",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 44,
-  "like": "タ",
+  "ok": true,
+  "rank": 0,
+  "like": "ク",
   "need": 2,
   "got": 2,
   "dir": true,
   "order": false,
-  "sd": 0.3941,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">タ</span> (ta)."
+  "sd": 0.0071,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 2. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ク",
   "v": "trait-manquant",
   "ok": false,
-  "rank": 6,
+  "rank": 5,
   "like": "ノ",
   "need": 2,
   "got": 1,
   "dir": true,
   "order": true,
+  "sd": 0.3387,
   "tip": "Ce kana se trace en 2 traits (tu en as fait 1). Ton tracé ressemble plutôt à <span lang=\"ja\">ノ</span> (no)."
  },
  {
   "c": "ク",
   "v": "voisin",
-  "ok": true,
+  "ok": false,
   "rank": 1,
   "like": "タ",
   "need": 2,
   "got": 3,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace normalement en 2 traits (tu en as fait 3)."
+  "sd": 0.183,
+  "tip": "Ce kana se trace en 2 traits (tu en as fait 3). Ton tracé ressemble plutôt à <span lang=\"ja\">タ</span> (ta)."
  },
  {
   "c": "ケ",
@@ -5957,32 +6029,33 @@
   "dir": false,
   "order": true,
   "sd": 0.0056,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace en descendant vers la gauche. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ケ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 41,
-  "like": "ナ",
+  "ok": true,
+  "rank": 0,
+  "like": "ケ",
   "need": 3,
   "got": 3,
   "dir": true,
   "order": false,
-  "sd": 0.3419,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">ナ</span> (na)."
+  "sd": 0.0093,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 3. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ケ",
   "v": "trait-manquant",
   "ok": false,
-  "rank": 6,
-  "like": "チ",
+  "rank": 3,
+  "like": "ド",
   "need": 3,
   "got": 2,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace en 3 traits (tu en as fait 2). Ton tracé ressemble plutôt à <span lang=\"ja\">チ</span> (chi)."
+  "sd": 0.2655,
+  "tip": "Ce kana se trace en 3 traits (tu en as fait 2). Ton tracé ressemble plutôt à <span lang=\"ja\">ド</span> (do)."
  },
  {
   "c": "コ",
@@ -6034,32 +6107,33 @@
   "dir": false,
   "order": true,
   "sd": 0.0095,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace en descendant vers la droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "コ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 54,
-  "like": "ヨ",
+  "ok": true,
+  "rank": 0,
+  "like": "コ",
   "need": 2,
   "got": 2,
   "dir": true,
   "order": false,
-  "sd": 0.6509,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">ヨ</span> (yo)."
+  "sd": 0.0082,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 2. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "コ",
   "v": "trait-manquant",
-  "ok": true,
-  "rank": 1,
-  "like": "マ",
+  "ok": false,
+  "rank": 4,
+  "like": "ツ",
   "need": 2,
   "got": 1,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace normalement en 2 traits (tu en as fait 1)."
+  "sd": 0.4152,
+  "tip": "Ce kana se trace en 2 traits (tu en as fait 1). Ton tracé ressemble plutôt à <span lang=\"ja\">ツ</span> (tsu)."
  },
  {
   "c": "サ",
@@ -6111,32 +6185,33 @@
   "dir": false,
   "order": true,
   "sd": 0.0087,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de gauche à droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "サ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 18,
-  "like": "ザ",
+  "ok": true,
+  "rank": 0,
+  "like": "サ",
   "need": 3,
   "got": 3,
   "dir": true,
   "order": false,
-  "sd": 0.2555,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">ザ</span> (za)."
+  "sd": 0.0075,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 3. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "サ",
   "v": "trait-manquant",
-  "ok": true,
-  "rank": 1,
-  "like": "チ",
+  "ok": false,
+  "rank": 0,
+  "like": "サ",
   "need": 3,
   "got": 2,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace normalement en 3 traits (tu en as fait 2)."
+  "sd": 0.2145,
+  "tip": "Ce kana se trace en 3 traits (tu en as fait 2)."
  },
  {
   "c": "シ",
@@ -6188,45 +6263,46 @@
   "dir": false,
   "order": true,
   "sd": 0.0056,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace en descendant vers la droite. C’est ce sens qui distingue <span lang=\"ja\">シ</span> de <span lang=\"ja\">ツ</span>."
  },
  {
   "c": "シ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 52,
-  "like": "ン",
+  "ok": true,
+  "rank": 0,
+  "like": "シ",
   "need": 3,
   "got": 3,
   "dir": true,
   "order": false,
-  "sd": 0.5231,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">ン</span> (n)."
+  "sd": 0.0127,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 3. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "シ",
   "v": "trait-manquant",
   "ok": false,
-  "rank": 33,
-  "like": "オ",
+  "rank": 9,
+  "like": "ノ",
   "need": 3,
   "got": 2,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace en 3 traits (tu en as fait 2). Ton tracé ressemble plutôt à <span lang=\"ja\">オ</span> (o)."
+  "sd": 0.3755,
+  "tip": "Ce kana se trace en 3 traits (tu en as fait 2). Ton tracé ressemble plutôt à <span lang=\"ja\">ノ</span> (no)."
  },
  {
   "c": "シ",
   "v": "voisin",
   "ok": false,
-  "rank": 39,
+  "rank": 1,
   "like": "ツ",
   "need": 3,
   "got": 3,
   "dir": false,
   "order": false,
-  "sd": 0.3127,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">ツ</span> (tsu)."
+  "sd": 0.1704,
+  "tip": "Ton tracé ressemble plutôt à <span lang=\"ja\">ツ</span> (tsu). À ne pas confondre avec ツ : les traits de シ viennent de la gauche et le dernier monte."
  },
  {
   "c": "ス",
@@ -6278,32 +6354,33 @@
   "dir": false,
   "order": true,
   "sd": 0.0103,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de haut en bas. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ス",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 53,
-  "like": "ズ",
+  "ok": true,
+  "rank": 0,
+  "like": "ス",
   "need": 2,
   "got": 2,
   "dir": true,
   "order": false,
-  "sd": 0.6041,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">ズ</span> (zu)."
+  "sd": 0.0086,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 2. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ス",
   "v": "trait-manquant",
   "ok": false,
-  "rank": 7,
-  "like": "ク",
+  "rank": 10,
+  "like": "フ",
   "need": 2,
   "got": 1,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace en 2 traits (tu en as fait 1). Ton tracé ressemble plutôt à <span lang=\"ja\">ク</span> (ku)."
+  "sd": 0.4348,
+  "tip": "Ce kana se trace en 2 traits (tu en as fait 1). Ton tracé ressemble plutôt à <span lang=\"ja\">フ</span> (fu)."
  },
  {
   "c": "セ",
@@ -6355,32 +6432,33 @@
   "dir": false,
   "order": true,
   "sd": 0.007,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de gauche à droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "セ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 46,
-  "like": "ゼ",
+  "ok": true,
+  "rank": 0,
+  "like": "セ",
   "need": 2,
   "got": 2,
   "dir": true,
   "order": false,
-  "sd": 0.4532,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">ゼ</span> (ze)."
+  "sd": 0.0088,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 2. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "セ",
   "v": "trait-manquant",
   "ok": false,
-  "rank": 7,
-  "like": "チ",
+  "rank": 9,
+  "like": "ハ",
   "need": 2,
   "got": 1,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace en 2 traits (tu en as fait 1). Ton tracé ressemble plutôt à <span lang=\"ja\">チ</span> (chi)."
+  "sd": 0.3891,
+  "tip": "Ce kana se trace en 2 traits (tu en as fait 1). Ton tracé ressemble plutôt à <span lang=\"ja\">ハ</span> (ha)."
  },
  {
   "c": "ソ",
@@ -6432,45 +6510,46 @@
   "dir": false,
   "order": true,
   "sd": 0.0078,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace en descendant vers la droite. C’est ce sens qui distingue <span lang=\"ja\">ソ</span> de <span lang=\"ja\">ン</span>."
  },
  {
   "c": "ソ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 59,
-  "like": "ツ",
+  "ok": true,
+  "rank": 0,
+  "like": "ソ",
   "need": 2,
   "got": 2,
   "dir": true,
   "order": false,
-  "sd": 0.7159,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">ツ</span> (tsu)."
+  "sd": 0.0077,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 2. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ソ",
   "v": "trait-manquant",
   "ok": false,
-  "rank": 39,
-  "like": "ト",
+  "rank": 6,
+  "like": "ヘ",
   "need": 2,
   "got": 1,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace en 2 traits (tu en as fait 1). Ton tracé ressemble plutôt à <span lang=\"ja\">ト</span> (to)."
+  "sd": 0.2973,
+  "tip": "Ce kana se trace en 2 traits (tu en as fait 1). Ton tracé ressemble plutôt à <span lang=\"ja\">ヘ</span> (he)."
  },
  {
   "c": "ソ",
   "v": "voisin",
   "ok": false,
-  "rank": 4,
+  "rank": 1,
   "like": "ン",
   "need": 2,
   "got": 2,
   "dir": false,
   "order": true,
   "sd": 0.1577,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">ン</span> (n)."
+  "tip": "Ton tracé ressemble plutôt à <span lang=\"ja\">ン</span> (n). À ne pas confondre avec ン : le dernier trait descend vers la gauche."
  },
  {
   "c": "タ",
@@ -6522,32 +6601,33 @@
   "dir": false,
   "order": true,
   "sd": 0.0087,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace en descendant vers la gauche. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "タ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 12,
-  "like": "ク",
+  "ok": true,
+  "rank": 0,
+  "like": "タ",
   "need": 3,
   "got": 3,
   "dir": true,
   "order": false,
-  "sd": 0.2078,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">ク</span> (ku)."
+  "sd": 0.0099,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 3. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "タ",
   "v": "trait-manquant",
-  "ok": true,
+  "ok": false,
   "rank": 1,
   "like": "ク",
   "need": 3,
   "got": 2,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace normalement en 3 traits (tu en as fait 2)."
+  "sd": 0.1168,
+  "tip": "Ce kana se trace en 3 traits (tu en as fait 2). Ton tracé ressemble plutôt à <span lang=\"ja\">ク</span> (ku)."
  },
  {
   "c": "チ",
@@ -6599,31 +6679,32 @@
   "dir": false,
   "order": true,
   "sd": 0.0066,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace en descendant vers la gauche. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "チ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 45,
-  "like": "ナ",
+  "ok": true,
+  "rank": 0,
+  "like": "チ",
   "need": 3,
   "got": 3,
   "dir": true,
   "order": false,
-  "sd": 0.3301,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">ナ</span> (na)."
+  "sd": 0.0068,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 3. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "チ",
   "v": "trait-manquant",
   "ok": false,
-  "rank": 5,
+  "rank": 7,
   "like": "ニ",
   "need": 3,
   "got": 2,
   "dir": true,
   "order": true,
+  "sd": 0.2917,
   "tip": "Ce kana se trace en 3 traits (tu en as fait 2). Ton tracé ressemble plutôt à <span lang=\"ja\">ニ</span> (ni)."
  },
  {
@@ -6676,20 +6757,20 @@
   "dir": false,
   "order": true,
   "sd": 0.0073,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de haut en bas. C’est ce sens qui distingue <span lang=\"ja\">ツ</span> de <span lang=\"ja\">シ</span>."
  },
  {
   "c": "ツ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 51,
-  "like": "ソ",
+  "ok": true,
+  "rank": 0,
+  "like": "ツ",
   "need": 3,
   "got": 3,
   "dir": true,
   "order": false,
-  "sd": 0.5388,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">ソ</span> (so)."
+  "sd": 0.0092,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 3. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ツ",
@@ -6701,20 +6782,21 @@
   "got": 2,
   "dir": true,
   "order": true,
+  "sd": 0.3702,
   "tip": "Ce kana se trace en 3 traits (tu en as fait 2). Ton tracé ressemble plutôt à <span lang=\"ja\">ハ</span> (ha)."
  },
  {
   "c": "ツ",
   "v": "voisin",
   "ok": false,
-  "rank": 27,
+  "rank": 1,
   "like": "シ",
   "need": 3,
   "got": 3,
   "dir": false,
   "order": false,
-  "sd": 0.3158,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">シ</span> (shi)."
+  "sd": 0.1732,
+  "tip": "Ton tracé ressemble plutôt à <span lang=\"ja\">シ</span> (shi). À ne pas confondre avec シ : points alignés en haut, dernier trait qui descend."
  },
  {
   "c": "テ",
@@ -6766,32 +6848,33 @@
   "dir": false,
   "order": true,
   "sd": 0.0074,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de gauche à droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "テ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 47,
-  "like": "ナ",
+  "ok": true,
+  "rank": 0,
+  "like": "テ",
   "need": 3,
   "got": 3,
   "dir": true,
   "order": false,
-  "sd": 0.4496,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">ナ</span> (na)."
+  "sd": 0.007,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 3. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "テ",
   "v": "trait-manquant",
   "ok": false,
-  "rank": 6,
-  "like": "ベ",
+  "rank": 8,
+  "like": "ニ",
   "need": 3,
   "got": 2,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace en 3 traits (tu en as fait 2). Ton tracé ressemble plutôt à <span lang=\"ja\">ベ</span> (be)."
+  "sd": 0.2803,
+  "tip": "Ce kana se trace en 3 traits (tu en as fait 2). Ton tracé ressemble plutôt à <span lang=\"ja\">ニ</span> (ni)."
  },
  {
   "c": "ト",
@@ -6843,32 +6926,33 @@
   "dir": false,
   "order": true,
   "sd": 0.0048,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de haut en bas. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ト",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 13,
-  "like": "ド",
+  "ok": true,
+  "rank": 0,
+  "like": "ト",
   "need": 2,
   "got": 2,
   "dir": true,
   "order": false,
-  "sd": 0.3193,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">ド</span> (do)."
+  "sd": 0.0064,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 2. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ト",
   "v": "trait-manquant",
   "ok": false,
-  "rank": 6,
-  "like": "チ",
+  "rank": 2,
+  "like": "ミ",
   "need": 2,
   "got": 1,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace en 2 traits (tu en as fait 1). Ton tracé ressemble plutôt à <span lang=\"ja\">チ</span> (chi)."
+  "sd": 0.3059,
+  "tip": "Ce kana se trace en 2 traits (tu en as fait 1). Ton tracé ressemble plutôt à <span lang=\"ja\">ミ</span> (mi)."
  },
  {
   "c": "ナ",
@@ -6920,32 +7004,33 @@
   "dir": false,
   "order": true,
   "sd": 0.006,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de gauche à droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ナ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 39,
-  "like": "テ",
+  "ok": true,
+  "rank": 0,
+  "like": "ナ",
   "need": 2,
   "got": 2,
   "dir": true,
   "order": false,
-  "sd": 0.3862,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">テ</span> (te)."
+  "sd": 0.0054,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 2. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ナ",
   "v": "trait-manquant",
   "ok": false,
-  "rank": 22,
-  "like": "チ",
+  "rank": 8,
+  "like": "ヘ",
   "need": 2,
   "got": 1,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace en 2 traits (tu en as fait 1). Ton tracé ressemble plutôt à <span lang=\"ja\">チ</span> (chi)."
+  "sd": 0.3842,
+  "tip": "Ce kana se trace en 2 traits (tu en as fait 1). Ton tracé ressemble plutôt à <span lang=\"ja\">ヘ</span> (he)."
  },
  {
   "c": "ニ",
@@ -6997,32 +7082,33 @@
   "dir": false,
   "order": true,
   "sd": 0.0065,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de gauche à droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ニ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 50,
-  "like": "エ",
+  "ok": true,
+  "rank": 0,
+  "like": "ニ",
   "need": 2,
   "got": 2,
   "dir": true,
   "order": false,
-  "sd": 0.5564,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">エ</span> (e)."
+  "sd": 0.0057,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 2. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ニ",
   "v": "trait-manquant",
   "ok": false,
-  "rank": 51,
-  "like": "チ",
+  "rank": 9,
+  "like": "ヘ",
   "need": 2,
   "got": 1,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace en 2 traits (tu en as fait 1). Ton tracé ressemble plutôt à <span lang=\"ja\">チ</span> (chi)."
+  "sd": 0.3887,
+  "tip": "Ce kana se trace en 2 traits (tu en as fait 1). Ton tracé ressemble plutôt à <span lang=\"ja\">ヘ</span> (he)."
  },
  {
   "c": "ヌ",
@@ -7074,32 +7160,33 @@
   "dir": false,
   "order": true,
   "sd": 0.0087,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de haut en bas. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ヌ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 44,
-  "like": "ヲ",
+  "ok": true,
+  "rank": 0,
+  "like": "ヌ",
   "need": 2,
   "got": 2,
   "dir": true,
   "order": false,
-  "sd": 0.4066,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">ヲ</span> (wo)."
+  "sd": 0.0123,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 2. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ヌ",
   "v": "trait-manquant",
   "ok": false,
-  "rank": 4,
-  "like": "ク",
+  "rank": 9,
+  "like": "フ",
   "need": 2,
   "got": 1,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace en 2 traits (tu en as fait 1). Ton tracé ressemble plutôt à <span lang=\"ja\">ク</span> (ku)."
+  "sd": 0.4037,
+  "tip": "Ce kana se trace en 2 traits (tu en as fait 1). Ton tracé ressemble plutôt à <span lang=\"ja\">フ</span> (fu)."
  },
  {
   "c": "ネ",
@@ -7151,20 +7238,20 @@
   "dir": false,
   "order": true,
   "sd": 0.0065,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace en descendant vers la droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ネ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 61,
-  "like": "キ",
+  "ok": true,
+  "rank": 0,
+  "like": "ネ",
   "need": 4,
   "got": 4,
   "dir": true,
   "order": false,
-  "sd": 0.4994,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">キ</span> (ki)."
+  "sd": 0.0087,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 4. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ネ",
@@ -7176,6 +7263,7 @@
   "got": 3,
   "dir": true,
   "order": true,
+  "sd": 0.1333,
   "tip": "Ce kana se trace normalement en 4 traits (tu en as fait 3)."
  },
  {
@@ -7228,7 +7316,7 @@
   "dir": false,
   "order": true,
   "sd": 0.0067,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace en descendant vers la gauche. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ハ",
@@ -7280,31 +7368,32 @@
   "dir": false,
   "order": true,
   "sd": 0.0087,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace en descendant vers la gauche. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ハ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 59,
-  "like": "サ",
+  "ok": true,
+  "rank": 0,
+  "like": "ハ",
   "need": 2,
   "got": 2,
   "dir": true,
   "order": false,
-  "sd": 0.6687,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">サ</span> (sa)."
+  "sd": 0.0075,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 2. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ハ",
   "v": "trait-manquant",
   "ok": false,
-  "rank": 65,
+  "rank": 9,
   "like": "ノ",
   "need": 2,
   "got": 1,
   "dir": true,
   "order": true,
+  "sd": 0.3181,
   "tip": "Ce kana se trace en 2 traits (tu en as fait 1). Ton tracé ressemble plutôt à <span lang=\"ja\">ノ</span> (no)."
  },
  {
@@ -7357,32 +7446,33 @@
   "dir": false,
   "order": true,
   "sd": 0.0107,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de gauche à droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ヒ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 44,
-  "like": "ビ",
+  "ok": true,
+  "rank": 0,
+  "like": "ヒ",
   "need": 2,
   "got": 2,
   "dir": true,
   "order": false,
-  "sd": 0.4795,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">ビ</span> (bi)."
+  "sd": 0.011,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 2. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ヒ",
   "v": "trait-manquant",
   "ok": false,
-  "rank": 52,
-  "like": "チ",
+  "rank": 9,
+  "like": "ハ",
   "need": 2,
   "got": 1,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace en 2 traits (tu en as fait 1). Ton tracé ressemble plutôt à <span lang=\"ja\">チ</span> (chi)."
+  "sd": 0.3761,
+  "tip": "Ce kana se trace en 2 traits (tu en as fait 1). Ton tracé ressemble plutôt à <span lang=\"ja\">ハ</span> (ha)."
  },
  {
   "c": "フ",
@@ -7434,7 +7524,7 @@
   "dir": false,
   "order": true,
   "sd": 0.006,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de haut en bas. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ヘ",
@@ -7486,7 +7576,7 @@
   "dir": false,
   "order": true,
   "sd": 0.0084,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de gauche à droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ホ",
@@ -7538,32 +7628,33 @@
   "dir": false,
   "order": true,
   "sd": 0.0064,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de gauche à droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ホ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 62,
-  "like": "ポ",
-  "need": 4,
-  "got": 4,
-  "dir": true,
-  "order": false,
-  "sd": 0.5155,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">ポ</span> (po)."
- },
- {
-  "c": "ホ",
-  "v": "trait-manquant",
   "ok": true,
   "rank": 0,
   "like": "ホ",
   "need": 4,
+  "got": 4,
+  "dir": true,
+  "order": false,
+  "sd": 0.0076,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 4. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
+ },
+ {
+  "c": "ホ",
+  "v": "trait-manquant",
+  "ok": false,
+  "rank": 1,
+  "like": "オ",
+  "need": 4,
   "got": 3,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace normalement en 4 traits (tu en as fait 3)."
+  "sd": 0.1458,
+  "tip": "Ce kana se trace en 4 traits (tu en as fait 3). Ton tracé ressemble plutôt à <span lang=\"ja\">オ</span> (o)."
  },
  {
   "c": "マ",
@@ -7615,32 +7706,33 @@
   "dir": false,
   "order": true,
   "sd": 0.0129,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace en descendant vers la droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "マ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 48,
-  "like": "フ",
+  "ok": true,
+  "rank": 0,
+  "like": "マ",
   "need": 2,
   "got": 2,
   "dir": true,
   "order": false,
-  "sd": 0.5229,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">フ</span> (fu)."
+  "sd": 0.0098,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 2. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "マ",
   "v": "trait-manquant",
   "ok": false,
-  "rank": 9,
-  "like": "オ",
+  "rank": 2,
+  "like": "ツ",
   "need": 2,
   "got": 1,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace en 2 traits (tu en as fait 1). Ton tracé ressemble plutôt à <span lang=\"ja\">オ</span> (o)."
+  "sd": 0.2494,
+  "tip": "Ce kana se trace en 2 traits (tu en as fait 1). Ton tracé ressemble plutôt à <span lang=\"ja\">ツ</span> (tsu)."
  },
  {
   "c": "ミ",
@@ -7692,32 +7784,33 @@
   "dir": false,
   "order": true,
   "sd": 0.0075,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace en descendant vers la droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ミ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 51,
-  "like": "ド",
-  "need": 3,
-  "got": 3,
-  "dir": true,
-  "order": false,
-  "sd": 0.5361,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">ド</span> (do)."
- },
- {
-  "c": "ミ",
-  "v": "trait-manquant",
   "ok": true,
   "rank": 0,
   "like": "ミ",
   "need": 3,
+  "got": 3,
+  "dir": true,
+  "order": false,
+  "sd": 0.009,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 3. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
+ },
+ {
+  "c": "ミ",
+  "v": "trait-manquant",
+  "ok": false,
+  "rank": 1,
+  "like": "ニ",
+  "need": 3,
   "got": 2,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace normalement en 3 traits (tu en as fait 2)."
+  "sd": 0.1599,
+  "tip": "Ce kana se trace en 3 traits (tu en as fait 2). Ton tracé ressemble plutôt à <span lang=\"ja\">ニ</span> (ni)."
  },
  {
   "c": "ム",
@@ -7769,32 +7862,33 @@
   "dir": false,
   "order": true,
   "sd": 0.0076,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace en descendant vers la droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ム",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 45,
-  "like": "レ",
+  "ok": true,
+  "rank": 0,
+  "like": "ム",
   "need": 2,
   "got": 2,
   "dir": true,
   "order": false,
-  "sd": 0.5848,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">レ</span> (re)."
+  "sd": 0.0087,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 2. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ム",
   "v": "trait-manquant",
-  "ok": true,
+  "ok": false,
   "rank": 0,
   "like": "ム",
   "need": 2,
   "got": 1,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace normalement en 2 traits (tu en as fait 1)."
+  "sd": 0.232,
+  "tip": "Ce kana se trace en 2 traits (tu en as fait 1)."
  },
  {
   "c": "メ",
@@ -7846,31 +7940,32 @@
   "dir": false,
   "order": true,
   "sd": 0.0082,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace en descendant vers la gauche. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "メ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 46,
-  "like": "ブ",
+  "ok": true,
+  "rank": 0,
+  "like": "メ",
   "need": 2,
   "got": 2,
   "dir": true,
   "order": false,
-  "sd": 0.3836,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">ブ</span> (bu)."
+  "sd": 0.0071,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 2. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "メ",
   "v": "trait-manquant",
   "ok": false,
-  "rank": 2,
+  "rank": 3,
   "like": "ノ",
   "need": 2,
   "got": 1,
   "dir": true,
   "order": true,
+  "sd": 0.3458,
   "tip": "Ce kana se trace en 2 traits (tu en as fait 1). Ton tracé ressemble plutôt à <span lang=\"ja\">ノ</span> (no)."
  },
  {
@@ -7923,31 +8018,32 @@
   "dir": false,
   "order": true,
   "sd": 0.0063,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de gauche à droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "モ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 42,
-  "like": "ゼ",
+  "ok": true,
+  "rank": 0,
+  "like": "モ",
   "need": 3,
   "got": 3,
   "dir": true,
   "order": false,
-  "sd": 0.4023,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">ゼ</span> (ze)."
+  "sd": 0.0061,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 3. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "モ",
   "v": "trait-manquant",
   "ok": false,
-  "rank": 32,
+  "rank": 9,
   "like": "ニ",
   "need": 3,
   "got": 2,
   "dir": true,
   "order": true,
+  "sd": 0.2919,
   "tip": "Ce kana se trace en 3 traits (tu en as fait 2). Ton tracé ressemble plutôt à <span lang=\"ja\">ニ</span> (ni)."
  },
  {
@@ -8000,32 +8096,33 @@
   "dir": false,
   "order": true,
   "sd": 0.0054,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de gauche à droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ヤ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 43,
-  "like": "サ",
+  "ok": true,
+  "rank": 0,
+  "like": "ヤ",
   "need": 2,
   "got": 2,
   "dir": true,
   "order": false,
-  "sd": 0.4064,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">サ</span> (sa)."
+  "sd": 0.0055,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 2. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ヤ",
   "v": "trait-manquant",
   "ok": false,
-  "rank": 11,
-  "like": "チ",
+  "rank": 10,
+  "like": "ヘ",
   "need": 2,
   "got": 1,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace en 2 traits (tu en as fait 1). Ton tracé ressemble plutôt à <span lang=\"ja\">チ</span> (chi)."
+  "sd": 0.3934,
+  "tip": "Ce kana se trace en 2 traits (tu en as fait 1). Ton tracé ressemble plutôt à <span lang=\"ja\">ヘ</span> (he)."
  },
  {
   "c": "ユ",
@@ -8077,32 +8174,33 @@
   "dir": false,
   "order": true,
   "sd": 0.0071,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace en descendant vers la droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ユ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 47,
-  "like": "エ",
+  "ok": true,
+  "rank": 0,
+  "like": "ユ",
   "need": 2,
   "got": 2,
   "dir": true,
   "order": false,
-  "sd": 0.4802,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">エ</span> (e)."
+  "sd": 0.0092,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 2. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ユ",
   "v": "trait-manquant",
   "ok": false,
-  "rank": 29,
-  "like": "マ",
+  "rank": 11,
+  "like": "フ",
   "need": 2,
   "got": 1,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace en 2 traits (tu en as fait 1). Ton tracé ressemble plutôt à <span lang=\"ja\">マ</span> (ma)."
+  "sd": 0.4929,
+  "tip": "Ce kana se trace en 2 traits (tu en as fait 1). Ton tracé ressemble plutôt à <span lang=\"ja\">フ</span> (fu)."
  },
  {
   "c": "ヨ",
@@ -8154,32 +8252,33 @@
   "dir": false,
   "order": true,
   "sd": 0.0082,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace en descendant vers la droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ヨ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 47,
-  "like": "コ",
+  "ok": true,
+  "rank": 0,
+  "like": "ヨ",
   "need": 3,
   "got": 3,
   "dir": true,
   "order": false,
-  "sd": 0.4418,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">コ</span> (ko)."
+  "sd": 0.0065,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 3. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ヨ",
   "v": "trait-manquant",
   "ok": false,
   "rank": 2,
-  "like": "ロ",
+  "like": "マ",
   "need": 3,
   "got": 2,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace en 3 traits (tu en as fait 2). Ton tracé ressemble plutôt à <span lang=\"ja\">ロ</span> (ro)."
+  "sd": 0.2214,
+  "tip": "Ce kana se trace en 3 traits (tu en as fait 2). Ton tracé ressemble plutôt à <span lang=\"ja\">マ</span> (ma)."
  },
  {
   "c": "ラ",
@@ -8231,32 +8330,33 @@
   "dir": false,
   "order": true,
   "sd": 0.0077,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de gauche à droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ラ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 52,
-  "like": "テ",
+  "ok": true,
+  "rank": 0,
+  "like": "ラ",
   "need": 2,
   "got": 2,
   "dir": true,
   "order": false,
-  "sd": 0.5634,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">テ</span> (te)."
+  "sd": 0.0082,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 2. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ラ",
   "v": "trait-manquant",
   "ok": false,
-  "rank": 40,
-  "like": "チ",
+  "rank": 9,
+  "like": "ヘ",
   "need": 2,
   "got": 1,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace en 2 traits (tu en as fait 1). Ton tracé ressemble plutôt à <span lang=\"ja\">チ</span> (chi)."
+  "sd": 0.4422,
+  "tip": "Ce kana se trace en 2 traits (tu en as fait 1). Ton tracé ressemble plutôt à <span lang=\"ja\">ヘ</span> (he)."
  },
  {
   "c": "リ",
@@ -8308,32 +8408,33 @@
   "dir": false,
   "order": true,
   "sd": 0.0065,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de haut en bas. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "リ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 49,
-  "like": "サ",
+  "ok": true,
+  "rank": 0,
+  "like": "リ",
   "need": 2,
   "got": 2,
   "dir": true,
   "order": false,
-  "sd": 0.5045,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">サ</span> (sa)."
+  "sd": 0.007,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 2. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "リ",
   "v": "trait-manquant",
   "ok": false,
-  "rank": 19,
-  "like": "チ",
+  "rank": 2,
+  "like": "ミ",
   "need": 2,
   "got": 1,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace en 2 traits (tu en as fait 1). Ton tracé ressemble plutôt à <span lang=\"ja\">チ</span> (chi)."
+  "sd": 0.2754,
+  "tip": "Ce kana se trace en 2 traits (tu en as fait 1). Ton tracé ressemble plutôt à <span lang=\"ja\">ミ</span> (mi)."
  },
  {
   "c": "ル",
@@ -8385,31 +8486,32 @@
   "dir": false,
   "order": true,
   "sd": 0.0071,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de haut en bas. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ル",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 50,
-  "like": "オ",
+  "ok": true,
+  "rank": 0,
+  "like": "ル",
   "need": 2,
   "got": 2,
   "dir": true,
   "order": false,
-  "sd": 0.5254,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">オ</span> (o)."
+  "sd": 0.0101,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 2. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ル",
   "v": "trait-manquant",
   "ok": false,
-  "rank": 32,
+  "rank": 9,
   "like": "ノ",
   "need": 2,
   "got": 1,
   "dir": true,
   "order": true,
+  "sd": 0.3674,
   "tip": "Ce kana se trace en 2 traits (tu en as fait 1). Ton tracé ressemble plutôt à <span lang=\"ja\">ノ</span> (no)."
  },
  {
@@ -8462,7 +8564,7 @@
   "dir": false,
   "order": true,
   "sd": 0.0044,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace en descendant vers la droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ロ",
@@ -8514,32 +8616,33 @@
   "dir": false,
   "order": true,
   "sd": 0.0075,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de haut en bas. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ロ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 50,
-  "like": "コ",
+  "ok": true,
+  "rank": 0,
+  "like": "ロ",
   "need": 3,
   "got": 3,
   "dir": true,
   "order": false,
-  "sd": 0.3916,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">コ</span> (ko)."
+  "sd": 0.01,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 3. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ロ",
   "v": "trait-manquant",
-  "ok": true,
+  "ok": false,
   "rank": 0,
   "like": "ロ",
   "need": 3,
   "got": 2,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace normalement en 3 traits (tu en as fait 2)."
+  "sd": 0.1898,
+  "tip": "Ce kana se trace en 3 traits (tu en as fait 2)."
  },
  {
   "c": "ワ",
@@ -8591,32 +8694,33 @@
   "dir": false,
   "order": true,
   "sd": 0.0072,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de haut en bas. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ワ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 49,
-  "like": "フ",
+  "ok": true,
+  "rank": 0,
+  "like": "ワ",
   "need": 2,
   "got": 2,
   "dir": true,
   "order": false,
-  "sd": 0.5512,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">フ</span> (fu)."
+  "sd": 0.0065,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 2. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ワ",
   "v": "trait-manquant",
   "ok": false,
-  "rank": 46,
-  "like": "チ",
+  "rank": 10,
+  "like": "ミ",
   "need": 2,
   "got": 1,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace en 2 traits (tu en as fait 1). Ton tracé ressemble plutôt à <span lang=\"ja\">チ</span> (chi)."
+  "sd": 0.3846,
+  "tip": "Ce kana se trace en 2 traits (tu en as fait 1). Ton tracé ressemble plutôt à <span lang=\"ja\">ミ</span> (mi)."
  },
  {
   "c": "ヲ",
@@ -8668,31 +8772,32 @@
   "dir": false,
   "order": true,
   "sd": 0.0085,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de gauche à droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ヲ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 38,
-  "like": "ヌ",
+  "ok": true,
+  "rank": 0,
+  "like": "ヲ",
   "need": 3,
   "got": 3,
   "dir": true,
   "order": false,
-  "sd": 0.3508,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">ヌ</span> (nu)."
+  "sd": 0.0067,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 3. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ヲ",
   "v": "trait-manquant",
   "ok": false,
-  "rank": 26,
+  "rank": 10,
   "like": "ニ",
   "need": 3,
   "got": 2,
   "dir": true,
   "order": true,
+  "sd": 0.3299,
   "tip": "Ce kana se trace en 3 traits (tu en as fait 2). Ton tracé ressemble plutôt à <span lang=\"ja\">ニ</span> (ni)."
  },
  {
@@ -8745,45 +8850,46 @@
   "dir": false,
   "order": true,
   "sd": 0.0055,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace en descendant vers la droite. C’est ce sens qui distingue <span lang=\"ja\">ン</span> de <span lang=\"ja\">ソ</span>."
  },
  {
   "c": "ン",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 61,
-  "like": "シ",
+  "ok": true,
+  "rank": 0,
+  "like": "ン",
   "need": 2,
   "got": 2,
   "dir": true,
   "order": false,
-  "sd": 0.7945,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">シ</span> (shi)."
+  "sd": 0.0093,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 2. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ン",
   "v": "trait-manquant",
   "ok": false,
-  "rank": 37,
+  "rank": 6,
   "like": "ヘ",
   "need": 2,
   "got": 1,
   "dir": true,
   "order": true,
+  "sd": 0.3287,
   "tip": "Ce kana se trace en 2 traits (tu en as fait 1). Ton tracé ressemble plutôt à <span lang=\"ja\">ヘ</span> (he)."
  },
  {
   "c": "ン",
   "v": "voisin",
   "ok": false,
-  "rank": 9,
+  "rank": 2,
   "like": "ソ",
   "need": 2,
   "got": 2,
   "dir": false,
   "order": true,
   "sd": 0.1623,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">ソ</span> (so)."
+  "tip": "Ton tracé ressemble plutôt à <span lang=\"ja\">ソ</span> (so). À ne pas confondre avec ソ : le dernier trait monte vers la droite."
  },
  {
   "c": "ガ",
@@ -8835,31 +8941,32 @@
   "dir": false,
   "order": true,
   "sd": 0.008,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace en descendant vers la droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ガ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 62,
-  "like": "オ",
+  "ok": true,
+  "rank": 0,
+  "like": "ガ",
   "need": 4,
   "got": 4,
   "dir": true,
   "order": false,
-  "sd": 0.6903,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">オ</span> (o)."
+  "sd": 0.0071,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 4. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ガ",
   "v": "trait-manquant",
   "ok": true,
-  "rank": 1,
-  "like": "カ",
+  "rank": 0,
+  "like": "ガ",
   "need": 4,
   "got": 3,
   "dir": true,
   "order": true,
+  "sd": 0.0581,
   "tip": "Ce kana se trace normalement en 4 traits (tu en as fait 3)."
  },
  {
@@ -8912,31 +9019,32 @@
   "dir": false,
   "order": true,
   "sd": 0.0068,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de gauche à droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ギ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 59,
-  "like": "キ",
+  "ok": true,
+  "rank": 0,
+  "like": "ギ",
   "need": 5,
   "got": 5,
   "dir": true,
   "order": false,
-  "sd": 0.464,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">キ</span> (ki)."
+  "sd": 0.0066,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 5. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ギ",
   "v": "trait-manquant",
   "ok": true,
-  "rank": 1,
-  "like": "キ",
+  "rank": 0,
+  "like": "ギ",
   "need": 5,
   "got": 4,
   "dir": true,
   "order": true,
+  "sd": 0.0595,
   "tip": "Ce kana se trace normalement en 5 traits (tu en as fait 4)."
  },
  {
@@ -8989,20 +9097,20 @@
   "dir": false,
   "order": true,
   "sd": 0.0063,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace en descendant vers la gauche. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "グ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 62,
-  "like": "ダ",
+  "ok": true,
+  "rank": 0,
+  "like": "グ",
   "need": 4,
   "got": 4,
   "dir": true,
   "order": false,
-  "sd": 0.6336,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">ダ</span> (da)."
+  "sd": 0.0054,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 4. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "グ",
@@ -9014,6 +9122,7 @@
   "got": 3,
   "dir": true,
   "order": true,
+  "sd": 0.063,
   "tip": "Ce kana se trace normalement en 4 traits (tu en as fait 3)."
  },
  {
@@ -9066,20 +9175,20 @@
   "dir": false,
   "order": true,
   "sd": 0.0071,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace en descendant vers la gauche. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ゲ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 61,
-  "like": "グ",
+  "ok": true,
+  "rank": 0,
+  "like": "ゲ",
   "need": 5,
   "got": 5,
   "dir": true,
   "order": false,
-  "sd": 0.4828,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">グ</span> (gu)."
+  "sd": 0.0067,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 5. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ゲ",
@@ -9091,6 +9200,7 @@
   "got": 4,
   "dir": true,
   "order": true,
+  "sd": 0.0513,
   "tip": "Ce kana se trace normalement en 5 traits (tu en as fait 4)."
  },
  {
@@ -9143,20 +9253,20 @@
   "dir": false,
   "order": true,
   "sd": 0.0066,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace en descendant vers la droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ゴ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 64,
-  "like": "サ",
+  "ok": true,
+  "rank": 0,
+  "like": "ゴ",
   "need": 4,
   "got": 4,
   "dir": true,
   "order": false,
-  "sd": 0.7769,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">サ</span> (sa)."
+  "sd": 0.007,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 4. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ゴ",
@@ -9168,6 +9278,7 @@
   "got": 3,
   "dir": true,
   "order": true,
+  "sd": 0.0724,
   "tip": "Ce kana se trace normalement en 4 traits (tu en as fait 3)."
  },
  {
@@ -9220,31 +9331,32 @@
   "dir": false,
   "order": true,
   "sd": 0.0078,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de gauche à droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ザ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 62,
-  "like": "サ",
+  "ok": true,
+  "rank": 0,
+  "like": "ザ",
   "need": 5,
   "got": 5,
   "dir": true,
   "order": false,
-  "sd": 0.4995,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">サ</span> (sa)."
+  "sd": 0.0101,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 5. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ザ",
   "v": "trait-manquant",
   "ok": true,
-  "rank": 1,
-  "like": "サ",
+  "rank": 0,
+  "like": "ザ",
   "need": 5,
   "got": 4,
   "dir": true,
   "order": true,
+  "sd": 0.0392,
   "tip": "Ce kana se trace normalement en 5 traits (tu en as fait 4)."
  },
  {
@@ -9297,20 +9409,20 @@
   "dir": false,
   "order": true,
   "sd": 0.0099,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace en descendant vers la droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ジ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 61,
-  "like": "ゾ",
+  "ok": true,
+  "rank": 0,
+  "like": "ジ",
   "need": 5,
   "got": 5,
   "dir": true,
   "order": false,
-  "sd": 0.5631,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">ゾ</span> (zo)."
+  "sd": 0.0096,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 5. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ジ",
@@ -9322,6 +9434,7 @@
   "got": 4,
   "dir": true,
   "order": true,
+  "sd": 0.0565,
   "tip": "Ce kana se trace normalement en 5 traits (tu en as fait 4)."
  },
  {
@@ -9374,31 +9487,32 @@
   "dir": false,
   "order": true,
   "sd": 0.0074,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de haut en bas. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ズ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 62,
-  "like": "ダ",
+  "ok": true,
+  "rank": 0,
+  "like": "ズ",
   "need": 4,
   "got": 4,
   "dir": true,
   "order": false,
-  "sd": 0.6976,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">ダ</span> (da)."
+  "sd": 0.0066,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 4. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ズ",
   "v": "trait-manquant",
   "ok": true,
-  "rank": 1,
-  "like": "ス",
+  "rank": 0,
+  "like": "ズ",
   "need": 4,
   "got": 3,
   "dir": true,
   "order": true,
+  "sd": 0.0754,
   "tip": "Ce kana se trace normalement en 4 traits (tu en as fait 3)."
  },
  {
@@ -9451,31 +9565,32 @@
   "dir": false,
   "order": true,
   "sd": 0.006,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de gauche à droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ゼ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 62,
-  "like": "ヂ",
+  "ok": true,
+  "rank": 0,
+  "like": "ゼ",
   "need": 4,
   "got": 4,
   "dir": true,
   "order": false,
-  "sd": 0.6293,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">ヂ</span> (ji)."
+  "sd": 0.0096,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 4. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ゼ",
   "v": "trait-manquant",
   "ok": true,
-  "rank": 1,
-  "like": "セ",
+  "rank": 0,
+  "like": "ゼ",
   "need": 4,
   "got": 3,
   "dir": true,
   "order": true,
+  "sd": 0.0652,
   "tip": "Ce kana se trace normalement en 4 traits (tu en as fait 3)."
  },
  {
@@ -9528,20 +9643,20 @@
   "dir": false,
   "order": true,
   "sd": 0.0047,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace en descendant vers la droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ゾ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 62,
-  "like": "ブ",
+  "ok": true,
+  "rank": 0,
+  "like": "ゾ",
   "need": 4,
   "got": 4,
   "dir": true,
   "order": false,
-  "sd": 0.7234,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">ブ</span> (bu)."
+  "sd": 0.0082,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 4. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ゾ",
@@ -9553,6 +9668,7 @@
   "got": 3,
   "dir": true,
   "order": true,
+  "sd": 0.0447,
   "tip": "Ce kana se trace normalement en 4 traits (tu en as fait 3)."
  },
  {
@@ -9605,20 +9721,20 @@
   "dir": false,
   "order": true,
   "sd": 0.0078,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace en descendant vers la gauche. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ダ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 62,
-  "like": "グ",
+  "ok": true,
+  "rank": 0,
+  "like": "ダ",
   "need": 5,
   "got": 5,
   "dir": true,
   "order": false,
-  "sd": 0.5232,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">グ</span> (gu)."
+  "sd": 0.0077,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 5. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ダ",
@@ -9630,6 +9746,7 @@
   "got": 4,
   "dir": true,
   "order": true,
+  "sd": 0.0496,
   "tip": "Ce kana se trace normalement en 5 traits (tu en as fait 4)."
  },
  {
@@ -9682,31 +9799,32 @@
   "dir": false,
   "order": true,
   "sd": 0.008,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace en descendant vers la gauche. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ヂ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 40,
-  "like": "チ",
+  "ok": true,
+  "rank": 0,
+  "like": "ヂ",
   "need": 5,
   "got": 5,
   "dir": true,
   "order": false,
-  "sd": 0.3966,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">チ</span> (chi)."
+  "sd": 0.0066,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 5. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ヂ",
   "v": "trait-manquant",
   "ok": true,
-  "rank": 1,
-  "like": "チ",
+  "rank": 0,
+  "like": "ヂ",
   "need": 5,
   "got": 4,
   "dir": true,
   "order": true,
+  "sd": 0.0269,
   "tip": "Ce kana se trace normalement en 5 traits (tu en as fait 4)."
  },
  {
@@ -9759,20 +9877,20 @@
   "dir": false,
   "order": true,
   "sd": 0.0094,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de haut en bas. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ヅ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 62,
-  "like": "ゾ",
+  "ok": true,
+  "rank": 0,
+  "like": "ヅ",
   "need": 5,
   "got": 5,
   "dir": true,
   "order": false,
-  "sd": 0.5952,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">ゾ</span> (zo)."
+  "sd": 0.0065,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 5. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ヅ",
@@ -9784,6 +9902,7 @@
   "got": 4,
   "dir": true,
   "order": true,
+  "sd": 0.0534,
   "tip": "Ce kana se trace normalement en 5 traits (tu en as fait 4)."
  },
  {
@@ -9836,31 +9955,32 @@
   "dir": false,
   "order": true,
   "sd": 0.0074,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de gauche à droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "デ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 43,
-  "like": "テ",
+  "ok": true,
+  "rank": 0,
+  "like": "デ",
   "need": 5,
   "got": 5,
   "dir": true,
   "order": false,
-  "sd": 0.3996,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">テ</span> (te)."
+  "sd": 0.0086,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 5. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "デ",
   "v": "trait-manquant",
   "ok": true,
-  "rank": 1,
-  "like": "テ",
+  "rank": 0,
+  "like": "デ",
   "need": 5,
   "got": 4,
   "dir": true,
   "order": true,
+  "sd": 0.0688,
   "tip": "Ce kana se trace normalement en 5 traits (tu en as fait 4)."
  },
  {
@@ -9913,31 +10033,32 @@
   "dir": false,
   "order": true,
   "sd": 0.0054,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de haut en bas. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ド",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 53,
-  "like": "サ",
+  "ok": true,
+  "rank": 0,
+  "like": "ド",
   "need": 4,
   "got": 4,
   "dir": true,
   "order": false,
-  "sd": 0.455,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">サ</span> (sa)."
+  "sd": 0.007,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 4. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ド",
   "v": "trait-manquant",
   "ok": true,
-  "rank": 1,
-  "like": "ト",
+  "rank": 0,
+  "like": "ド",
   "need": 4,
   "got": 3,
   "dir": true,
   "order": true,
+  "sd": 0.0625,
   "tip": "Ce kana se trace normalement en 4 traits (tu en as fait 3)."
  },
  {
@@ -9990,20 +10111,20 @@
   "dir": false,
   "order": true,
   "sd": 0.0071,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace en descendant vers la gauche. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "バ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 60,
-  "like": "パ",
+  "ok": true,
+  "rank": 0,
+  "like": "バ",
   "need": 4,
   "got": 4,
   "dir": true,
   "order": false,
-  "sd": 0.634,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">パ</span> (pa)."
+  "sd": 0.0089,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 4. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "バ",
@@ -10015,6 +10136,7 @@
   "got": 3,
   "dir": true,
   "order": true,
+  "sd": 0.0463,
   "tip": "Ce kana se trace normalement en 4 traits (tu en as fait 3)."
  },
  {
@@ -10067,32 +10189,33 @@
   "dir": false,
   "order": true,
   "sd": 0.0093,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de gauche à droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ビ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 62,
-  "like": "ピ",
+  "ok": true,
+  "rank": 0,
+  "like": "ビ",
   "need": 4,
   "got": 4,
   "dir": true,
   "order": false,
-  "sd": 0.6932,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">ピ</span> (pi)."
+  "sd": 0.0072,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 4. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ビ",
   "v": "trait-manquant",
-  "ok": true,
+  "ok": false,
   "rank": 1,
-  "like": "ヒ",
+  "like": "ピ",
   "need": 4,
   "got": 3,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace normalement en 4 traits (tu en as fait 3)."
+  "sd": 0.0609,
+  "tip": "Pour <span lang=\"ja\">ビ</span> (bi), le signe en haut à droite est ゛ (deux petits traits). Ton tracé ressemble à <span lang=\"ja\">ピ</span> (pi)."
  },
  {
   "c": "ブ",
@@ -10144,32 +10267,33 @@
   "dir": false,
   "order": true,
   "sd": 0.0071,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de haut en bas. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ブ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 50,
-  "like": "プ",
-  "need": 3,
-  "got": 3,
-  "dir": true,
-  "order": false,
-  "sd": 0.48,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">プ</span> (pu)."
- },
- {
-  "c": "ブ",
-  "v": "trait-manquant",
   "ok": true,
   "rank": 0,
   "like": "ブ",
   "need": 3,
+  "got": 3,
+  "dir": true,
+  "order": false,
+  "sd": 0.0069,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 3. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
+ },
+ {
+  "c": "ブ",
+  "v": "trait-manquant",
+  "ok": false,
+  "rank": 1,
+  "like": "プ",
+  "need": 3,
   "got": 2,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace normalement en 3 traits (tu en as fait 2)."
+  "sd": 0.0712,
+  "tip": "Pour <span lang=\"ja\">ブ</span> (bu), le signe en haut à droite est ゛ (deux petits traits). Ton tracé ressemble à <span lang=\"ja\">プ</span> (pu)."
  },
  {
   "c": "ベ",
@@ -10221,32 +10345,33 @@
   "dir": false,
   "order": true,
   "sd": 0.0084,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de gauche à droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ベ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 27,
-  "like": "ペ",
-  "need": 3,
-  "got": 3,
-  "dir": true,
-  "order": false,
-  "sd": 0.3512,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">ペ</span> (pe)."
- },
- {
-  "c": "ベ",
-  "v": "trait-manquant",
   "ok": true,
   "rank": 0,
   "like": "ベ",
   "need": 3,
+  "got": 3,
+  "dir": true,
+  "order": false,
+  "sd": 0.0093,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 3. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
+ },
+ {
+  "c": "ベ",
+  "v": "trait-manquant",
+  "ok": false,
+  "rank": 1,
+  "like": "ペ",
+  "need": 3,
   "got": 2,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace normalement en 3 traits (tu en as fait 2)."
+  "sd": 0.0528,
+  "tip": "Pour <span lang=\"ja\">ベ</span> (be), le signe en haut à droite est ゛ (deux petits traits). Ton tracé ressemble à <span lang=\"ja\">ペ</span> (pe)."
  },
  {
   "c": "ボ",
@@ -10298,32 +10423,33 @@
   "dir": false,
   "order": true,
   "sd": 0.0077,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de gauche à droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ボ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 70,
-  "like": "ポ",
+  "ok": true,
+  "rank": 0,
+  "like": "ボ",
   "need": 6,
   "got": 6,
   "dir": true,
   "order": false,
-  "sd": 0.6014,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">ポ</span> (po)."
+  "sd": 0.0096,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 6. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ボ",
   "v": "trait-manquant",
-  "ok": true,
+  "ok": false,
   "rank": 1,
-  "like": "ホ",
+  "like": "ポ",
   "need": 6,
   "got": 5,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace normalement en 6 traits (tu en as fait 5)."
+  "sd": 0.0417,
+  "tip": "Pour <span lang=\"ja\">ボ</span> (bo), le signe en haut à droite est ゛ (deux petits traits). Ton tracé ressemble à <span lang=\"ja\">ポ</span> (po)."
  },
  {
   "c": "パ",
@@ -10375,32 +10501,33 @@
   "dir": false,
   "order": true,
   "sd": 0.0061,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace en descendant vers la gauche. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "パ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 54,
-  "like": "バ",
+  "ok": true,
+  "rank": 0,
+  "like": "パ",
   "need": 3,
   "got": 3,
   "dir": true,
   "order": false,
-  "sd": 0.5693,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">バ</span> (ba)."
+  "sd": 0.0049,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 3. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "パ",
   "v": "trait-manquant",
   "ok": false,
-  "rank": 5,
+  "rank": 1,
   "like": "ハ",
   "need": 3,
   "got": 2,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace en 3 traits (tu en as fait 2). Ton tracé ressemble plutôt à <span lang=\"ja\">ハ</span> (ha)."
+  "sd": 0.1568,
+  "tip": "Il manque le signe ゜ (un petit rond) en haut à droite : sans lui, c’est <span lang=\"ja\">ハ</span> (ha)."
  },
  {
   "c": "ピ",
@@ -10452,20 +10579,20 @@
   "dir": false,
   "order": true,
   "sd": 0.0085,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de gauche à droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ピ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 18,
-  "like": "ビ",
+  "ok": true,
+  "rank": 0,
+  "like": "ピ",
   "need": 3,
   "got": 3,
   "dir": true,
   "order": false,
-  "sd": 0.3271,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">ビ</span> (bi)."
+  "sd": 0.0102,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 3. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ピ",
@@ -10477,7 +10604,8 @@
   "got": 2,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace en 3 traits (tu en as fait 2). Ton tracé ressemble plutôt à <span lang=\"ja\">ヒ</span> (hi)."
+  "sd": 0.2849,
+  "tip": "Il manque le signe ゜ (un petit rond) en haut à droite : sans lui, c’est <span lang=\"ja\">ヒ</span> (hi)."
  },
  {
   "c": "プ",
@@ -10529,32 +10657,33 @@
   "dir": false,
   "order": true,
   "sd": 0.0107,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de haut en bas. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "プ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 62,
-  "like": "ブ",
+  "ok": true,
+  "rank": 0,
+  "like": "プ",
   "need": 2,
   "got": 2,
   "dir": true,
   "order": false,
-  "sd": 0.6672,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">ブ</span> (bu)."
+  "sd": 0.008,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 2. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "プ",
   "v": "trait-manquant",
   "ok": false,
-  "rank": 3,
+  "rank": 9,
   "like": "フ",
   "need": 2,
   "got": 1,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace en 2 traits (tu en as fait 1). Ton tracé ressemble plutôt à <span lang=\"ja\">フ</span> (fu)."
+  "sd": 0.4207,
+  "tip": "Il manque le signe ゜ (un petit rond) en haut à droite : sans lui, c’est <span lang=\"ja\">フ</span> (fu)."
  },
  {
   "c": "ペ",
@@ -10606,32 +10735,33 @@
   "dir": false,
   "order": true,
   "sd": 0.0075,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de gauche à droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ペ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 49,
-  "like": "ベ",
+  "ok": true,
+  "rank": 0,
+  "like": "ペ",
   "need": 2,
   "got": 2,
   "dir": true,
   "order": false,
-  "sd": 0.4609,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">ベ</span> (be)."
+  "sd": 0.0075,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 2. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ペ",
   "v": "trait-manquant",
-  "ok": true,
-  "rank": 1,
+  "ok": false,
+  "rank": 3,
   "like": "ヘ",
   "need": 2,
   "got": 1,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace normalement en 2 traits (tu en as fait 1)."
+  "sd": 0.3431,
+  "tip": "Il manque le signe ゜ (un petit rond) en haut à droite : sans lui, c’est <span lang=\"ja\">ヘ</span> (he)."
  },
  {
   "c": "ポ",
@@ -10683,31 +10813,32 @@
   "dir": false,
   "order": true,
   "sd": 0.0084,
-  "tip": "Un trait est tracé dans le mauvais sens."
+  "tip": "Le trait 1 se trace de gauche à droite. Le bon sens donne au trait sa forme, avec un départ appuyé et une fin effilée."
  },
  {
   "c": "ポ",
   "v": "ordre-inverse",
-  "ok": false,
-  "rank": 44,
-  "like": "ボ",
+  "ok": true,
+  "rank": 0,
+  "like": "ポ",
   "need": 5,
   "got": 5,
   "dir": true,
   "order": false,
-  "sd": 0.3531,
-  "tip": "La forme ne correspond pas encore. Ton tracé ressemble plutôt à <span lang=\"ja\">ボ</span> (bo)."
+  "sd": 0.0071,
+  "tip": "Ordre des traits : trace le trait 1 avant le trait 5. Le bon ordre garde les proportions justes et rend ton écriture lisible quand tu écris vite."
  },
  {
   "c": "ポ",
   "v": "trait-manquant",
   "ok": false,
-  "rank": 3,
+  "rank": 1,
   "like": "ホ",
   "need": 5,
   "got": 4,
   "dir": true,
   "order": true,
-  "tip": "Ce kana se trace en 5 traits (tu en as fait 4). Ton tracé ressemble plutôt à <span lang=\"ja\">ホ</span> (ho)."
+  "sd": 0.1007,
+  "tip": "Il manque le signe ゜ (un petit rond) en haut à droite : sans lui, c’est <span lang=\"ja\">ホ</span> (ho)."
  }
 ]
