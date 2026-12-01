@@ -145,3 +145,52 @@ test('rapidité : un kana à 5 traits jugé en moins de 250 ms', async () => {
   assert.equal(r.ok, true);
   assert.ok(performance.now() - t0 < 250, `${Math.round(performance.now() - t0)} ms`);
 });
+
+/* ---------- Relecture finale : temps borné, messages justes ---------- */
+const couper = (s, k) =>
+  Array.from({ length: k }, (_, i) =>
+    s.slice(Math.floor((i * (s.length - 1)) / k), Math.floor(((i + 1) * (s.length - 1)) / k) + 1),
+  );
+
+test('beaucoup de traits (gribouillis, doigt levé) : jugé en moins de 250 ms', async () => {
+  const { px, judgeDraw } = await juge();
+  const cas = [
+    [
+      'あ',
+      px('あ')
+        .flatMap(s => couper(s, 3))
+        .concat(couper(px('あ')[0], 2)),
+    ], // 11 traits pour 3
+    ['ぼ', [...couper(px('ぼ')[0], 2), ...px('ぼ').slice(1)]], // un doigt levé : 7 traits pour 6
+    ['ぼ', px('ぼ').flatMap((s, i) => (i < 3 ? couper(s, 2) : [s]))], // 9 traits pour 6
+  ];
+  for (const [c, st] of cas) {
+    judgeDraw(st, c);
+    const t0 = performance.now();
+    judgeDraw(st, c);
+    const ms = performance.now() - t0;
+    assert.ok(ms < 250, `${c} en ${st.length} traits : ${Math.round(ms)} ms`);
+  }
+});
+
+test('mauvais tracé sans rapport : pas de message sur le signe', async () => {
+  const { px, judgeDraw } = await juge();
+  for (const [drawn, asked] of [
+    ['い', 'が'],
+    ['あ', 'が'],
+    ['な', 'く'],
+    ['く', 'へ'],
+  ]) {
+    const r = judgeDraw(px(drawn), asked);
+    assert.equal(r.ok, false);
+    assert.doesNotMatch(r.tip, /signe/, `${drawn} dessiné pour ${asked} : ${r.tip}`);
+  }
+});
+
+test('traits liés : pas de conseil qui nomme un trait du modèle fusionné', async () => {
+  const { px, judgeDraw } = await juge();
+  const [a, b, c] = px('あ');
+  const r = judgeDraw([[...a, ...b], [...c].reverse()], 'あ');
+  assert.equal(r.ok, true);
+  assert.doesNotMatch(r.tip, /Le trait 2|trace le trait/);
+});

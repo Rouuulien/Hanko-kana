@@ -149,8 +149,11 @@ function match(U, t) {
   const i0 = best.p.findIndex((j, i) => j !== i);
   return { sd: best.s / n, wd: best.w, rev, firstMove: i0 < 0 ? null : [i0, best.p[i0]] };
 }
-/** Fusions de traits consécutifs ramenant `strokes` à k traits ; dans un groupe, chaque morceau dans un sens ou l'autre. */
-function merges(strokes, k) {
+/**
+ * Fusions de traits consécutifs ramenant `strokes` à k traits. `bothWays` (modèle) : dans un groupe, chaque morceau
+ * dans un sens ou l'autre ; côté joueur, ses traits gardent le sens où il les a tracés.
+ */
+function merges(strokes, k, bothWays) {
   const n = strokes.length,
     out = [],
     cuts = [];
@@ -167,7 +170,7 @@ function merges(strokes, k) {
       s = e + 1;
     }
     const opts = groups.map(g => {
-      if (g.length === 1) return [g[0]];
+      if (g.length === 1 || !bothWays) return [g.flat()];
       const o = [];
       for (let m = 0; m < 1 << g.length; m++) o.push(g.flatMap((t, i) => ((m >> i) & 1 ? [...t].reverse() : t)));
       return o;
@@ -187,22 +190,30 @@ const tplStrokes = c =>
     return o;
   });
 const TM = {};
-const tplMerged = (c, k) => TM[c + k] || (TM[c + k] = merges(tplStrokes(c), k).map(dNorm));
-/** Compare le tracé à un kana : même nombre de traits, ou traits liés (fusion du côté qui en a le plus). */
+const tplMerged = (c, k) => TM[c + k] || (TM[c + k] = merges(tplStrokes(c), k, true).map(dNorm));
+const MAX_GAP = 2;
+/**
+ * Compare le tracé à un kana : même nombre de traits, ou traits liés (fusion du côté qui en a le plus, 2 traits
+ * d'écart au plus pour borner le calcul). En traits liés, l'ordre et le sens portent sur des groupes de traits :
+ * pas de conseil, il nommerait le mauvais trait.
+ */
 function evalCand(user, U, c, d) {
   const t = dTpl(c),
     n = t.per.length,
     m = user.length;
-  let r;
-  if (n === m) r = match(U, t);
-  else {
-    const pairs = m < n ? tplMerged(c, m).map(tm => [U, tm]) : merges(user, n).map(um => [dNorm(um), t]);
-    for (const [a, b] of pairs) {
-      const x = match(a, b);
-      if (!r || x.sd < r.sd) r = x;
-    }
+  if (n === m) {
+    const r = match(U, t);
+    return { c, d, ...r, linked: false, s: 0.5 * d + 0.3 * r.sd };
   }
-  return { c, d, ...r, linked: n !== m, s: 0.5 * d + 0.3 * r.sd + (n !== m ? 0.012 * Math.abs(n - m) : 0) };
+  if (Math.abs(n - m) > MAX_GAP)
+    return { c, d, sd: Infinity, wd: Infinity, rev: [], firstMove: null, linked: true, s: Infinity };
+  let r;
+  const pairs = m < n ? tplMerged(c, m).map(tm => [U, tm]) : merges(user, n, false).map(um => [dNorm(um), t]);
+  for (const [a, b] of pairs) {
+    const x = match(a, b);
+    if (!r || x.sd < r.sd) r = x;
+  }
+  return { c, d, ...r, rev: [], firstMove: null, linked: true, s: 0.5 * d + 0.3 * r.sd + 0.012 * Math.abs(n - m) };
 }
 const SHORTLIST = 12,
   MAX_SD = 0.16,
@@ -219,8 +230,10 @@ function judgeDraw(user, target) {
   const sc = pool.map(x => evalCand(user, U, x.c, x.d)).sort((a, b) => a.s - b.s);
   const rank = sc.findIndex(x => x.c === target),
     me = sc[rank];
-  // même kana de base, autre signe (か/が, は/ば/ぱ) : le signe décide
-  const famBeat = sc.find(x => x.c !== target && baseOf(x.c) === base && x.s < me.s);
+  // même kana de base, autre signe (か/が, は/ば/ぱ), qui ressemble vraiment au tracé : le signe décide
+  const famBeat = sc.find(
+    x => x.c !== target && baseOf(x.c) === base && x.s < me.s && x.sd < MAX_SD && !(x.linked && !me.linked),
+  );
   // sosie : un autre kana colle mieux, et son pire trait est nettement meilleur
   const beat = sc.find(x => x.c !== target && x.s < me.s && me.wd > WORSE * x.wd && !(x.linked && !me.linked));
   const r = {
