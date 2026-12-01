@@ -101,5 +101,13 @@ const UN = Object.fromEntries(UNITS.map(u => [u.id, u]));
 /** @param {Unit} u */
 const unitItems = u => u.lessons.flatMap(l => l.items);
 const TOTAL = Object.keys(ITEMS).length;
+/** Kana qui se lisent comme un autre de la même écriture (じ/ぢ, ず/づ) → leur ligne : « ligne Z », « ligne D ». */
+const CUE = /** @type {Record<string, string>} */ ({});
+for (const l of Object.values(LES))
+  for (const c of l.items)
+    if (Object.values(ITEMS).some(x => x.c !== c && x.s === ITEMS[c].s && x.r === ITEMS[c].r))
+      CUE[c] = 'l' + l.t.slice(1);
+/** Précision à ajouter à la lecture pour savoir quel kana tracer ('' si la lecture suffit). @param {string} c */
+const lineCue = c => CUE[c] || '';
 
-export { ROWS, DAK, YB, YS, YG, ALT, ITEMS, UNITS, LES, SL, UN, unitItems, TOTAL };
+export { ROWS, DAK, YB, YS, YG, ALT, ITEMS, UNITS, LES, SL, UN, unitItems, TOTAL, lineCue };

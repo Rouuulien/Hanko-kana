@@ -29,6 +29,48 @@ test('Rafale : une faute est comptée, il faut retaper la bonne lecture', async 
   expect(await hanko.run(H => H.rs.u)).toBe(1);
 });
 
+test('Rafale : « Passer » compte une faute et passe à la carte suivante, sans retaper', async ({ hanko }) => {
+  const page = (await hanko.open({ state: REAL })).page;
+  await ouvrir(page, 'rush');
+  await page.locator('[data-act="rstart"]').click();
+  const premier = await hanko.run(H => H.rs.q[0].t[0].c);
+  await page.locator('[data-k="skip"]').click();
+  expect(await hanko.run(H => ({ err: H.rs.err, u: H.rs.u, k: H.rs.k }))).toEqual({ err: 1, u: 1, k: 0 });
+  await expect(page.locator('#cf')).not.toHaveClass(/bad/);
+  // après une faute de frappe aussi : la faute n'est comptée qu'une fois
+  await page.keyboard.type('x');
+  await page.keyboard.press('ArrowRight');
+  expect(await hanko.run(H => ({ err: H.rs.err, u: H.rs.u }))).toEqual({ err: 2, u: 2 });
+  // la dernière carte passée termine le paquet ; les kana passés sont à retravailler
+  await hanko.run(H => {
+    H.rs.u = H.rs.q.length - 1;
+    H.rs.k = 0;
+  });
+  await page.locator('[data-k="skip"]').click();
+  await expect(page.locator('.gmiss')).toContainText(premier);
+});
+
+test('Pinceau : « zu » précise la ligne (ず ligne Z, づ ligne D), les autres kana non', async ({ hanko }) => {
+  const page = (await hanko.open({ state: REAL })).page;
+  await ouvrir(page, 'brush');
+  await page.locator('[data-act="bstart"]').click();
+  for (const [c, cue] of [
+    ['づ', 'ligne D'],
+    ['ず', 'ligne Z'],
+  ]) {
+    await hanko.run((H, c) => {
+      H.bs.q[H.bs.u] = c;
+      H.render();
+    }, c);
+    await expect(page.locator('.bprompt')).toContainText(cue);
+  }
+  await hanko.run(H => {
+    H.bs.q[H.bs.u] = 'か';
+    H.render();
+  });
+  await expect(page.locator('.bprompt')).not.toContainText('ligne');
+});
+
 // Corrigé : l'option « Tous » vaut 0, et le code lisait `S.bn || 10`, si bien qu'elle lançait 10 kana.
 // La vraie sauvegarde est précisément réglée sur « Tous » (bn = 0) : 15 kana appris, 15 kana dessinés.
 test('Pinceau, réglage « Tous » : tous les kana appris (15), un tracé faux refusé, record à part', async ({
