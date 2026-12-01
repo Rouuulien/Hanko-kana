@@ -109,6 +109,21 @@ test.describe('Supabase', () => {
     expect((await hanko.fake()).calls).toEqual([]);
   });
 
+  test('connexion par lien : on invite à ouvrir le lien, sans champ de code (aucun code n’est envoyé)', async ({
+    hanko,
+  }) => {
+    const page = (await hanko.open({ state: REAL, supabase: { session: null } })).page;
+    await page.locator('header [data-act="settings"]').click();
+    await page.locator('[data-act="atab"][data-id="code"]').click();
+    await page.locator('#lmail').fill('joueur@example.test');
+    await page.locator('#login .btn.ac').click();
+    await expect(page.locator('#login')).toContainText('E-mail envoyé à joueur@example.test');
+    await expect(page.locator('#login')).toContainText('ouvre le lien');
+    await expect(page.locator('#login')).not.toContainText('code');
+    await expect(page.locator('#lcode')).toHaveCount(0);
+    expect((await hanko.fake()).calls).toEqual(['otp:joueur@example.test']);
+  });
+
   test('suppression du compte désarmée par une autre action : libellé remis, rien n’est supprimé', async ({
     hanko,
   }) => {

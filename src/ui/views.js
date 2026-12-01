@@ -4,7 +4,7 @@ import { canRead, wordsWith } from '../core/reading.js';
 import { dueList, nextDue } from '../core/srs.js';
 import { S } from '../core/state.js';
 import { ITEMS, LES, TOTAL, UNITS, lineCue, unitItems } from '../data/kana.js';
-import { NOTE_P, NOTE_S, fr } from '../data/notes.js';
+import { NOTE_H, NOTE_L, NOTE_P, NOTE_S, fr } from '../data/notes.js';
 import { WORDS } from '../data/words.js';
 import { KS, canDraw } from '../draw/strokes.js';
 import { modelSVG } from '../draw/svg.js';
@@ -153,6 +153,7 @@ function wordsV() {
   const card = (w, ok) =>
     `<button class="wd ${ok ? '' : 'locked'}" data-act="say" data-t="${w.j}"><span class="j" lang="ja">${w.j}</span><span class="r">${w.r}</span><span class="f">${w.f}</span></button>`;
   return `<div class="words"><p class="lead">${r.length ? `Tu peux lire <b>${r.length} mots</b>. Les autres se dévoileront au fil des leçons.` : `Aucun mot lisible pour l’instant. Après les voyelles, tu liras déjà <span class="w" lang="ja">あい</span> !`}</p>
+  <p class="mut wlong">Voyelles longues : un «&nbsp;ou&nbsp;» après un son en «&nbsp;o&nbsp;», ou le trait <span lang="ja">ー</span>, allonge la voyelle. <span lang="ja">ぎんこう</span> (ginkou) se dit «&nbsp;ginkō&nbsp;», <span lang="ja">コーヒー</span> «&nbsp;kōhī&nbsp;».</p>
   <div class="wgrid">${r.map(w => card(w, true)).join('')}${l.map(w => card(w, false)).join('')}</div></div>`;
 }
 
@@ -170,6 +171,8 @@ function cardsV() {
   if (ch.length > 1)
     tips.push(`<span lang="ja">${ch[0]}</span> (${ITEMS[ch[0]].r}) + petit <span lang="ja">${ch[1]}</span> → ${it.r}`);
   if (fr(it.r) !== it.r) tips.push(`Se prononce « ${fr(it.r)} » en français.`);
+  if (it.r.startsWith('h')) tips.push(NOTE_H);
+  if (NOTE_L[c]) tips.push(NOTE_L[c]);
   if (NOTE_P[h]) tips.push(NOTE_P[h]);
   if (NOTE_S[c]) tips.push(NOTE_S[c]);
   if (it.s === 'k') tips.push(`En hiragana : <span lang="ja">${h}</span>`);

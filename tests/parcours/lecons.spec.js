@@ -116,6 +116,39 @@ test('appli mise en arrière-plan puis reprise, « J’avais juste » : compté 
   expect(await o(hanko)).toEqual({ box: 3, due: T0 + 3 * HOUR + 3 * 864e5 });
 });
 
+/** Ouvre la fiche de la leçon `id` (les leçons d'avant sont marquées faites), sur son kana n° i. */
+async function fiche(hanko, id, i = 0) {
+  const page = hanko.page;
+  await hanko.run((H, id) => {
+    const all = [...H.SL.h, ...H.SL.k],
+      n = all.findIndex(l => l.id === id);
+    H.S.done = Object.fromEntries(all.slice(0, n).map(l => [l.id, true]));
+    H.saveLocal();
+  }, id);
+  await page.reload();
+  await page.waitForFunction(() => !!globalThis.__hanko);
+  await page.locator('.hero [data-act="lesson"]').click();
+  for (let k = 0; k < i; k++) await page.locator('[data-act="cnext"]').click();
+  return page.locator('.qz');
+}
+
+test('fiches : le h se prononce, う et ー allongent la voyelle', async ({ hanko }) => {
+  await hanko.open({ state: REAL });
+  await expect(await fiche(hanko, 'h-ha')).toContainText('Le h se prononce');
+  await expect(await fiche(hanko, 'k-ha', 1)).toContainText('Le h se prononce'); // ヒ
+  await hanko.page.locator('[data-act="cnext"]').click(); // フ : « fu », il a sa propre astuce
+  await expect(hanko.page.locator('.qz')).not.toContainText('Le h se prononce');
+  await expect(await fiche(hanko, 'h-a', 2)).toContainText('こう se dit');
+  await expect(await fiche(hanko, 'k-a')).toContainText('コーヒー se dit');
+  await expect(await fiche(hanko, 'h-a')).not.toContainText('allonge');
+});
+
+test('onglet Mots : les voyelles longues sont expliquées', async ({ hanko }) => {
+  const page = (await hanko.open({ state: REAL })).page;
+  await page.locator('.tabbar [data-act="page"][data-id="words"]').click();
+  await expect(page.locator('.wlong')).toContainText('ぎんこう (ginkou) se dit « ginkō »');
+});
+
 test('test d’unité réussi : tampon obtenu et score enregistré', async ({ hanko }) => {
   const page = (await hanko.open({ state: REAL })).page;
   await hanko.run(H => {

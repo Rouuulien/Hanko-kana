@@ -22,6 +22,10 @@ export function fauxSupabase({ session, remote }) {
         emit('SIGNED_OUT', null);
         return { error: null };
       },
+      signInWithOtp: async ({ email }) => {
+        F.calls.push('otp:' + email);
+        return { error: null };
+      },
       signInWithPassword: async ({ email }) => {
         F.calls.push('signIn:' + email);
         ses = { user: { id: 'u-' + email, email } };
