@@ -61,3 +61,14 @@ test('sw.js sans emplacement pour la version : la construction échoue au lieu d
   );
   assert.throws(() => build({ root: d, out: join(d, 'dist') }), /version/);
 });
+
+test('CI : l’image Playwright a la même version que @playwright/test (sinon navigateurs introuvables)', () => {
+  const v = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).devDependencies['@playwright/test'];
+  for (const w of ['test.yml', 'deploy.yml']) {
+    const y = readFileSync(join(ROOT, '.github/workflows', w), 'utf8');
+    const tags = [...y.matchAll(/mcr\.microsoft\.com\/playwright:v([\d.]+)-/g)].map(m => m[1]);
+    assert.ok(tags.length, `${w} : pas d’image Playwright`);
+    for (const t of tags) assert.equal(t, v.replace(/^[~^]/, ''), `${w} : image v${t}, package.json ${v}`);
+    assert.doesNotMatch(y, /playwright install/, `${w} : navigateurs déjà dans l’image`);
+  }
+});

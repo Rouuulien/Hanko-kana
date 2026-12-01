@@ -19,6 +19,12 @@ concurrency:
 jobs:
   tests:
     runs-on: ubuntu-latest
+    # Image officielle de Playwright : navigateurs et dépendances système déjà installés, plus rien à
+    # télécharger depuis les miroirs Ubuntu (lents certains jours : jusqu'à 25 min). Même version que
+    # @playwright/test dans package.json (vérifié par tests/unit/build.test.js).
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      options: --ipc=host
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
@@ -29,8 +35,6 @@ jobs:
       - run: npm ci
       - name: Style, erreurs courantes et types (ESLint, Prettier, tsc)
         run: npm run lint
-      - name: Navigateurs Playwright
-        run: npx playwright install --with-deps chromium webkit
       - run: npm test
 
   construction:
