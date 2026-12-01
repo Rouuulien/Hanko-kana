@@ -24,7 +24,9 @@ function accountV() {
       <div class="acts" style="justify-content:flex-start;margin:0"><button class="btn ac" data-sub="login">Se connecter</button><button class="btn gh" data-sub="signup">Créer un compte</button></div>
       <button class="link" style="justify-self:start" data-sub="forgot">Mot de passe oublié ?</button>`
       : cloud.step === 'code'
-        ? `<p style="margin:0">E-mail envoyé à <b>${esc(cloud.email)}</b>.</p><input id="lcode" class="rin" inputmode="numeric" autocomplete="one-time-code" placeholder="Code reçu par e-mail" maxlength="10" aria-label="Code reçu par e-mail"><button class="btn ac">Valider le code</button><button type="button" class="link" data-act="lreset">Changer d’adresse e-mail</button>`
+        ? // sans SMTP personnalisé, l'e-mail ne contient qu'un lien, pas de code : pas de champ de code
+          // (à remettre avec le SMTP : input #lcode et bouton « Valider le code », la vérification est dans sbLogin)
+          `<p style="margin:0">E-mail envoyé à <b>${esc(cloud.email)}</b>.</p><button type="button" class="link" data-act="lreset">Changer d’adresse e-mail</button>`
         : `<input id="lmail" class="rin" type="email" autocomplete="email" placeholder="ton@email.fr" required aria-label="Adresse e-mail" value="${esc(cloud.email)}"><button class="btn ac">Recevoir un lien de connexion</button>`;
   return `<h2>Compte</h2><p class="mut" style="margin:0">Crée un compte gratuit pour sauvegarder ta progression en ligne et la retrouver sur tous tes appareils.</p>
     <div class="chips" role="tablist"><button data-act="atab" data-id="pw" aria-pressed="${tab === 'pw'}">E-mail et mot de passe</button><button data-act="atab" data-id="code" aria-pressed="${tab === 'code'}">Lien par e-mail</button></div>

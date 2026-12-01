@@ -337,9 +337,9 @@ async function sbLogin(form, act) {
       });
       if (error) throw error;
       cloud.step = 'code';
-      cloud.msg =
-        'Regarde ta boîte mail (et les indésirables). Saisis le code s’il y en a un, ou ouvre le lien reçu dans ce même navigateur.';
-    } else {
+      cloud.msg = 'Regarde ta boîte mail (et les indésirables), puis ouvre le lien reçu dans ce même navigateur.';
+    } else if (form.querySelector('#lcode')) {
+      // code reçu par e-mail : champ masqué tant qu'aucun SMTP personnalisé n'envoie le code (voir accountV)
       const token = form.querySelector('#lcode').value.replace(/\s/g, '');
       if (!token) throw { message: '' };
       const { error } = await sb.auth.verifyOtp({ email: cloud.email, token, type: 'email' });
