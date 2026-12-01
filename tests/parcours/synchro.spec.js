@@ -72,11 +72,24 @@ test.describe('Supabase', () => {
     await page.locator('header [data-act="settings"]').click();
     await page.locator('[data-act="reset"]').click();
     await page.locator('[data-act="reset"]').click();
-    await page.reload(); // le faux serveur repart de l'ancienne version : l'effacement n'y est pas arrivé
+    // réseau coupé : l'envoi parti à la fermeture n'arrive pas, le faux serveur repart de l'ancienne version
+    await page.evaluate(() => (window.__fake.hang = true));
+    await page.reload();
     await page.waitForFunction(() => !!globalThis.__hanko);
     await synced(hanko);
     await expect.poll(async () => (await hanko.fake()).rows['joueur-1'].learned, { timeout: 5000 }).toEqual({});
     expect((await hanko.stored()).learned).toEqual({});
+  });
+
+  test('appli mise en arrière-plan : la progression part en ligne sans attendre', async ({ hanko }) => {
+    const page = (await hanko.open({ state: REAL, supabase: { session: SESSION, remote: REAL } })).page;
+    await synced(hanko);
+    await hanko.run(H => H.addXp(7)); // sauvegarde : envoi en ligne prévu dans 1,2 s
+    await page.evaluate(() => {
+      Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    await expect.poll(async () => (await hanko.fake()).rows['joueur-1'].xp, { timeout: 600 }).toBe(REAL.xp + 7);
   });
 
   test('une leçon jouée connecté est envoyée en ligne', async ({ hanko }) => {

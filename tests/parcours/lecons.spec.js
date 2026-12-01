@@ -92,6 +92,30 @@ test('quitter sur un tracé refusé : l’échec est enregistré', async ({ hank
   expect(await o(hanko)).toEqual(ECHEC);
 });
 
+/* Appli mise en arrière-plan : sur iPhone, elle est souvent fermée ensuite sans autre signal. */
+const cacher = (page, etat) =>
+  page.evaluate(v => {
+    Object.defineProperty(document, 'visibilityState', { value: v, configurable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+  }, etat);
+
+test('appli mise en arrière-plan sur un tracé refusé : l’échec est enregistré', async ({ hanko }) => {
+  const page = await dessinRefuse(hanko);
+  await cacher(page, 'hidden');
+  expect(await o(hanko)).toEqual(ECHEC);
+});
+
+test('appli mise en arrière-plan puis reprise, « J’avais juste » : compté réussi, l’échec est retiré', async ({
+  hanko,
+}) => {
+  const page = await dessinRefuse(hanko);
+  await cacher(page, 'hidden');
+  await cacher(page, 'visible');
+  await page.locator('[data-act="qself"]').click();
+  await page.locator('#nb').click();
+  expect(await o(hanko)).toEqual({ box: 3, due: T0 + 3 * HOUR + 3 * 864e5 });
+});
+
 test('test d’unité réussi : tampon obtenu et score enregistré', async ({ hanko }) => {
   const page = (await hanko.open({ state: REAL })).page;
   await hanko.run(H => {

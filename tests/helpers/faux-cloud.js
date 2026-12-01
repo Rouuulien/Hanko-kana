@@ -1,5 +1,5 @@
 // Faux services de sauvegarde injectés avant le chargement de la page (aucun appel réseau).
-// - Supabase : le jeu n'injecte la bibliothèque que si `window.supabase` est absent ; on fournit un faux client
+// - Supabase (window.__fake.hang = true : les envois n'aboutissent plus) : le jeu n'injecte la bibliothèque que si `window.supabase` est absent ; on fournit un faux client
 //   qui stocke la table `progress` en mémoire (window.__fake.rows) et journalise les appels (window.__fake.calls).
 // - Compte Claude : faux `window.claude.use('db' | 'user')`, document stocké dans window.__fake.doc.
 // Ces fonctions sont sérialisées par Playwright : elles ne doivent dépendre que de leur argument.
@@ -46,6 +46,7 @@ export function fauxSupabase({ session, remote }) {
         }),
         upsert: async row => {
           F.calls.push('upsert');
+          if (F.hang) return new Promise(() => {}); // réseau coupé : l'envoi n'arrive jamais
           F.rows[row.user_id] = JSON.parse(JSON.stringify(row.data));
           return { error: null };
         },

@@ -2,7 +2,8 @@
 import './ui/events.js'; // écouteurs de clics, formulaires et clavier
 import { loadLocal } from './core/state.js';
 import { loadKS } from './draw/strokes.js';
-import { bindUI, cloudInit } from './sync/cloud.js';
+import { commitGrade } from './modes/quiz.js';
+import { bindUI, cloudFlush, cloudInit } from './sync/cloud.js';
 import { ui } from './ui/app-state.js';
 import { render } from './ui/render.js';
 loadLocal();
@@ -23,3 +24,17 @@ loadKS()
     if (ui.view === 'home' || ui.view === 'cards') render();
   })
   .catch(() => {});
+// appli mise en arrière-plan : sur iPhone, elle est souvent fermée ensuite sans autre signal. La réponse en attente
+// est notée et l'envoi en ligne part tout de suite.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'hidden') return;
+  commitGrade();
+  cloudFlush();
+});
+// demande au navigateur de ne pas effacer la progression quand la place manque. Chrome et Safari décident seuls ;
+// Firefox poserait la question au joueur dès l'ouverture : on s'abstient.
+if (navigator.storage && navigator.storage.persist && !/firefox/i.test(navigator.userAgent))
+  navigator.storage
+    .persisted()
+    .then(p => p || navigator.storage.persist())
+    .catch(() => {});

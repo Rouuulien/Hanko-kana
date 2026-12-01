@@ -117,8 +117,20 @@ const cur = () => ui.ses.queue[ui.ses.i];
 function commitGrade() {
   const A = ui.ses && ui.ses.ans;
   if (!A || !A.toGrade) return;
-  grade(A.toGrade, A.ok);
+  const c = A.toGrade;
+  // copie d'avant la note : « J'avais juste » peut encore la reprendre (appli mise en arrière-plan puis reprise)
+  A.graded = { c, L: S.learned[c] && { ...S.learned[c] } };
+  grade(c, A.ok);
   A.toGrade = null;
+  save();
+}
+/** « J'avais juste » sur une note déjà enregistrée : elle est reprise, la réponse sera notée juste en continuant. */
+function ungrade() {
+  const A = ui.ses && ui.ses.ans;
+  if (!A || !A.graded) return;
+  if (A.graded.L) S.learned[A.graded.c] = A.graded.L;
+  A.toGrade = A.graded.c;
+  A.graded = null;
   save();
 }
 function settle(ok, extra) {
@@ -212,6 +224,7 @@ export {
   startReview,
   cur,
   commitGrade,
+  ungrade,
   settle,
   answer,
   answerTyped,

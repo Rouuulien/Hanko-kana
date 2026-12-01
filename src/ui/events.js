@@ -8,6 +8,7 @@ import {
   answer,
   answerTyped,
   commitGrade,
+  ungrade,
   cur,
   initQuiz,
   lessonQueue,
@@ -166,6 +167,7 @@ app.addEventListener('click', e => {
       if (!A || A.ok || A.self) break;
       A.self = true;
       A.ok = true;
+      ungrade(); // échec déjà noté (appli mise en arrière-plan) : repris
       A.msg = 'Compté juste.';
       A.tip = '';
       if (!Q.retry) {
