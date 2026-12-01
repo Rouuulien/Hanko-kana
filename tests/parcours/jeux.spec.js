@@ -31,7 +31,7 @@ test('Rafale : une faute est comptée, il faut retaper la bonne lecture', async 
 
 // Corrigé : l'option « Tous » vaut 0, et le code lisait `S.bn || 10`, si bien qu'elle lançait 10 kana.
 // La vraie sauvegarde est précisément réglée sur « Tous » (bn = 0) : 15 kana appris, 15 kana dessinés.
-test('Pinceau, réglage « Tous » : tous les kana appris (15), un tracé dans le mauvais ordre refusé, record à part', async ({
+test('Pinceau, réglage « Tous » : tous les kana appris (15), un tracé faux refusé, record à part', async ({
   hanko,
 }) => {
   test.setTimeout(120000);
@@ -48,7 +48,7 @@ test('Pinceau, réglage « Tous » : tous les kana appris (15), un tracé dans l
     const rev = !wrong && multi;
     if (rev) wrong = c;
     if (i === 14) await page.clock.setFixedTime(T0 + 90000);
-    await dessiner(hanko, '#bp', c, { reverse: rev });
+    await dessiner(hanko, '#bp', c, { faux: rev });
     await page.locator('[data-act="bcheck"]').click();
     await expect(page.locator('.bfb')).toHaveClass(rev ? /bad/ : /ok/);
     await page.locator('#bnb').click();

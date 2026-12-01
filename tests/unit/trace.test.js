@@ -54,3 +54,94 @@ test('modèles SVG : un tracé par trait, numéros de départ, aides selon le ni
   }
   assert.equal(modelSVG('きゃ'), '', 'pas de modèle pour une combinaison');
 });
+
+/* ---------- Jugement sur la forme (01/12/2026) : ordre et sens libres, sosies et signes refusés ---------- */
+// Tracés construits à partir des modèles KanjiVG, en pixels d'une zone de 300 px (comme tests/helpers/traces.js).
+async function juge() {
+  const { loadKS } = await import('../../src/draw/strokes.js');
+  const { judgeDraw } = await import('../../src/draw/recognize.js');
+  const KS = await loadKS();
+  const px = c =>
+    KS[c].p.map(s => {
+      const o = [];
+      for (let i = 0; i < s.length; i += 2) o.push([(s[i] * 300) / 109, (s[i + 1] * 300) / 109]);
+      return o;
+    });
+  return { px, judgeDraw };
+}
+
+test('ordre faux : accepté, avec le conseil qui nomme les traits', async () => {
+  const { px, judgeDraw } = await juge();
+  const st = px('が');
+  [st[0], st[1]] = [st[1], st[0]];
+  const r = judgeDraw(st, 'が');
+  assert.equal(r.ok, true);
+  assert.equal(r.order, false);
+  assert.match(r.tip, /trace le trait 1 avant le trait 2/);
+});
+
+test('ordre et sens faux : accepté, avec les deux conseils', async () => {
+  const { px, judgeDraw } = await juge();
+  const [a, b] = px('ナ');
+  const r = judgeDraw([[...b].reverse(), a], 'ナ');
+  assert.equal(r.ok, true);
+  assert.equal(r.order, false);
+  assert.equal(r.dir, false);
+  assert.match(r.tip, /Le trait 2 se trace/);
+});
+
+test('mauvais signe : refusé, avec le bon signe', async () => {
+  const { px, judgeDraw } = await juge();
+  const ba = judgeDraw(px('ぱ'), 'ば');
+  assert.equal(ba.ok, false);
+  assert.match(ba.tip, /゛/);
+  assert.equal(judgeDraw(px('ば'), 'ぱ').ok, false);
+  const ga = judgeDraw(px('か'), 'が');
+  assert.equal(ga.ok, false);
+  assert.match(ga.tip, /Il manque le signe/);
+  assert.equal(judgeDraw(px('ガ'), 'カ').ok, false);
+});
+
+test('traits liés : un seul trait pour ク, accepté avec remarque', async () => {
+  const { px, judgeDraw } = await juge();
+  const [a, b] = px('ク');
+  const r = judgeDraw([[...[...a].reverse(), ...b]], 'ク');
+  assert.equal(r.ok, true);
+  assert.equal(r.got, 1);
+  assert.match(r.tip, /normalement en 2 traits/);
+});
+
+test('trait coupé en deux : accepté', async () => {
+  const { px, judgeDraw } = await juge();
+  const [s] = px('し'),
+    h = Math.floor(s.length / 2);
+  assert.equal(judgeDraw([s.slice(0, h + 1), s.slice(h)], 'し').ok, true);
+});
+
+test('sosies : refusés', async () => {
+  const { px, judgeDraw } = await juge();
+  for (const [drawn, asked] of [
+    ['れ', 'わ'],
+    ['ス', 'ヌ'],
+    ['ソ', 'ン'],
+    ['シ', 'ツ'],
+    ['ほ', 'は'],
+    ['き', 'さ'],
+  ])
+    assert.equal(judgeDraw(px(drawn), asked).ok, false, `${drawn} dessiné pour ${asked}`);
+  assert.match(judgeDraw(px('ソ'), 'ン').tip, /ソ/);
+});
+
+test('un seul point : refusé sans erreur', async () => {
+  const { judgeDraw } = await juge();
+  assert.equal(judgeDraw([[[10, 10]]], 'あ').ok, false);
+});
+
+test('rapidité : un kana à 5 traits jugé en moins de 250 ms', async () => {
+  const { px, judgeDraw } = await juge();
+  judgeDraw(px('ぽ'), 'ぽ');
+  const t0 = performance.now();
+  const r = judgeDraw(px('ぽ'), 'ぽ');
+  assert.equal(r.ok, true);
+  assert.ok(performance.now() - t0 < 250, `${Math.round(performance.now() - t0)} ms`);
+});

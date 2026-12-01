@@ -83,7 +83,7 @@ test('Pinceau en sombre : la correction reste visible sur la zone de dessin', as
     await page.locator('#bnb').click();
     c = await hanko.run(H => H.bs.q[H.bs.u]);
   }
-  await dessiner(hanko, '#bp', c, { reverse: true });
+  await dessiner(hanko, '#bp', c, { faux: true });
   await page.locator('[data-act="bcheck"]').click();
   await expect(page.locator('.bfb')).toHaveClass(/bad/);
   const ratio = await page.evaluate(() => {

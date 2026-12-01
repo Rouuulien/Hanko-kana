@@ -5,14 +5,37 @@ import { expect } from '@playwright/test';
 import { REAL } from '../parcours/_commun.js';
 
 /** Trace un kana sur la zone de dessin `padSel` à partir de son modèle KanjiVG (coordonnées 109 × 109). */
-export async function dessiner(hanko, padSel, c, { reverse = false } = {}) {
-  const strokes = await hanko.run((H, c) => H.loadKS().then(KS => KS[c].p), c);
+/**
+ * Dessine le kana c sur la zone de dessin. `faux` : un tracé que l'appli refuse (le kana retourné, renversé ou en
+ * miroir, sinon un autre kana) ; un ordre ou un sens faux ne suffit plus, l'appli l'accepte avec un conseil.
+ */
+export async function dessiner(hanko, padSel, c, { faux = false } = {}) {
+  const strokes = await hanko.run(
+    (H, [c, faux]) =>
+      H.loadKS().then(KS => {
+        if (!faux) return KS[c].p;
+        const flip = (p, f) => p.map(a => a.map((v, i) => (f[i % 2] ? 109 - v : v)));
+        const essais = [
+          flip(KS[c].p, [1, 1]),
+          flip(KS[c].p, [0, 1]),
+          flip(KS[c].p, [1, 0]),
+          ...['ぬ', 'あ', 'ヌ', 'ア'].map(k => KS[k].p),
+        ];
+        const pts = p =>
+          p.map(a => {
+            const o = [];
+            for (let i = 0; i < a.length; i += 2) o.push([a[i] * 3, a[i + 1] * 3]);
+            return o;
+          });
+        return essais.find(p => !H.judgeDraw(pts(p), c).ok);
+      }),
+    [c, faux],
+  );
   const cv = hanko.page.locator(`${padSel} canvas`);
   await cv.scrollIntoViewIfNeeded();
   const box = await cv.boundingBox();
   const k = Math.min(box.width, box.height) / 109;
-  const list = reverse ? [...strokes].reverse() : strokes;
-  for (const a of list) {
+  for (const a of strokes) {
     const pts = [];
     for (let i = 0; i < a.length; i += 2) pts.push([box.x + a[i] * k, box.y + a[i + 1] * k]);
     await hanko.page.mouse.move(...pts[0]);
@@ -33,7 +56,7 @@ export async function repondre(hanko, { juste = true } = {}) {
     await page.locator('#ti').fill(juste ? Q.r : 'zzz');
     await page.locator('#ti').press('Enter');
   } else if (Q.type === 'draw') {
-    await dessiner(hanko, '#qp', Q.c, { reverse: !juste });
+    await dessiner(hanko, '#qp', Q.c, { faux: !juste });
     await page.locator('[data-act="qcheck"]').click();
   } else {
     const ok = Q.o.indexOf(Q.c);
@@ -85,7 +108,7 @@ export async function repondreSansContinuer(hanko, juste = true) {
     await page.locator('#ti').fill(juste ? Q.r : 'zzz');
     await page.locator('#ti').press('Enter');
   } else if (Q.type === 'draw') {
-    await dessiner(hanko, '#qp', Q.c, { reverse: !juste });
+    await dessiner(hanko, '#qp', Q.c, { faux: !juste });
     await page.locator('[data-act="qcheck"]').click();
   } else {
     const ok = Q.o.indexOf(Q.c);
@@ -106,7 +129,7 @@ export async function finirRafale(hanko) {
   throw new Error('Rafale sans fin');
 }
 
-/** Pinceau lancé : dessine chaque kana (le premier à plusieurs traits à l'envers si `faux`) jusqu'aux résultats. */
+/** Pinceau lancé : dessine chaque kana (le premier à plusieurs traits mal tracé si `faux`) jusqu'aux résultats. */
 export async function finirPinceau(hanko, { faux = false } = {}) {
   const page = hanko.page;
   let fait = !faux;
@@ -115,7 +138,7 @@ export async function finirPinceau(hanko, { faux = false } = {}) {
     const c = await hanko.run(H => H.bs.q[H.bs.u]);
     const rev = !fait && (await hanko.run((H, c) => H.KS[c].p.length > 1, c));
     if (rev) fait = true;
-    await dessiner(hanko, '#bp', c, { reverse: rev });
+    await dessiner(hanko, '#bp', c, { faux: rev });
     await page.locator('[data-act="bcheck"]').click();
     await page.locator('#bnb').click();
   }
