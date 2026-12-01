@@ -2183,3 +2183,8 @@ textarea {
     padding: 0 14px;
   }
 }
+/* mots japonais dans une phrase d'explication : jamais coupés en fin de ligne */
+.hint [lang='ja'],
+.wlong [lang='ja'] {
+  white-space: nowrap;
+}

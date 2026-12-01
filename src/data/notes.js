@@ -48,4 +48,12 @@ const fr = r =>
         .replace(/e$/, 'é')
         .replace(/^wo$/, 'o');
 
-export { RN, NOTE_P, NOTE_S, fr };
+/** Le h se prononce (fiches des kana en « h »). */
+const NOTE_H = 'Le h se prononce : un léger souffle, comme dans l’anglais «\u00a0hello\u00a0».';
+/** Voyelles longues, sur la fiche du kana qui les introduit (pas dans les messages d'erreur). @type {Record<string, string>} */
+const NOTE_L = {
+  う: 'Après un son en «\u00a0o\u00a0» ou en «\u00a0u\u00a0», <span lang="ja">う</span> allonge la voyelle : <span lang="ja">こう</span> se dit «\u00a0kō\u00a0» (un o tenu deux temps), <span lang="ja">ゆう</span> se dit «\u00a0yū\u00a0».',
+  ア: 'En katakana, le trait <span lang="ja">ー</span> allonge la voyelle d’avant : <span lang="ja">コーヒー</span> se dit «\u00a0kōhī\u00a0».',
+};
+
+export { RN, NOTE_P, NOTE_S, NOTE_H, NOTE_L, fr };
