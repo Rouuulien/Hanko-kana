@@ -410,5 +410,5 @@ document.addEventListener('keydown', e => {
     }
     return;
   }
-  if (cur().type !== 'type' && cur().type !== 'draw' && /^[1-4]$/.test(e.key)) answer(+e.key - 1);
+  if (cur().o && /^[1-4]$/.test(e.key)) answer(+e.key - 1); // questions à choix seulement
 });

@@ -1,7 +1,8 @@
 // @ts-check
-/* ---------- données : les 208 kana, unités et leçons ----------
+/* ---------- données : les 224 kana, unités et leçons ----------
    Les identifiants d'unités (h1…k3) et de leçons (h-a, k-y0…) servent de clés dans la sauvegarde : ne jamais les renommer. */
 import { H2K } from '../util.js';
+import { NOTIONS } from './notions.js';
 const ROWS = [
   ['a', 'あいうえお', 'a i u e o'],
   ['ka', 'かきくけこ', 'ka ki ku ke ko'],
@@ -33,6 +34,14 @@ const YB = [
   ['じ', 'j'],
   ['び', 'by'],
   ['ぴ', 'py'],
+];
+/** Katakana étendus (sons étrangers), écrits ici en hiragana puis convertis. Pas de ウォ : il se lirait comme ヲ. */
+const EXT = [
+  ['fa', 'ふぁ ふぃ ふぇ ふぉ', 'fa fi fe fo', 'F · fa fi fe fo'],
+  ['ti', 'てぃ でぃ', 'ti di', 'Ti · di'],
+  ['wi', 'うぃ うぇ', 'wi we', 'W · wi we'],
+  ['she', 'しぇ じぇ ちぇ', 'she je che', 'Sh · j · ch'],
+  ['va', 'ゔぁ ゔぃ ゔ ゔぇ ゔぉ', 'va vi vu ve vo', 'V'],
 ];
 const YS = [
   ['ゃ', 'a'],
@@ -85,6 +94,19 @@ for (const s of /** @type {const} */ (['h', 'k'])) {
       })),
     },
   ];
+  /** Leçon de notion : aucun kana, ses fiches et ses mots sont dans NOTIONS. @param {string} id @returns {Lesson} */
+  const notion = id => ({ id, t: NOTIONS[id].t, items: [], notion: true, g: NOTIONS[id].g });
+  if (s === 'h')
+    us.push({ id: 'h4', t: 'Hiragana · lire des mots', lessons: ['h-sokuon', 'h-part', 'h-long'].map(notion) });
+  if (s === 'k')
+    us.push({
+      id: 'k4',
+      t: 'Katakana · sons étrangers',
+      lessons: EXT.map(([id, ks, rs, t]) => {
+        const R = rs.split(' ');
+        return { id: 'k-' + id, t, items: ks.split(' ').map((k, i) => mk(s, k, R[i])) };
+      }).concat(notion('k-bar')),
+    });
   for (const u of us) {
     u.s = s;
     for (const l of u.lessons) {
@@ -110,4 +132,4 @@ for (const l of Object.values(LES))
 /** Précision à ajouter à la lecture pour savoir quel kana tracer ('' si la lecture suffit). @param {string} c */
 const lineCue = c => CUE[c] || '';
 
-export { ROWS, DAK, YB, YS, YG, ALT, ITEMS, UNITS, LES, SL, UN, unitItems, TOTAL, lineCue };
+export { ROWS, DAK, EXT, YB, YS, YG, ALT, ITEMS, UNITS, LES, SL, UN, unitItems, TOTAL, lineCue };

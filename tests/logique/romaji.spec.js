@@ -5,9 +5,9 @@ test.beforeEach(async ({ hanko }) => {
   await hanko.open();
 });
 
-test('208 kana : lecture et variantes acceptées (référence)', async ({ hanko }) => {
+test('224 kana : lecture et variantes acceptées (référence)', async ({ hanko }) => {
   const items = await hanko.run(H => Object.values(H.ITEMS).map(i => [i.c, i.s, i.r, i.al]));
-  expect(items).toHaveLength(208);
+  expect(items).toHaveLength(224);
   expectGolden('kana', items);
 });
 

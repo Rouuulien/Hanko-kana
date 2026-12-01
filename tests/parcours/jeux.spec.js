@@ -146,3 +146,35 @@ test('Rafale, mots avec petit っ : on tape la consonne doublée (さっき → 
   await expect(page.locator('.rfigs .fig1 b').nth(2)).toHaveText('0'); // aucune erreur
   expect(errors).toEqual([]);
 });
+
+test('Rafale en mots, particule : こんにちは se tape « konnichiwa », « ha » est une faute ; Mots affiche « konnichiwa »', async ({
+  hanko,
+}) => {
+  const page = (await hanko.open({ state: REAL })).page;
+  await hanko.run(H => {
+    for (const l of H.SL.h) for (const c of l.items) H.S.learned[c] ||= { box: 2, due: Date.now() + 864e5 };
+    Object.assign(H.S, { rct: 'words', rsc: 'h', rfmt: 'deck' });
+    H.saveLocal();
+  });
+  await page.reload();
+  await page.waitForFunction(() => !!globalThis.__hanko);
+  await ouvrir(page, 'words');
+  await expect(page.locator('.wd', { hasText: 'こんにちは' }).locator('.r')).toHaveText('konnichiwa');
+  await ouvrir(page, 'rush');
+  await page.locator('[data-act="rstart"]').click();
+  const place = async () =>
+    hanko.run(H => {
+      H.rs.u = H.rs.q.findIndex(x => x.j === 'こんにちは');
+      H.rs.k = 0;
+    });
+  await place();
+  await page.keyboard.type('konnichiwa');
+  expect(await hanko.run(H => ({ err: H.rs.err, k: H.rs.k, j: H.rs.q[H.rs.u - 1].j }))).toEqual({
+    err: 0,
+    k: 0,
+    j: 'こんにちは',
+  });
+  await place();
+  await page.keyboard.type('konnichiha');
+  expect(await hanko.run(H => H.rs.err)).toBe(1);
+});

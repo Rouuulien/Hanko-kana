@@ -32,7 +32,7 @@ test('premier lancement → première leçon → résultat → progression conse
 
   await page.reload();
   await expect(page.locator('.hero h1')).toHaveText('Ligne K');
-  await expect(page.locator('.figs .fig1 b').first()).toHaveText('5 / 208');
+  await expect(page.locator('.figs .fig1 b').first()).toHaveText('5 / 224');
   expect(errors).toEqual([]);
 });
 

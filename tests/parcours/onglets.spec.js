@@ -231,3 +231,15 @@ for (const scheme of ['light', 'dark'])
       });
     expect(ratio).toBeGreaterThanOrEqual(4.5);
   });
+
+test('Tableau, katakana : section « Sons étrangers » avec les katakana étendus', async ({ hanko }) => {
+  const page = (await hanko.open({ state: REAL })).page;
+  await ouvrir(page, 'sheet');
+  await page.locator('.tabs [data-id="k"]').click();
+  await expect(page.locator('.sheet .sub').last()).toHaveText('Sons étrangers');
+  await expect(page.locator('.sheet .g5').last().locator('.cell')).toHaveCount(16);
+  await expect(page.locator('.sheet .cell[aria-label="fa"]')).toContainText('ファ');
+  // en hiragana, pas de section en plus
+  await page.locator('.tabs [data-id="h"]').click();
+  await expect(page.locator('.sheet .sub')).toHaveText(['Sons voisés', 'Combinaisons']);
+});

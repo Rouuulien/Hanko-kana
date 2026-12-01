@@ -128,8 +128,10 @@ test('déblocage : leçons dans l’ordre, katakana après toutes les leçons de
     ['h1', ['h-a', 'h-ka', 'h-sa', 'h-ta', 'h-na', 'h-ha', 'h-ma', 'h-ya', 'h-ra', 'h-wa']],
     ['h2', ['h-ga', 'h-za', 'h-da', 'h-ba', 'h-pa']],
     ['h3', ['h-y0', 'h-y1', 'h-y2', 'h-y3']],
+    ['h4', ['h-sokuon', 'h-part', 'h-long']],
     ['k1', ['k-a', 'k-ka', 'k-sa', 'k-ta', 'k-na', 'k-ha', 'k-ma', 'k-ya', 'k-ra', 'k-wa']],
     ['k2', ['k-ga', 'k-za', 'k-da', 'k-ba', 'k-pa']],
     ['k3', ['k-y0', 'k-y1', 'k-y2', 'k-y3']],
+    ['k4', ['k-fa', 'k-ti', 'k-wi', 'k-she', 'k-va', 'k-bar']],
   ]);
 });

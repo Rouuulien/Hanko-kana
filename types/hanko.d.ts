@@ -64,6 +64,10 @@ export interface Lesson {
   id: string;
   t: string;
   items: string[];
+  /** Leçon de notion (petit っ, particules…) : pas de kana à apprendre, des fiches puis un quiz de mots. */
+  notion?: boolean;
+  /** Glyphe affiché pour une leçon de notion (っ, は…). */
+  g?: string;
   u?: Unit;
   s?: Script;
   idx?: number;
@@ -82,4 +86,12 @@ export interface Word {
   t?: string[];
   r?: string;
   s?: Script;
+}
+
+/** Leçon de notion : fiches d'explication (`x` en HTML, `ex` mots montrés en exemple) et mots du quiz. */
+export interface Notion {
+  t: string;
+  g: string;
+  cards: { x: string; ex: string[] }[];
+  words: string[];
 }
