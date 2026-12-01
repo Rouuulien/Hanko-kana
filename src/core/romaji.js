@@ -86,4 +86,32 @@ function typingTokens(w) {
   return t;
 }
 
-export { toks, romaji, typingTokens };
+/** Particules qui ne se lisent pas comme leur kana : は « wa », へ « e ». */
+const PARTICLE = { は: 'wa', へ: 'e' };
+/**
+ * Jetons de frappe d'un mot, alignés sur sa lecture `w.r` : un は ou un へ lu comme particule (こんにちは → « wa »)
+ * n'accepte que cette lecture. Les autres jetons sont ceux de `typingTokens`.
+ * @param {import('../../types/hanko').Word} w
+ * @returns {{ c: string, r: string, al: string[] }[]}
+ */
+function wordTokens(w) {
+  const t = typingTokens(w.j),
+    r = (w.r || '').replace(/\s+/g, '');
+  let p = 0;
+  return t.map(k => {
+    const hit = [k.r, ...k.al].find(x => x && r.startsWith(x, p));
+    if (hit) {
+      p += hit.length;
+      return k;
+    }
+    const pr = PARTICLE[k.c];
+    if (pr && r.startsWith(pr, p)) {
+      p += pr.length;
+      return { c: k.c, r: pr, al: [] };
+    }
+    p += k.r.length;
+    return k;
+  });
+}
+
+export { toks, romaji, typingTokens, wordTokens };
