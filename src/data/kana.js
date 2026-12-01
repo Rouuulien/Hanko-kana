@@ -2,6 +2,7 @@
 /* ---------- données : les 224 kana, unités et leçons ----------
    Les identifiants d'unités (h1…k3) et de leçons (h-a, k-y0…) servent de clés dans la sauvegarde : ne jamais les renommer. */
 import { H2K } from '../util.js';
+import { NOTIONS } from './notions.js';
 const ROWS = [
   ['a', 'あいうえお', 'a i u e o'],
   ['ka', 'かきくけこ', 'ka ki ku ke ko'],
@@ -93,6 +94,10 @@ for (const s of /** @type {const} */ (['h', 'k'])) {
       })),
     },
   ];
+  /** Leçon de notion : aucun kana, ses fiches et ses mots sont dans NOTIONS. @param {string} id @returns {Lesson} */
+  const notion = id => ({ id, t: NOTIONS[id].t, items: [], notion: true, g: NOTIONS[id].g });
+  if (s === 'h')
+    us.push({ id: 'h4', t: 'Hiragana · lire des mots', lessons: ['h-sokuon', 'h-part', 'h-long'].map(notion) });
   if (s === 'k')
     us.push({
       id: 'k4',
@@ -100,7 +105,7 @@ for (const s of /** @type {const} */ (['h', 'k'])) {
       lessons: EXT.map(([id, ks, rs, t]) => {
         const R = rs.split(' ');
         return { id: 'k-' + id, t, items: ks.split(' ').map((k, i) => mk(s, k, R[i])) };
-      }),
+      }).concat(notion('k-bar')),
     });
   for (const u of us) {
     u.s = s;

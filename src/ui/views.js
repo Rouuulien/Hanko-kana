@@ -85,7 +85,7 @@ function todayV() {
   return `<section class="band"><div class="wrap today-g">
   <article class="hero"><div class="hero-h"><p class="kick">${nx ? 'Leçon du jour' : 'Parcours terminé'}</p></div>
   <h1>${nx ? nx.t : 'Tous les kana sont vus !'}</h1>
-  ${bigK(nx ? nx.items.slice(0, 5) : ['かな', 'カナ'])}
+  ${bigK(nx ? (nx.notion ? [/** @type {string} */ (nx.g)] : nx.items.slice(0, 5)) : ['かな', 'カナ'])}
   ${nx ? `<button class="btn ac" data-act="lesson" data-id="${nx.id}">Commencer la leçon</button>` : ''}</article>
   <div class="rev"><span class="rev-n">${due}</span><div class="rev-t"><b>${due ? 'kana à réviser' : 'Révisions à jour'}</b><span>${due ? 'Le bon moment pour ta mémoire.' : nextDue()}</span></div>
   ${due ? `<button class="btn gh" data-act="review">Réviser</button>` : nl ? `<button class="btn gh" data-act="practice">Entraînement libre</button>` : ''}</div>
@@ -119,10 +119,23 @@ function unitV(u, nx) {
     .map(l => {
       const st = S.done[l.id] ? 'done' : unlocked(l) ? 'open' : 'lock',
         c = nx && nx.id === l.id;
-      return node(st + (c ? ' cur' : ''), 'lesson', l.id, st === 'lock', l.items[0], l.t, c);
+      return node(st + (c ? ' cur' : ''), 'lesson', l.id, st === 'lock', l.g || l.items[0], l.t, c);
     })
     .join('')}
-  ${node('test ' + (best >= 80 ? 'done' : to ? 'open' : 'lock'), 'test', u.id, !to, '試', best != null ? 'Test · ' + best + ' %' : 'Test d’unité', false)}</div></div>`;
+  ${
+    // unité de notions (aucun kana à apprendre) : pas de test d'unité
+    unitItems(u).length
+      ? node(
+          'test ' + (best >= 80 ? 'done' : to ? 'open' : 'lock'),
+          'test',
+          u.id,
+          !to,
+          '試',
+          best != null ? 'Test · ' + best + ' %' : 'Test d’unité',
+          false,
+        )
+      : ''
+  }</div></div>`;
 }
 
 function sheetV() {
