@@ -7,7 +7,7 @@ import { ITEMS, LES, UN, unitItems } from '../data/kana.js';
 import { NOTE_P, NOTE_S } from '../data/notes.js';
 import { NOTIONS } from '../data/notions.js';
 import { WORD, WORDS } from '../data/words.js';
-import { readingOk } from '../core/wordquiz.js';
+import { choiceReading, readingOk } from '../core/wordquiz.js';
 import { KS, canDraw, drawOK } from '../draw/strokes.js';
 import { save } from '../sync/cloud.js';
 import { ui } from '../ui/app-state.js';
@@ -186,7 +186,7 @@ function settle(ok, extra) {
 function answer(i) {
   if (ui.ses.ans) return;
   const Q = cur();
-  settle(Q.o[i] === (Q.type === 'w2r' ? WORD[Q.c].r : Q.c), { i });
+  settle(Q.o[i] === (Q.type === 'w2r' ? choiceReading(WORD[Q.c]) : Q.c), { i });
 }
 function answerTyped(v) {
   if (ui.ses.ans) return;

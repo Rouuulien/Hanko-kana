@@ -37,7 +37,7 @@ async function repondreMot(hanko, faux) {
     const Q = H.ses.queue[H.ses.i];
     return { c: Q.c, type: Q.type, o: Q.o, r: H.WORDS.find(w => w.j === Q.c).r };
   });
-  const v = faux ?? Q.r;
+  const v = faux ?? (Q.type === 'wtype' ? Q.r : Q.r.replace(/\s/g, ''));
   if (Q.type === 'wtype') {
     await page.locator('#ti').fill(v);
     await page.locator('#ti').press('Enter');
@@ -70,7 +70,7 @@ test('leçon h-sokuon : fiches, puis quiz de mots ; une faute revient ; leçon f
   const bon = await hanko.run(H => H.WORDS.find(w => w.j === H.ses.queue[H.ses.i].c).r);
   await repondreMot(
     hanko,
-    Q.o.find(x => x !== bon),
+    Q.o.find(x => x !== bon.replace(/\s/g, '')),
   );
   await expect(page.locator('.fb .note')).toContainText(`Réponse : ${Q.c} = ${bon}`);
   expect(await hanko.run(H => H.ses.queue.at(-1))).toMatchObject({ c: Q.c, type: 'w2r', retry: true });
@@ -79,8 +79,9 @@ test('leçon h-sokuon : fiches, puis quiz de mots ; une faute revient ; leçon f
     await repondreMot(hanko);
     await page.locator('#nb').click();
   }
+  await expect(page.locator('.gres .lead')).not.toContainText('Ces kana');
   await expect(page.locator('.gmiss')).toContainText(Q.c);
-  await expect(page.locator('.gmiss')).toContainText(bon);
+  await expect(page.locator('.gmiss')).toContainText(bon.replace(/\s/g, ''));
   const s = await hanko.stored();
   expect(s.done['h-sokuon']).toBe(true);
   expect(JSON.stringify(s.learned)).toBe(appris);
@@ -96,6 +97,11 @@ test('lecture tapée d’un mot à particule : « watashiwa » accepté', async 
     H.render();
   });
   await expect(page.locator('.ask')).toHaveText('Écris sa lecture');
+  await expect(page.locator('#ti')).toBeFocused();
+  const erreurs = [];
+  page.on('pageerror', e => erreurs.push(e.message));
+  await page.keyboard.press('1'); // le chiffre s'écrit dans le champ, sans répondre à un choix
+  expect(erreurs).toEqual([]);
   await page.locator('#ti').fill('watashiwa');
   await page.locator('#ti').press('Enter');
   await expect(page.locator('.fb')).toHaveClass(/ok/);

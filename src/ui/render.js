@@ -97,7 +97,7 @@ function render() {
     if (ui.ses.ans) {
       const b = document.getElementById('nb');
       b && b.focus({ preventScroll: true });
-    } else if (Q.type === 'type') {
+    } else if (Q.type === 'type' || Q.type === 'wtype') {
       const i = document.getElementById('ti');
       i && i.focus({ preventScroll: true });
     } else if (Q.type === 'ear') say(Q.c);

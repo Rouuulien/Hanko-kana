@@ -7,7 +7,7 @@ import { ITEMS, LES, TOTAL, UNITS, lineCue, unitItems } from '../data/kana.js';
 import { NOTE_H, NOTE_L, NOTE_P, NOTE_S, fr } from '../data/notes.js';
 import { NOTIONS } from '../data/notions.js';
 import { WORD, WORDS } from '../data/words.js';
-import { readingChoices } from '../core/wordquiz.js';
+import { choiceReading, readingChoices } from '../core/wordquiz.js';
 import { KS, canDraw } from '../draw/strokes.js';
 import { modelSVG } from '../draw/svg.js';
 import { brushSetupV } from '../modes/brush.js';
@@ -268,7 +268,7 @@ function quizV() {
         ? `<form id="tf" class="tf"><input id="ti" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="${w ? 'ex. kitte' : 'ex. ka'}" aria-label="Lecture en romaji" ${A ? `disabled value="${esc(A.v)}" class="${A.ok ? 'ok' : 'bad'}"` : ''}>${A ? '' : '<button class="btn ac">Valider</button>'}</form>`
         : `<div class="opts">${Q.o
             .map((c, i) => {
-              const cls = A ? (c === (w ? w.r : Q.c) ? 'ok' : i === A.i ? 'bad' : '') : '';
+              const cls = A ? (c === (w ? choiceReading(w) : Q.c) ? 'ok' : i === A.i ? 'bad' : '') : '';
               return `<button class="opt ${w || Q.type === 'k2r' ? 'ro' : 'ka'} ${cls}" data-act="opt" data-i="${i}" ${A ? 'disabled' : ''}><kbd>${i + 1}</kbd>${w ? c : Q.type === 'k2r' ? ITEMS[c].r : `<span lang="ja">${c}</span>`}${cls === 'ok' ? CHECK : ''}</button>`;
             })
             .join('')}</div>`;
@@ -316,6 +316,10 @@ function resV() {
   let talk;
   if (nw.length)
     talk = `Nouveau ! Tu peux maintenant lire :<br>${nw.slice(0, 4).map(wordHTML).join('<br>')}${nw.length > 4 ? `<br>…et ${nw.length - 4} autres dans l’onglet Mots.` : ''}`;
+  else if (k === 'lesson' && LES[ui.ses.id].notion)
+    talk = miss.length
+      ? 'Relis les mots ci-dessus à voix haute : la lecture se fixe en la répétant.'
+      : 'Sans faute : tu sais lire ces mots comme on les prononce.';
   else if (k === 'lesson') {
     const ws = ui.ses.items.flatMap(wordsWith).filter((w, i, a) => a.indexOf(w) === i);
     talk = ws.length

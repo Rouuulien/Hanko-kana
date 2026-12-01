@@ -48,7 +48,21 @@ test('choix de lectures : 4 lectures distinctes, la bonne et les pièges attendu
     const o = readingChoices(WORD[j], WORDS);
     assert.equal(o.length, 4, j);
     assert.equal(new Set(o.map(sans)).size, 4, `${j} : lectures distinctes`);
-    assert.equal(o.filter(x => x === WORD[j].r).length, 1, `${j} : la bonne lecture une fois`);
-    assert.ok(o.map(sans).includes(sans(piege)), `${j} : piège « ${piege} »`);
+    assert.equal(o.filter(x => x === sans(WORD[j].r)).length, 1, `${j} : la bonne lecture une fois`);
+    assert.ok(o.includes(sans(piege)), `${j} : piège « ${piege} »`);
   }
+});
+
+test('choix de lectures : aucun piège n’est une lecture acceptée, aucun espace ne trahit la bonne', () => {
+  let n = 0;
+  const rnd = () => (n = (n * 9301 + 49297) % 233280) / 233280;
+  for (const w of WORDS)
+    for (let k = 0; k < 5; k++) {
+      const o = readingChoices(w, WORDS, rnd);
+      assert.equal(o.filter(x => readingOk(w, x)).length, 1, `${w.j} : ${o.join(' / ')}`);
+      assert.ok(
+        o.every(x => !/\s/.test(x)),
+        `${w.j} : ${o.join(' / ')}`,
+      );
+    }
 });
