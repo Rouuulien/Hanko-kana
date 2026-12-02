@@ -5,9 +5,7 @@
 import { ITEMS } from '../data/kana.js';
 import { WORD, WORDS } from '../data/words.js';
 import { wordTokens } from './romaji.js';
-
-/** Katakana → hiragana (ー et le reste inchangés). @param {string} s */
-const toHira = s => s.replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
+import { K2H } from '../util.js';
 
 /**
  * Clé du son d'un texte : un kana prend sa forme hiragana, un mot reste tel quel ; null pour tout autre texte.
@@ -16,7 +14,7 @@ const toHira = s => s.replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeA
  */
 function soundKey(t) {
   if (typeof t !== 'string') return null;
-  if (ITEMS[t]) return toHira(t);
+  if (ITEMS[t]) return K2H(t);
   if (WORD[t]) return t;
   return null;
 }
@@ -58,7 +56,7 @@ function soundList() {
   /** @type {Map<string, { key: string, file: string, kind: 'base' | 'kana' | 'word', spoken: string, text: string }>} */
   const m = new Map();
   for (const c in ITEMS) {
-    const key = toHira(c);
+    const key = K2H(c);
     if (m.has(key)) continue;
     const kind = key.length === 1 && key !== 'ゔ' ? 'base' : 'kana';
     m.set(key, { key, file: fileOf(key), kind, spoken: key, text: key });

@@ -1,0 +1,123 @@
+// Fabrique les sons de Hanko (audio/*.mp3 et audio/sources.json) : enregistrements Lingua Libre quand ils existent,
+// voix de synthèse Kokoro sinon, puis nettoyage (blancs coupés, même volume). Mode d'emploi : audio/README.md.
+//   node scripts/audio/fabriquer.mjs                  tous les sons
+//   node scripts/audio/fabriquer.mjs --seulement あ,きゃ   refait seulement ces sons (clés de sources.json)
+//   node scripts/audio/fabriquer.mjs --attente 20      au plus 20 min de téléchargement : les mots restants passent à Kokoro
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, readFileSync, writeFileSync, existsSync, readdirSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { soundList } from '../../src/core/sound.js';
+import { index, info, download } from './lingualibre.mjs';
+
+const ROOT = new URL('../../', import.meta.url).pathname;
+const OUT = join(ROOT, 'audio');
+const CACHE = process.env.HANKO_AUDIO_CACHE || join(tmpdir(), 'hanko-audio');
+const PY = process.env.HANKO_KOKORO_PYTHON;
+const VOICE = 'Fukujinzuke';
+const KOKORO = { src: 'kokoro', author: 'Kokoro-82M (hexgrad)', licence: 'Apache 2.0', voice: 'jf_alpha' };
+
+const arg = process.argv.indexOf('--seulement');
+const only = arg > 0 ? new Set(process.argv[arg + 1].split(',')) : null;
+const wait = process.argv.indexOf('--attente');
+const until = wait > 0 ? Date.now() + Number(process.argv[wait + 1]) * 60000 : Infinity;
+mkdirSync(join(CACHE, 'll'), { recursive: true });
+mkdirSync(join(CACHE, 'kk'), { recursive: true });
+mkdirSync(OUT, { recursive: true });
+
+const all = soundList();
+const list = only ? all.filter(x => only.has(x.key)) : all;
+if (only && list.length !== only.size) throw new Error('Clé inconnue dans --seulement');
+
+/* 1. Choix de la source. Kana : seulement la voix Fukujinzuke (une voix unique). Mots : Fukujinzuke d'abord. */
+const idx = await index(join(CACHE, 'categorie-jpn.json'));
+const pick = new Map();
+for (const x of list) {
+  const recs = idx.get(x.text) || [];
+  const rec = recs.find(r => r.speaker === VOICE) || (x.kind === 'word' ? recs[0] : undefined);
+  if (x.kind === 'base' && !rec) throw new Error(`Kana simple sans enregistrement ${VOICE} : ${x.key}`);
+  pick.set(x.key, rec || null);
+}
+const recs = [...pick.values()].filter(Boolean);
+const meta = await info(recs.map(r => r.title));
+
+/* 2. Fichiers bruts : téléchargés (Lingua Libre) ou synthétisés (Kokoro). */
+const raw = new Map();
+const synth = [];
+for (const x of list) {
+  const r = pick.get(x.key);
+  const dest = join(CACHE, 'll', x.file.replace('.mp3', '.wav'));
+  if (r) {
+    try {
+      await download(meta.get(r.title).url, dest, x.kind === 'word' ? until : Infinity);
+      raw.set(x.key, dest);
+      continue;
+    } catch (e) {
+      if (x.kind !== 'word') throw e;
+      console.error('téléchargement abandonné, Kokoro à la place :', x.key);
+      pick.set(x.key, null);
+    }
+  }
+  const kk = join(CACHE, 'kk', x.file.replace('.mp3', '.wav'));
+  if (!existsSync(kk)) synth.push({ key: x.key, spoken: x.spoken, out: kk });
+  raw.set(x.key, kk);
+}
+if (synth.length) {
+  if (!PY) throw new Error('HANKO_KOKORO_PYTHON : chemin du python du venv Kokoro (voir audio/README.md)');
+  const f = join(CACHE, 'kokoro-liste.json');
+  writeFileSync(f, JSON.stringify(synth));
+  execFileSync(PY, [join(ROOT, 'scripts/audio/synthese.py'), f], { stdio: 'inherit' });
+}
+
+/* 3. Nettoyage : blancs sous −45 dB coupés aux deux bouts (30 ms gardés), crête à −1 dBFS, mono 24 kHz, MP3 48 kb/s. */
+const TRIM =
+  'silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.03,areverse,' +
+  'silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.03,areverse';
+const ff = args => execFileSync('ffmpeg', ['-hide_banner', '-nostdin', '-y', ...args], { stdio: 'pipe' });
+function clean(src, dest) {
+  const tmp = join(CACHE, 'coupe.wav');
+  ff(['-i', src, '-af', TRIM, '-ac', '1', '-ar', '24000', tmp]);
+  const log = execFileSync(
+    'ffmpeg',
+    ['-hide_banner', '-nostdin', '-i', tmp, '-af', 'volumedetect', '-f', 'null', '-'],
+    {
+      stdio: 'pipe',
+      encoding: 'utf8',
+    },
+  ).toString();
+  const peak = Number(/max_volume: (-?[\d.]+) dB/.exec(log + '')?.[1] ?? 0);
+  ff(['-i', tmp, '-af', `volume=${(-1 - peak).toFixed(2)}dB`, '-c:a', 'libmp3lame', '-b:a', '48k', dest]);
+}
+const ffLog = (src, dest) => {
+  try {
+    clean(src, dest);
+  } catch (e) {
+    throw new Error(`ffmpeg : ${src}\n${e.stderr || e.message}`, { cause: e });
+  }
+};
+
+/* 4. Fichiers et sources. */
+const srcFile = join(OUT, 'sources.json');
+const sources = only && existsSync(srcFile) ? JSON.parse(readFileSync(srcFile, 'utf8')) : {};
+for (const x of list) {
+  ffLog(raw.get(x.key), join(OUT, x.file));
+  const r = pick.get(x.key);
+  sources[x.key] = r
+    ? {
+        file: x.file,
+        src: 'lingualibre',
+        author: r.speaker,
+        licence: meta.get(r.title).licence,
+        url: meta.get(r.title).page,
+      }
+    : { file: x.file, ...KOKORO };
+  console.log(r ? 'lingualibre' : 'kokoro', x.key);
+}
+const sorted = Object.fromEntries(Object.entries(sources).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
+writeFileSync(srcFile, JSON.stringify(sorted, null, 1) + '\n');
+if (!only) {
+  const keep = new Set(all.map(x => x.file));
+  for (const f of readdirSync(OUT)) if (f.endsWith('.mp3') && !keep.has(f)) rmSync(join(OUT, f));
+}
+const n = Object.values(sorted).filter(s => s.src === 'lingualibre').length;
+console.log(`${Object.keys(sorted).length} sons : ${n} Lingua Libre, ${Object.keys(sorted).length - n} Kokoro`);
