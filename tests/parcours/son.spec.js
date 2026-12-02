@@ -1,6 +1,7 @@
 // Le son : fichiers audio joués par Web Audio, voix de l'appareil en secours.
 import { test, expect } from '../helpers/hanko.js';
 import { REAL, ouvrir } from './_commun.js';
+import { forcer, ouvrirQuiz, repondre, repondreSansContinuer } from '../helpers/joueur.js';
 
 /** Note ce qui est joué (`__joue` : fichiers) et dit (`__dit` : voix de l'appareil), sans haut-parleur.
  *  `voix` : l'appareil a une voix japonaise. */
@@ -66,4 +67,34 @@ test('say sans texte : rien, aucune erreur', async ({ hanko }) => {
   expect(await joue()).toEqual([]);
   expect(await dit()).toEqual([]);
   expect(erreurs).toEqual([]);
+});
+
+test('sans voix japonaise : Écouter et questions « à l’oreille » quand même ; réglage actif', async ({ hanko }) => {
+  const page = await ouvrirQuiz(hanko);
+  await forcer(hanko, 'k2r');
+  await repondreSansContinuer(hanko, true);
+  await expect(page.locator('.prompt [data-act="say"]')).toBeVisible();
+  await page.locator('#nb').click();
+  await forcer(hanko, 'ear');
+  await expect(page.locator('.ear')).toBeVisible();
+  await hanko.run(H => {
+    H.S.ear = true;
+  });
+  await page.goto('/?hook');
+  await page.locator('header [data-act="settings"]').click();
+  const tg = page.locator('label.tg', { hasText: 'Exercices d’écoute' });
+  await expect(tg).toContainText('Voix enregistrées, aussi hors ligne');
+  await expect(tg.locator('input')).toBeEnabled();
+});
+
+test('exercices d’écoute coupés : aucune question « à l’oreille », Écouter toujours là', async ({ hanko }) => {
+  const page = (await hanko.open({ state: { ...REAL, ear: false } })).page;
+  await page.locator('.hero [data-act="lesson"]').click();
+  await expect(page.locator('.card [data-act="say"]')).toBeVisible();
+  await page.locator('[data-act="go"]').first().click();
+  expect(await hanko.run(H => H.ses.queue.filter(q => q.type === 'ear').length)).toBe(0);
+  for (let i = 0; i < 40 && (await hanko.run(H => H.view)) === 'quiz'; i++) {
+    expect(await hanko.run(H => H.ses.queue[H.ses.i].type)).not.toBe('ear');
+    await repondre(hanko);
+  }
 });

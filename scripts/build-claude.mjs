@@ -3,7 +3,7 @@
 // voisins que la page charge (tracés des kana, icônes, manifeste). La sauvegarde passe alors par window.claude.
 // esbuild ne sert qu'ici : le site GitHub Pages, lui, reste sans compilation.
 import { build as esbuild } from 'esbuild';
-import { cpSync, rmSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, rmSync, mkdirSync, readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { join, resolve, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -40,6 +40,9 @@ export async function buildClaude({ root = process.cwd(), out = join(root, 'dist
   mkdirSync(join(out, 'data'), { recursive: true });
   writeFileSync(join(out, 'index.html'), html);
   for (const f of FILES) cpSync(join(root, f), join(out, f));
+  mkdirSync(join(out, 'audio'));
+  for (const f of readdirSync(join(root, 'audio')).filter(f => f.endsWith('.mp3')))
+    cpSync(join(root, 'audio', f), join(out, 'audio', f)); // sons : fichiers voisins (voix de l'appareil sinon)
   return { out, size: Buffer.byteLength(html) };
 }
 

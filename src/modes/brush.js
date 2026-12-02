@@ -12,7 +12,7 @@ import { CLOSE, SPK } from '../ui/icons.js';
 import { BASE_AID, hintBtn, padHTML, padTools, strokesOf } from '../ui/pad.js';
 import { render } from '../ui/render.js';
 import { muteBtn, sfx } from '../ui/sounds.js';
-import { tts } from '../ui/voice.js';
+import { canHear } from '../ui/voice.js';
 import { pick, shuffle } from '../util.js';
 /* état de l’interface : voir src/ui/app-state.js */
 function brushPool(sc) {
@@ -121,7 +121,7 @@ function brushV() {
         ? `<div class="ptools"><button class="btn ac" data-act="bnext" id="bnb">Suivant</button></div>`
         : `<div class="ptools"><button class="btn gh sm" data-act="bretry">Réessayer</button><button class="btn ac sm" data-act="bnext" id="bnb">Suivant</button>${R.self ? '' : `<button class="link" data-act="bself">J’avais juste</button>`}</div>`;
   return `<div class="rz bz"><div class="rz-top"><button class="x" data-act="bquit" aria-label="Quitter">${CLOSE}</button><span class="rz-tag">Pinceau · ${LVL[ui.bs.lvl][0]} · ${left} restant${left > 1 ? 's' : ''}</span>${muteBtn()}</div>
-  <div class="bstage"><div class="bprompt"><span class="bro">${it.r}</span>${lineCue(c) ? `<span class="bcount">${lineCue(c)}</span>` : ''}${ui.bs.lvl < 3 || ui.bs.h >= 1 ? `<span class="bcount">${KS[c].d.length} trait${KS[c].d.length > 1 ? 's' : ''}</span>` : ''}${tts ? `<button class="say rnd" data-act="say" data-t="${c}" aria-label="Écouter">${SPK}</button>` : ''}</div>
+  <div class="bstage"><div class="bprompt"><span class="bro">${it.r}</span>${lineCue(c) ? `<span class="bcount">${lineCue(c)}</span>` : ''}${ui.bs.lvl < 3 || ui.bs.h >= 1 ? `<span class="bcount">${KS[c].d.length} trait${KS[c].d.length > 1 ? 's' : ''}</span>` : ''}${canHear ? `<button class="say rnd" data-act="say" data-t="${c}" aria-label="Écouter">${SPK}</button>` : ''}</div>
   ${padHTML('bp', null).replace('class="pad"', `class="pad" data-key="${ui.bs.u}"`)}${fb}${acts}</div>
   <div class="rbar"><span class="t" id="bt">${bClock()}</span><div class="typed bscore"><b${ui.bs.ok ? '' : ' class="z"'}>${ui.bs.ok}</b>&nbsp;juste${ui.bs.ok > 1 ? 's' : ''}</div><span class="c">${ui.bs.u + 1}<small>/${ui.bs.q.length}</small></span></div></div>`;
 }

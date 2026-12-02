@@ -96,6 +96,6 @@ function say(t) {
     () => n === asked && deviceSay(t),
   );
 }
-const earOK = () => tts && S.ear !== false;
+const earOK = () => canHear && S.ear !== false;
 
 export { tts, canHear, say, earOK };
