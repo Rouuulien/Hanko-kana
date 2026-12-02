@@ -73,7 +73,11 @@ test('Écouter : absent avant la réponse sur « comment se lit », présent apr
   await expect(page.locator('.prompt [data-act="say"]')).toBeVisible();
 });
 
-test('sans voix japonaise, aucun bouton Écouter', async ({ hanko }) => {
+test('aucun son possible (ni Web Audio ni voix japonaise) : aucun bouton Écouter', async ({ hanko }) => {
+  await hanko.page.addInitScript(() => {
+    delete window.AudioContext;
+    delete window.webkitAudioContext;
+  });
   const page = await quiz(hanko);
   for (const t of ['k2r', 'draw']) {
     await forcer(hanko, t);

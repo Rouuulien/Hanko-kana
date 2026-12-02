@@ -32,8 +32,9 @@ import {
 import { hintBtn, padHTML, padTools } from './pad.js';
 import { koiSeal } from './koi.js';
 import { muteBtn } from './sounds.js';
-import { tts } from './voice.js';
+import { canHear } from './voice.js';
 import { K2H, esc, pick } from '../util.js';
+import { CREDITS } from '../data/credits.js';
 /** Libellé du bouton d'effacement de la progression (deux clics : armer, puis confirmer). */
 const resetLabel = () => (ui.armed ? 'Confirmer : tout effacer' : 'Effacer ma progression');
 const wordHTML = w => `<span class="w" lang="ja">${w.j}</span> (${w.r}, « ${w.f} »)`;
@@ -155,7 +156,7 @@ function sheetV() {
     if (l.id.endsWith('-wa')) return [it[0], null, null, null, it[1], it[2], null, null, null, null];
     return it;
   });
-  return `<div class="sheet"><p class="mut" style="margin:4px 0 0">Plus la case est verte, mieux tu maîtrises le kana. Touche-le pour l’entendre${tts ? '' : ' (voix japonaise indisponible ici)'}.</p>
+  return `<div class="sheet"><p class="mut" style="margin:4px 0 0">Plus la case est verte, mieux tu maîtrises le kana. Touche-le pour l’entendre${canHear ? '' : ' (son indisponible ici)'}.</p>
   <div class="tabs"><button data-act="tab" data-id="h" aria-pressed="${s === 'h'}">Hiragana</button><button data-act="tab" data-id="k" aria-pressed="${s === 'k'}">Katakana</button></div>
   <div class="g5">${base.map(cell).join('')}</div><p class="sub">Sons voisés</p><div class="g5">${unitItems(us[1]).map(cell).join('')}</div>
   <p class="sub">Combinaisons</p><div class="g3">${unitItems(us[2]).map(cell).join('')}</div>
@@ -220,7 +221,7 @@ function cardsV() {
   return `<div class="qtop">${quitBtn()}<div class="bar"><i style="width:${Math.round(((ui.ses.ci + 1) / n) * 30)}%"></i></div></div>
   <div class="qz"><p class="qcap">${L.t}</p><div class="card">
   <div class="pk" lang="ja">${c}</div><div class="ro">${it.r}</div>
-  ${tts ? `<button class="say" data-act="say" data-t="${c}">${SPK} Écouter</button>` : ''}
+  ${canHear ? `<button class="say" data-act="say" data-t="${c}">${SPK} Écouter</button>` : ''}
 </div>
   ${tips.length ? `<ul class="hints">${tips.map(t => `<li class="hint">${t}</li>`).join('')}</ul>` : ''}
   ${
@@ -286,7 +287,7 @@ function quizV() {
     : '';
   // Écouter : avant la réponse seulement là où ça ne la donne pas (dessin ; l'écoute a son gros bouton), après sur tous les types.
   const listen =
-    tts && Q.type !== 'ear' && (draw || A)
+    canHear && Q.type !== 'ear' && (draw || A)
       ? `<button class="say rnd" data-act="say" data-t="${it.c}" aria-label="Écouter">${SPK}</button>`
       : '';
   return `<div class="qtop">${quitBtn()}<div class="bar"><i style="width:${pct}%"></i></div>${ui.ses.combo >= 2 ? `<span class="combo">×${ui.ses.combo}</span>` : ''}${muteBtn()}</div>
@@ -346,7 +347,7 @@ function setV() {
   return `<section class="band"><div class="wrap narrow set"><header class="sethead"><button class="back" data-act="home">← Retour</button><h1>Réglages</h1></header>
   <div class="sgroup">
   <label class="tg"><span>Tout débloquer<small>Accède à n’importe quelle leçon, sans suivre l’ordre.</small></span><input type="checkbox" data-act="tog" data-k="unlock" ${S.unlock ? 'checked' : ''}></label>
-  <label class="tg"><span>Exercices d’écoute<small>${tts ? 'Utilise la voix japonaise de ton appareil.' : 'Aucune voix japonaise trouvée sur cet appareil.'}</small></span><input type="checkbox" data-act="tog" data-k="ear" ${S.ear !== false ? 'checked' : ''} ${tts ? '' : 'disabled'}></label>
+  <label class="tg"><span>Exercices d’écoute<small>${canHear ? 'Voix enregistrées, aussi hors ligne.' : 'Aucun son possible sur cet appareil.'}</small></span><input type="checkbox" data-act="tog" data-k="ear" ${S.ear !== false ? 'checked' : ''} ${canHear ? '' : 'disabled'}></label>
   <label class="tg"><span>Exercices de dessin<small>Ajoute des « dessine ce kana » dans les leçons et les révisions.</small></span><input type="checkbox" data-act="tog" data-k="draw" ${S.draw !== false ? 'checked' : ''}></label>
   <label class="tg"><span>Sons du jeu<small>Petits sons de bonne réponse, d’erreur, de série et de fin de leçon.</small></span><input type="checkbox" data-act="tog" data-k="snd" ${S.snd !== false ? 'checked' : ''}></label>
   </div>
@@ -355,7 +356,7 @@ function setV() {
   <textarea id="exp" readonly rows="3">${esc(JSON.stringify(S))}</textarea><button class="btn gh" data-act="copy">Copier le code</button>
   <form id="imp"><textarea id="impt" rows="3" placeholder="Colle ici un code de sauvegarde" aria-label="Code de sauvegarde"></textarea><button class="btn gh">Importer</button><p id="impm" class="mut" style="margin:0"></p></form></section>
   <section class="scard"><h2>Remise à zéro</h2><button class="btn danger" data-act="reset">${resetLabel()}</button></section>
-  <p class="credits mut">Tracés des kana : <a href="https://kanjivg.tagaini.net">KanjiVG</a> (CC BY-SA 3.0)${cloud.mode === 'sb' ? ` · <a href="confidentialite.html">Confidentialité</a>` : ''}</p></div></section>`;
+  <section class="scard"><h2>Sources</h2><dl class="src">${CREDITS.map(c => `<dt>${c.what}</dt><dd><a href="${c.url}">${c.who}</a> · ${c.licences.map(l => `<a href="${l.url}">${l.name}</a>${l.note ? ` (${l.note})` : ''}`).join(', ')}</dd>`).join('')}${cloud.mode === 'sb' ? `<dt>Confidentialité</dt><dd><a href="confidentialite.html">Politique de confidentialité</a></dd>` : ''}</dl></section></div></section>`;
 }
 
 export { wordHTML, top, homeV, cardsV, quizV, resV, setV, resetLabel };

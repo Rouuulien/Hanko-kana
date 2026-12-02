@@ -58,6 +58,10 @@ test('page autonome : un seul script, aucun module ni service worker, progressio
     errors = [];
   hanko.page.on('request', r => urls.push(new URL(r.url()).pathname));
   hanko.page.on('pageerror', e => errors.push(e.message));
+  await hanko.page.addInitScript(() => {
+    delete window.AudioContext; // pas de son : aucune question « à l'oreille », dont la réponse ne se lit pas dans la page
+    delete window.webkitAudioContext;
+  });
 
   const page = (await hanko.open({ hook: false, path: '/maj/claude/', claude: { remote: REAL } })).page;
   await expect(page.locator('.figs .fig1 b').first()).toHaveText('15 / 224');

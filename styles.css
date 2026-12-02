@@ -851,14 +851,31 @@ button {
 .rin:focus {
   border-color: var(--ac);
 }
-/* crédits, en bas des Réglages */
-.credits {
-  margin: 8px 0 0;
+/* Réglages → Sources */
+.src {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 14px;
+  margin: 0;
   font-size: 13px;
-  text-align: center;
 }
-.credits a {
+.src dt {
+  color: var(--mut);
+}
+.src dd {
+  margin: 0;
+}
+.src a {
   color: inherit;
+}
+@media (max-width: 380px) {
+  .src {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+  .src dd {
+    margin-bottom: 6px;
+  }
 }
 /* quiz */
 .qtop {

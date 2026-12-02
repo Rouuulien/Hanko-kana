@@ -1,5 +1,8 @@
-/* ---------- voix japonaise de l'appareil (synthèse vocale), si elle existe ---------- */
+/* ---------- voix : fichiers audio enregistrés (audio/*.mp3), voix japonaise de l'appareil en secours ----------
+   Lecture par Web Audio plutôt que par une balise <audio> : Safari demande des plages d'octets que le service worker
+   sert mal depuis son cache, et un contexte débloqué par un appui joue ensuite sans délai. */
 import { S } from '../core/state.js';
+import { soundPath } from '../core/sound.js';
 import { ui } from './app-state.js';
 import { render } from './render.js';
 let tts = false,
@@ -22,17 +25,82 @@ if ('speechSynthesis' in window) {
     };
   } catch (e) {}
 }
-function say(t) {
+/** Voix de l'appareil. */
+function deviceSay(t) {
   if (!tts) return;
   try {
     speechSynthesis.cancel();
+  } catch (e) {} // rien à couper : parler quand même
+  try {
     const u = new SpeechSynthesisUtterance(t);
     u.lang = 'ja-JP';
-    u.voice = jv;
+    try {
+      u.voice = jv;
+    } catch (e) {} // voix inconnue : la langue suffit
     u.rate = 0.8;
     speechSynthesis.speak(u);
   } catch (e) {}
 }
-const earOK = () => tts && S.ear !== false;
 
-export { tts, say, earOK };
+const AC = window.AudioContext || window.webkitAudioContext;
+/** Un son peut être entendu : fichiers enregistrés (Web Audio) ou voix de l'appareil. */
+const canHear = !!AC || tts;
+let ctx = null,
+  playing = null,
+  asked = 0;
+/** @type {Map<string, Promise<AudioBuffer>>} */
+const buffers = new Map();
+function load(url) {
+  if (!buffers.has(url)) {
+    const p = fetch(url)
+      .then(r => {
+        if (!r.ok) throw new Error(r.status + ' ' + url);
+        return r.arrayBuffer();
+      })
+      .then(b => new Promise((ok, ko) => ctx.decodeAudioData(b, ok, ko)));
+    p.catch(() => buffers.delete(url)); // réessayer à la prochaine demande
+    buffers.set(url, p);
+  }
+  return buffers.get(url);
+}
+function stop() {
+  try {
+    playing && playing.stop();
+  } catch (e) {}
+  playing = null;
+  try {
+    tts && speechSynthesis.cancel();
+  } catch (e) {}
+}
+/** Fait entendre un kana ou un mot ; seule la dernière demande est jouée. */
+function say(t) {
+  if (typeof t !== 'string' || !t) return;
+  const url = soundPath(t),
+    n = ++asked;
+  stop();
+  if (!url || !AC) return deviceSay(t);
+  try {
+    // iPhone : jouer même interrupteur silencieux, comme une vidéo (Safari 16.4+) ; le son est demandé par le joueur.
+    if (navigator.audioSession) navigator.audioSession.type = 'playback';
+    ctx ||= new AC();
+    // dans le geste : débloque le son sur iPhone, et le relance après un appel ou un passage en arrière-plan (« interrupted »)
+    if (ctx.state !== 'running') ctx.resume();
+  } catch (e) {
+    return deviceSay(t);
+  }
+  load(url).then(
+    buf => {
+      if (n !== asked) return;
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.__url = url;
+      src.connect(ctx.destination);
+      src.start();
+      playing = src;
+    },
+    () => n === asked && deviceSay(t),
+  );
+}
+const earOK = () => canHear && S.ear !== false;
+
+export { tts, canHear, say, earOK };

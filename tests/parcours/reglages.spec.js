@@ -60,6 +60,10 @@ for (const scheme of ['light', 'dark'])
   test(`interrupteur désactivé lisible (${scheme})`, async ({ hanko }) => {
     await hanko.page.emulateMedia({ colorScheme: scheme });
     await hanko.page.setViewportSize({ width: 390, height: 844 });
+    await hanko.page.addInitScript(() => {
+      delete window.AudioContext; // aucun son possible : l'interrupteur des exercices d'écoute est désactivé
+      delete window.webkitAudioContext;
+    });
     const page = (await hanko.open({ state: REAL })).page;
     await page.locator('header [data-act="settings"]').click();
     await expect(page.locator('[data-act="tog"][data-k="ear"]')).toBeDisabled();

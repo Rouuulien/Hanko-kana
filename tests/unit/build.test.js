@@ -5,6 +5,7 @@ import { mkdtempSync, cpSync, readFileSync, writeFileSync, existsSync, readdirSy
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { build, PUBLISHED } from '../../scripts/build.mjs';
+import { buildClaude } from '../../scripts/build-claude.mjs';
 
 const ROOT = new URL('../../', import.meta.url).pathname;
 const copie = () => {
@@ -35,9 +36,12 @@ test('seuls les fichiers du site sont publiés ; tous les modules, styles et don
     './icons/icon-192.png',
     './fonts/NotoSansJP.woff2',
     './fonts/KleeOne-400.woff2',
+    './audio/3042.mp3',
   ])
     assert.ok(shell.includes(f), f);
   assert.ok(!shell.some(f => /\.(md|txt)$/.test(f)));
+  assert.ok(existsSync(join(out, 'audio/README.md')), 'crédits des sons publiés');
+  assert.ok(PUBLISHED.includes('audio'));
   const sw = readFileSync(join(out, 'sw.js'), 'utf8');
   assert.match(sw, /const V = 'hanko-[0-9a-f]{10}';/);
   assert.ok(sw.includes(`const SHELL = ${JSON.stringify(shell)};`));
@@ -71,4 +75,11 @@ test('CI : l’image Playwright a la même version que @playwright/test (sinon n
     for (const t of tags) assert.equal(t, v.replace(/^[~^]/, ''), `${w} : image v${t}, package.json ${v}`);
     assert.doesNotMatch(y, /playwright install/, `${w} : navigateurs déjà dans l’image`);
   }
+});
+
+test('version claude.ai : les sons sont des fichiers voisins', async () => {
+  const out = mkdtempSync(join(tmpdir(), 'hanko-claude-'));
+  await buildClaude({ root: ROOT, out });
+  assert.ok(existsSync(join(out, 'audio/3042.mp3')));
+  assert.ok(!existsSync(join(out, 'audio/README.md')));
 });
