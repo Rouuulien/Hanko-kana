@@ -47,10 +47,15 @@ test('fichier introuvable : la voix de l’appareil prend le relais', async ({ h
   const { page, erreurs, joue, dit } = await ecoute(hanko, { voix: true });
   await ouvrir(page, 'sheet');
   await page.locator('.cell[data-t="あ"]').click();
-  const env = await page.evaluate(() => ({
-    voix: 'speechSynthesis' in window,
-    phrase: typeof SpeechSynthesisUtterance,
-  }));
+  const env = await page.evaluate(() => {
+    let annuler = 'ok';
+    try {
+      speechSynthesis.cancel();
+    } catch (e) {
+      annuler = String(e);
+    }
+    return { voix: speechSynthesis.getVoices().length, annuler, joue: window.__joue };
+  });
   await expect.poll(dit, { message: JSON.stringify(env) }).toEqual(['あ']);
   expect(await joue()).toEqual([]);
   expect(erreurs).toEqual([]);

@@ -30,6 +30,8 @@ function deviceSay(t) {
   if (!tts) return;
   try {
     speechSynthesis.cancel();
+  } catch (e) {} // rien à couper : parler quand même
+  try {
     const u = new SpeechSynthesisUtterance(t);
     u.lang = 'ja-JP';
     try {
