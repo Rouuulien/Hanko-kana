@@ -98,3 +98,11 @@ test('exercices d’écoute coupés : aucune question « à l’oreille », Éco
     await repondre(hanko);
   }
 });
+
+test('Réglages : carte Sources (voix et tracés)', async ({ hanko }) => {
+  const page = (await hanko.open({ state: REAL })).page;
+  await page.locator('header [data-act="settings"]').click();
+  const c = page.locator('.scard', { has: page.locator('h2', { hasText: 'Sources' }) });
+  for (const t of ['Fukujinzuke', 'Lingua Libre', 'Kokoro', 'KanjiVG', 'CC BY-SA 4.0'])
+    await expect(c).toContainText(t);
+});

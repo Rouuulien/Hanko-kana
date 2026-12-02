@@ -27,3 +27,11 @@ test('aucun fichier audio orphelin', () => {
   const files = new Set(Object.values(SRC).map(s => s.file));
   for (const f of readdirSync(AUDIO).filter(f => f.endsWith('.mp3'))) assert.ok(files.has(f), f);
 });
+
+test('crédits : chaque auteur des sons est cité, KanjiVG aussi', async () => {
+  const { CREDITS } = await import('../../src/data/credits.js');
+  const who = CREDITS.map(c => c.who).join(' · ');
+  for (const s of Object.values(SRC)) assert.ok(who.includes(s.author.replace(/ \(.*\)$/, '')), s.author);
+  assert.ok(who.includes('KanjiVG'));
+  for (const c of CREDITS) assert.match(c.url, /^https:\/\//);
+});
