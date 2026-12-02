@@ -27,4 +27,3 @@ test('aucun fichier audio orphelin', () => {
   const files = new Set(Object.values(SRC).map(s => s.file));
   for (const f of readdirSync(AUDIO).filter(f => f.endsWith('.mp3'))) assert.ok(files.has(f), f);
 });
-
