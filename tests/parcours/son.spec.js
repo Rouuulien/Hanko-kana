@@ -16,6 +16,10 @@ async function ecoute(hanko, { voix = false } = {}) {
     };
     speechSynthesis.getVoices = () => (v ? [{ lang: 'ja-JP', name: 'Test' }] : []);
     speechSynthesis.speak = u => window.__dit.push(u.text);
+    // WebKit de Playwright (Linux) n'a pas de moteur de voix : une phrase factice suffit à suivre ce qui est dit.
+    window.SpeechSynthesisUtterance = function (text) {
+      this.text = text;
+    };
   }, voix);
   const page = (await hanko.open({ state: REAL })).page;
   const erreurs = [];
@@ -43,7 +47,11 @@ test('fichier introuvable : la voix de l’appareil prend le relais', async ({ h
   const { page, erreurs, joue, dit } = await ecoute(hanko, { voix: true });
   await ouvrir(page, 'sheet');
   await page.locator('.cell[data-t="あ"]').click();
-  await expect.poll(dit).toEqual(['あ']);
+  const env = await page.evaluate(() => ({
+    voix: 'speechSynthesis' in window,
+    phrase: typeof SpeechSynthesisUtterance,
+  }));
+  await expect.poll(dit, { message: JSON.stringify(env) }).toEqual(['あ']);
   expect(await joue()).toEqual([]);
   expect(erreurs).toEqual([]);
 });
