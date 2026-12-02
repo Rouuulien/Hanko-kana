@@ -356,7 +356,7 @@ function setV() {
   <textarea id="exp" readonly rows="3">${esc(JSON.stringify(S))}</textarea><button class="btn gh" data-act="copy">Copier le code</button>
   <form id="imp"><textarea id="impt" rows="3" placeholder="Colle ici un code de sauvegarde" aria-label="Code de sauvegarde"></textarea><button class="btn gh">Importer</button><p id="impm" class="mut" style="margin:0"></p></form></section>
   <section class="scard"><h2>Remise à zéro</h2><button class="btn danger" data-act="reset">${resetLabel()}</button></section>
-  <section class="scard"><h2>Sources</h2><dl class="src">${CREDITS.map(c => `<dt>${c.what}</dt><dd><a href="${c.url}">${c.who}</a> · ${c.licence}</dd>`).join('')}${cloud.mode === 'sb' ? `<dt>Confidentialité</dt><dd><a href="confidentialite.html">Politique de confidentialité</a></dd>` : ''}</dl></section></div></section>`;
+  <section class="scard"><h2>Sources</h2><dl class="src">${CREDITS.map(c => `<dt>${c.what}</dt><dd><a href="${c.url}">${c.who}</a> · ${c.licences.map(l => `<a href="${l.url}">${l.name}</a>${l.note ? ` (${l.note})` : ''}`).join(', ')}</dd>`).join('')}${cloud.mode === 'sb' ? `<dt>Confidentialité</dt><dd><a href="confidentialite.html">Politique de confidentialité</a></dd>` : ''}</dl></section></div></section>`;
 }
 
 export { wordHTML, top, homeV, cardsV, quizV, resV, setV, resetLabel };

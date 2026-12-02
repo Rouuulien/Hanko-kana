@@ -106,3 +106,31 @@ test('Réglages : carte Sources (voix et tracés)', async ({ hanko }) => {
   for (const t of ['Fukujinzuke', 'Lingua Libre', 'Kokoro', 'KanjiVG', 'CC BY-SA 4.0'])
     await expect(c).toContainText(t);
 });
+
+test('iPhone : un contexte audio « interrupted » (appel, arrière-plan) est relancé au toucher', async ({ hanko }) => {
+  await hanko.page.addInitScript(() => {
+    window.__resume = 0;
+    Object.defineProperty(AudioContext.prototype, 'state', { get: () => 'interrupted' });
+    const r = AudioContext.prototype.resume;
+    AudioContext.prototype.resume = function () {
+      window.__resume++;
+      return r.call(this);
+    };
+  });
+  const { page } = await ecoute(hanko);
+  await ouvrir(page, 'sheet');
+  await page.locator('.cell[data-t="あ"]').click();
+  await page.locator('.cell[data-t="い"]').click();
+  expect(await page.evaluate(() => window.__resume)).toBe(2);
+});
+
+test('iPhone : les voix passent même interrupteur silencieux (session audio « playback »)', async ({ hanko }) => {
+  await hanko.page.addInitScript(() => {
+    Object.defineProperty(navigator, 'audioSession', { value: { type: 'auto' } });
+  });
+  const { page, joue } = await ecoute(hanko);
+  await ouvrir(page, 'sheet');
+  await page.locator('.cell[data-t="あ"]').click();
+  await expect.poll(joue).toEqual(['audio/3042.mp3']);
+  expect(await page.evaluate(() => navigator.audioSession.type)).toBe('playback');
+});

@@ -78,8 +78,11 @@ function say(t) {
   stop();
   if (!url || !AC) return deviceSay(t);
   try {
+    // iPhone : jouer même interrupteur silencieux, comme une vidéo (Safari 16.4+) ; le son est demandé par le joueur.
+    if (navigator.audioSession) navigator.audioSession.type = 'playback';
     ctx ||= new AC();
-    if (ctx.state === 'suspended') ctx.resume(); // dans le geste : débloque le son sur iPhone
+    // dans le geste : débloque le son sur iPhone, et le relance après un appel ou un passage en arrière-plan (« interrupted »)
+    if (ctx.state !== 'running') ctx.resume();
   } catch (e) {
     return deviceSay(t);
   }

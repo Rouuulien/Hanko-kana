@@ -33,5 +33,18 @@ test('crédits : chaque auteur des sons est cité, KanjiVG aussi', async () => {
   const who = CREDITS.map(c => c.who).join(' · ');
   for (const s of Object.values(SRC)) assert.ok(who.includes(s.author.replace(/ \(.*\)$/, '')), s.author);
   assert.ok(who.includes('KanjiVG'));
-  for (const c of CREDITS) assert.match(c.url, /^https:\/\//);
+  for (const c of CREDITS)
+    for (const u of [c.url, ...c.licences.map(l => l.url)]) assert.match(u, /^https:\/\//, c.what);
+});
+
+test('crédits : chaque auteur est cité avec la licence de ses fichiers', async () => {
+  const { CREDITS } = await import('../../src/data/credits.js');
+  for (const s of Object.values(SRC)) {
+    const name = s.author.replace(/ \(.*\)$/, '');
+    const c = CREDITS.filter(c => c.who.includes(name));
+    assert.ok(
+      c.some(c => c.licences.some(l => l.name === s.licence)),
+      `${s.author} : ${s.licence}`,
+    );
+  }
 });
