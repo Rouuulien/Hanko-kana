@@ -21,11 +21,14 @@ const TYPES = {
   '.woff2': 'font/woff2',
   '.svg': 'image/svg+xml',
   '.txt': 'text/plain; charset=utf-8',
+  '.mp3': 'audio/mpeg',
 };
 const MARK = '</body></html>';
 // Sites construits (dist, dist-claude) : /maj/<clé>/… est servi depuis le dossier choisi par /__maj?key=<clé>&dir=…,
 // à l'intérieur de test-results/. Une clé par test : les tests en parallèle ne se gênent pas.
-const majRoots = new Map();
+// /__majlog?key=<clé> rend la liste des fichiers servis sous cette clé depuis le dernier appel, puis la vide.
+const majRoots = new Map(),
+  majLog = new Map();
 
 createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
@@ -40,10 +43,19 @@ createServer(async (req, res) => {
     res.writeHead(204).end();
     return;
   }
+  if (path === '/__majlog') {
+    const k = url.searchParams.get('key') || '';
+    res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(majLog.get(k) || []));
+    majLog.delete(k);
+    return;
+  }
   if (path.endsWith('/')) path += 'index.html';
   const m = path.match(/^\/maj\/([\w-]+)(\/.*)$/);
   const base = m && majRoots.has(m[1]) ? majRoots.get(m[1]) : ROOT;
-  if (base !== ROOT) path = m[2];
+  if (base !== ROOT) {
+    path = m[2];
+    majLog.set(m[1], [...(majLog.get(m[1]) || []), path]);
+  }
   const file = normalize(join(base, path));
   if (!file.startsWith(base) || /[\\/](node_modules|\.git|tests)[\\/]/.test(file.slice(base.length))) {
     res.writeHead(404).end();
