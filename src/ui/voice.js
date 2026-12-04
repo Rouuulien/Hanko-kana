@@ -4,6 +4,7 @@
 import { S } from '../core/state.js';
 import { soundPath } from '../core/sound.js';
 import { ui } from './app-state.js';
+import { remember } from '../util.js';
 import { render } from './render.js';
 let tts = false,
   jv = null;
@@ -48,20 +49,25 @@ const canHear = !!AC || tts;
 let ctx = null,
   playing = null,
   asked = 0;
-/** @type {Map<string, Promise<AudioBuffer>>} */
+/** Sons décodés (environ 200 Ko chacun) : les 40 derniers demandés restent prêts.
+ *  @type {Map<string, Promise<AudioBuffer>>} */
 const buffers = new Map();
 function load(url) {
-  if (!buffers.has(url)) {
-    const p = fetch(url)
-      .then(r => {
-        if (!r.ok) throw new Error(r.status + ' ' + url);
-        return r.arrayBuffer();
-      })
-      .then(b => new Promise((ok, ko) => ctx.decodeAudioData(b, ok, ko)));
-    p.catch(() => buffers.delete(url)); // réessayer à la prochaine demande
-    buffers.set(url, p);
-  }
-  return buffers.get(url);
+  return remember(
+    buffers,
+    url,
+    () => {
+      const p = fetch(url)
+        .then(r => {
+          if (!r.ok) throw new Error(r.status + ' ' + url);
+          return r.arrayBuffer();
+        })
+        .then(b => new Promise((ok, ko) => ctx.decodeAudioData(b, ok, ko)));
+      p.catch(() => buffers.get(url) === p && buffers.delete(url)); // réessayer à la prochaine demande
+      return p;
+    },
+    40,
+  );
 }
 function stop() {
   try {

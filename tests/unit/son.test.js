@@ -46,3 +46,18 @@ test('soundList : une entrée par clé, tous les kana et tous les mots', () => {
   assert.equal(L.find(x => x.key === 'こんにちは').spoken, 'こんにちわ');
   assert.equal(L.find(x => x.key === 'コーヒー').text, 'コーヒー');
 });
+
+test('sons décodés gardés en mémoire : au plus N, le moins récemment demandé part en premier', async () => {
+  const { remember } = await import('../../src/util.js');
+  const m = new Map();
+  let faits = 0;
+  const get = k => remember(m, k, () => ++faits + ':' + k, 3);
+  assert.equal(get('a'), '1:a');
+  get('b');
+  get('c');
+  assert.equal(get('a'), '1:a', 'déjà là : pas refait');
+  get('d'); // b, le moins récemment demandé, part
+  assert.deepEqual([...m.keys()], ['c', 'a', 'd']);
+  assert.equal(get('b'), '5:b');
+  assert.equal(m.size, 3);
+});

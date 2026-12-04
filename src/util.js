@@ -30,4 +30,15 @@ const K2H = s =>
     })
     .join('');
 
-export { shuffle, pick, esc, H2K, K2H };
+/** Valeur gardée sous `k` dans `m`, créée par `make` si absente ; au plus `max` entrées, la moins récemment
+ *  demandée part en premier.
+ *  @template V @param {Map<string, V>} m @param {string} k @param {() => V} make @param {number} max @returns {V} */
+const remember = (m, k, make, max) => {
+  const v = m.has(k) ? /** @type {V} */ (m.get(k)) : make();
+  m.delete(k);
+  m.set(k, v);
+  while (m.size > max) m.delete(/** @type {string} */ (m.keys().next().value));
+  return v;
+};
+
+export { shuffle, pick, esc, H2K, K2H, remember };

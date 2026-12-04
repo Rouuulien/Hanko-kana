@@ -20,7 +20,8 @@ const walk = d =>
 
 test('seuls les fichiers du site sont publiés ; tous les modules, styles et données sont gardés hors ligne', () => {
   const out = mkdtempSync(join(tmpdir(), 'hanko-dist-'));
-  const { shell } = build({ root: ROOT, out });
+  const { shell, assets } = build({ root: ROOT, out });
+  const tout = [...shell, ...assets];
   for (const f of ['tests', 'node_modules', 'package.json', 'scripts', 'CLAUDE.md', 'README.md', 'supabase'])
     assert.equal(existsSync(join(out, f)), false, f);
   assert.ok(existsSync(join(out, 'data/KANJIVG-LICENSE.txt')), 'licence KanjiVG publiée');
@@ -38,13 +39,31 @@ test('seuls les fichiers du site sont publiés ; tous les modules, styles et don
     './fonts/KleeOne-400.woff2',
     './audio/3042.mp3',
   ])
-    assert.ok(shell.includes(f), f);
-  assert.ok(!shell.some(f => /\.(md|txt)$/.test(f)));
+    assert.ok(tout.includes(f), f);
+  assert.ok(!tout.some(f => /\.(md|txt)$/.test(f)));
   assert.ok(existsSync(join(out, 'audio/README.md')), 'crédits des sons publiés');
   assert.ok(PUBLISHED.includes('audio'));
   const sw = readFileSync(join(out, 'sw.js'), 'utf8');
   assert.match(sw, /const V = 'hanko-[0-9a-f]{10}';/);
   assert.ok(sw.includes(`const SHELL = ${JSON.stringify(shell)};`));
+  assert.ok(sw.includes(`const ASSETS = ${JSON.stringify(assets)};`));
+});
+
+test('sons, polices et icônes : un cache à part, qui ne change pas quand seul le code change', () => {
+  const a = copie(),
+    b = copie();
+  const A = build({ root: a, out: join(a, 'dist') });
+  for (const f of ['./audio/3042.mp3', './fonts/NotoSansJP.woff2', './icons/icon-192.png']) {
+    assert.ok(A.assets.includes(f), f);
+    assert.ok(!A.shell.includes(f), f);
+  }
+  assert.match(readFileSync(join(a, 'dist/sw.js'), 'utf8'), /const A = 'hanko-assets-[0-9a-f]{10}';/);
+  writeFileSync(join(b, 'styles.css'), readFileSync(join(b, 'styles.css'), 'utf8') + '\n/* retouche */\n');
+  const B = build({ root: b, out: join(b, 'dist') });
+  assert.notEqual(B.V, A.V);
+  assert.equal(B.A, A.A);
+  writeFileSync(join(b, 'audio/3042.mp3'), Buffer.concat([readFileSync(join(b, 'audio/3042.mp3')), Buffer.from([0])]));
+  assert.notEqual(build({ root: b, out: join(b, 'dist') }).A, A.A);
 });
 
 test('version du cache : identique si rien ne change, différente dès qu’un fichier publié change', () => {

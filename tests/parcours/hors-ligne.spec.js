@@ -29,7 +29,11 @@ async function installe(page) {
   await page.reload();
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
 }
-const versionActive = page => page.evaluate(async () => (await caches.keys()).join(','));
+/** Caches présents, triés ; `caches_(X)` : ceux attendus pour la version construite X (code, et sons/polices/icônes). */
+const versionActive = page => page.evaluate(async () => (await caches.keys()).sort().join(','));
+const caches_ = X => [X.A, X.V].sort().join(',');
+/** Fichiers servis sous la clé depuis le dernier appel. */
+const servis = async (request, key) => (await request.get('/__majlog?key=' + key)).json();
 
 test('après une visite, le jeu fonctionne sans réseau', async ({ hanko, context, request }, info) => {
   const A = site(info.outputPath('a'));
@@ -43,7 +47,7 @@ test('après une visite, le jeu fonctionne sans réseau', async ({ hanko, contex
   const page = hanko.page;
   await page.goto('/maj/horsligne/');
   await installe(page);
-  expect(await versionActive(page)).toBe(A.V);
+  expect(await versionActive(page)).toBe(caches_(A));
 
   await context.setOffline(true);
   await page.reload();
@@ -106,7 +110,7 @@ test('mise à jour : la nouvelle page n’est jamais servie avec d’anciens mod
   await page.reload();
   await expect(page).toHaveTitle('Hanko B');
   await expect(page.locator('.hero h1')).toHaveText('Voyelles');
-  await expect.poll(() => versionActive(page), { timeout: 10000 }).toBe(B.V); // l'ancien cache est supprimé
+  await expect.poll(() => versionActive(page), { timeout: 10000 }).toBe(caches_(B)); // l'ancien cache est supprimé
 
   await context.setOffline(true);
   await page.reload();
@@ -114,4 +118,40 @@ test('mise à jour : la nouvelle page n’est jamais servie avec d’anciens mod
   await expect(page.locator('.hero h1')).toHaveText('Voyelles');
   await context.setOffline(false);
   expect(errors).toEqual([]);
+});
+
+test('mise à jour du code seul : sons et polices ne sont pas re-téléchargés, et restent hors ligne', async ({
+  hanko,
+  context,
+  request,
+}, info) => {
+  const page = hanko.page;
+  const A = site(info.outputPath('a'));
+  const B = site(info.outputPath('b'), dir => {
+    writeFileSync(join(dir, 'styles.css'), readFileSync(join(dir, 'styles.css'), 'utf8') + '\n/* B */\n');
+  });
+  expect(B.V).not.toBe(A.V);
+  expect(B.A).toBe(A.A);
+
+  await serve(request, 'assets', info.outputPath('a'));
+  await page.goto('/maj/assets/');
+  await installe(page);
+  await expect.poll(() => versionActive(page)).toBe(caches_(A));
+  expect((await servis(request, 'assets')).filter(f => f.startsWith('/audio/')).length).toBeGreaterThan(100);
+
+  await serve(request, 'assets', info.outputPath('b')); // déploiement de B
+  await page.reload();
+  await expect.poll(() => versionActive(page), { timeout: 10000 }).toBe(caches_(B));
+  const charges = await servis(request, 'assets');
+  expect(charges).toContain('/styles.css');
+  expect(charges.filter(f => /\.(mp3|woff2|png|svg)$/.test(f))).toEqual([]); // audio/sources.json est du code
+
+  await context.setOffline(true);
+  expect(
+    await page.evaluate(async () => {
+      const r = await fetch('audio/3042.mp3');
+      return r.ok && (await r.arrayBuffer()).byteLength > 1000;
+    }),
+  ).toBe(true);
+  await context.setOffline(false);
 });
