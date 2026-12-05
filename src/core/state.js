@@ -30,6 +30,7 @@ const fresh = () => ({
   bn: 10,
   bl: 2,
   mix: {}, // confusions entre kana qui se ressemblent (src/core/duels.js)
+  romaji: false, // true : toujours afficher le romaji (sinon il s'efface des kana bien sus)
 });
 /** La progression du joueur (objet unique). @type {State} */
 const S = fresh();

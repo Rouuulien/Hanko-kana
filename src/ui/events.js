@@ -28,6 +28,8 @@ import { app, render } from './render.js';
 import { resetLabel } from './views.js';
 import { muteBtn, sfx } from './sounds.js';
 import { say } from './voice.js';
+/** Minuteurs des lectures montrées au toucher (romaji caché). @type {WeakMap<Element, number>} */
+const peeks = new WeakMap();
 /** Met à jour les libellés des boutons à confirmation présents à l'écran (armement et désarmement),
  *  sans réafficher la page, ce qui effacerait une saisie en cours (code de secours, mot de passe). */
 function relabel() {
@@ -60,9 +62,20 @@ app.addEventListener('click', e => {
     case 'practice':
       startReview(true);
       break;
-    case 'say':
+    case 'say': {
       say(b.dataset.t);
+      // romaji caché (kana bien su) : la lecture apparaît 2 s après le dernier toucher
+      const rh = b.querySelector('.rh');
+      if (rh) {
+        rh.classList.add('peek');
+        clearTimeout(peeks.get(rh));
+        peeks.set(
+          rh,
+          setTimeout(() => rh.classList.remove('peek'), 2000),
+        );
+      }
       break;
+    }
     case 'tab':
       S.tab = id;
       save();

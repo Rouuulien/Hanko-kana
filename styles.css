@@ -723,6 +723,28 @@ button {
   font-size: 13px;
   color: var(--mut);
 }
+/* romaji caché (kana bien su) : sa place reste, un toucher le montre 2 s */
+.rh {
+  visibility: hidden;
+  opacity: 0;
+}
+.rh.peek {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 0.2s;
+}
+/* lecture montrée : vermillon sur les cartes de mots, en gras (couleur de la case) sur le vert du Tableau */
+.wd .rh.peek {
+  color: var(--ac-ink);
+}
+.cell .rh.peek {
+  font-weight: 700;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rh.peek {
+    transition: none;
+  }
+}
 .cell.nil {
   border: 0;
   background: none;

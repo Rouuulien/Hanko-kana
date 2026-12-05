@@ -88,3 +88,17 @@ for (const scheme of ['light', 'dark'])
     await finirQuiz(hanko, { erreurs: 1 });
     expect(await releve(page)).toEqual([]);
   });
+
+for (const scheme of ['light', 'dark'])
+  test(`lecture montrée au toucher lisible sur les cases vertes (${scheme})`, async ({ hanko }) => {
+    await hanko.page.emulateMedia({ colorScheme: scheme });
+    const learned = { ...REAL.learned };
+    for (const [c, box] of Object.entries({ か: 3, き: 4, く: 5, け: 6 })) learned[c] = { ...learned[c], box };
+    await hanko.open({ state: { ...REAL, learned } });
+    const page = hanko.page;
+    await ouvrir(page, 'sheet');
+    for (const c of 'かきくけ') await page.locator(`.cell[data-t="${c}"]`).click();
+    await expect(page.locator('.rh.peek')).toHaveCount(4);
+    await page.waitForTimeout(300); // fondu terminé
+    expect(await releve(page)).toEqual([]);
+  });

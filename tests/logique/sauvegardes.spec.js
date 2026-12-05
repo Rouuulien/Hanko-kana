@@ -16,7 +16,7 @@ const sortKeys = o =>
 
 test('la vraie sauvegarde est relue à l’identique', async ({ hanko }) => {
   await hanko.open({ state: REAL });
-  expect(sortKeys(await hanko.run(H => H.S))).toEqual(sortKeys({ ...REAL, mix: {} }));
+  expect(sortKeys(await hanko.run(H => H.S))).toEqual(sortKeys({ ...REAL, mix: {}, romaji: false }));
 });
 
 test('accueil sur la vraie sauvegarde : chiffres affichés', async ({ hanko }) => {
@@ -45,14 +45,14 @@ for (const [h, n, first] of [
 test('ancien format n°1 : relu sans perte, nouveaux réglages par défaut', async ({ hanko }) => {
   await hanko.open({ state: OLD1 });
   const S = await hanko.run(H => H.S);
-  expect(sortKeys(S)).toEqual(sortKeys({ ...OLD1, draw: true, bsc: 'h', bn: 10, bl: 2, mix: {} }));
+  expect(sortKeys(S)).toEqual(sortKeys({ ...OLD1, draw: true, bsc: 'h', bn: 10, bl: 2, mix: {}, romaji: false }));
   expect(Object.keys(S.learned)).toHaveLength(15);
 });
 
 test('ancien format n°2 : relu sans perte, ancienne clé de record Pinceau conservée', async ({ hanko }) => {
   await hanko.open({ state: OLD2 });
   const S = await hanko.run(H => H.S);
-  expect(sortKeys(S)).toEqual(sortKeys({ ...OLD2, bl: 2, mix: {} }));
+  expect(sortKeys(S)).toEqual(sortKeys({ ...OLD2, bl: 2, mix: {}, romaji: false }));
   expect(S.best['brush-h-10']).toEqual(OLD2.best['brush-h-10']);
 });
 
@@ -65,7 +65,7 @@ test.describe('fusion avec la vraie sauvegarde', () => {
   test('nouvel appareil, première connexion : on récupère tout', async ({ hanko }) => {
     const local = await hanko.run(H => H.fresh()); // appareil vierge, jamais sauvegardé (pas de `at`)
     const r = await merge(hanko, local, REAL);
-    expect(sortKeys(r)).toEqual(sortKeys({ ...REAL, mix: {} }));
+    expect(sortKeys(r)).toEqual(sortKeys({ ...REAL, mix: {}, romaji: false }));
   });
 
   test('appareil hors ligne avec une progression plus ancienne mais différente : union sans perte', async ({
@@ -104,7 +104,7 @@ test('code de secours : export puis import sur un autre appareil', async ({ hank
   await hanko.open({ state: REAL });
   await hanko.page.locator('header [data-act="settings"]').click();
   const code = await hanko.page.locator('#exp').inputValue();
-  expect(sortKeys(JSON.parse(code))).toEqual(sortKeys({ ...REAL, mix: {} }));
+  expect(sortKeys(JSON.parse(code))).toEqual(sortKeys({ ...REAL, mix: {}, romaji: false }));
 
   await hanko.page.evaluate(() => localStorage.clear());
   await hanko.run(H => {
@@ -113,7 +113,7 @@ test('code de secours : export puis import sur un autre appareil', async ({ hank
   await hanko.page.locator('#impt').fill(code);
   await hanko.page.locator('#imp button').click();
   await expect(hanko.page.locator('#impm')).toHaveText('Progression importée.');
-  expect(sortKeys(await hanko.stored())).toEqual(sortKeys({ ...REAL, mix: {}, at: T0 }));
+  expect(sortKeys(await hanko.stored())).toEqual(sortKeys({ ...REAL, mix: {}, romaji: false, at: T0 }));
 });
 
 test('code de secours invalide : refusé, progression intacte', async ({ hanko }) => {

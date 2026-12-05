@@ -169,7 +169,7 @@ function settle(ok, extra) {
       NOTE_P[h] ||
       (() => {
         const w = wordsWith(Q.c).filter(w => canRead(w, ui.ses.set));
-        return w.length ? `Retiens-le avec ${wordHTML(pick(w))}` : '';
+        return w.length ? `Retiens-le avec ${wordHTML(pick(w), true)}` : ''; // correction : le romaji reste
       })();
   }
   if (ui.ses.kind === 'duel') {
