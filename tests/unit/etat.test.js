@@ -30,6 +30,7 @@ test('clé de stockage et valeurs par défaut figées', () => {
     'bsc',
     'bn',
     'bl',
+    'mix',
   ]);
   assert.notEqual(fresh().learned, fresh().learned, 'chaque état neuf a ses propres objets');
 });
@@ -93,6 +94,8 @@ test('readSave : refuse ce qui n’est pas une sauvegarde, répare les champs ob
     best: {},
     xp: 1,
   });
+  assert.deepEqual(readSave({ learned: {}, mix: null }), { learned: {}, mix: {} });
+  assert.deepEqual(readSave({ learned: {}, mix: [] }), { learned: {}, mix: {} });
   const ok = { learned: { あ: { box: 2, due: 1 } }, done: { 'h-a': true }, tests: { h1: 80 }, best: {}, xp: 9 };
   assert.deepEqual(readSave(ok), ok, 'une sauvegarde saine est rendue telle quelle');
   assert.notEqual(readSave(ok), ok, 'sans modifier l’objet reçu');
