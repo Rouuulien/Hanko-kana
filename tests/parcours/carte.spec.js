@@ -398,7 +398,8 @@ test('champ de phrase actif : un toucher à côté ferme le clavier, pas la cart
   await expect(carte(page)).toHaveCount(0);
 });
 
-test('le Tableau ne défile pas derrière la carte (molette sur le voile)', async ({ hanko }) => {
+test('le Tableau ne défile pas derrière la carte (molette sur le voile)', async ({ hanko, isMobile }) => {
+  test.skip(isMobile, 'pas de molette sur téléphone (et Playwright ne la simule pas sur iPhone)');
   const page = await tableau(hanko);
   await appuiLong(page, 'か');
   await finir(page);
