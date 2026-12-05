@@ -1,4 +1,6 @@
 // @ts-check
+import { K2H } from '../util.js';
+import { ITEMS } from './kana.js';
 /* ---------- données : astuces de prononciation et de forme ---------- */
 const RN = 'Le r japonais : un seul battement de langue, entre r, l et d.';
 /** Astuces de prononciation, par hiragana. @type {Record<string, string>} */
@@ -56,4 +58,30 @@ const NOTE_L = {
   ア: 'En katakana, le trait <span lang="ja">ー</span> allonge la voyelle d’avant : <span lang="ja">コーヒー</span> se dit «\u00a0kōhī\u00a0».',
 };
 
-export { RN, NOTE_P, NOTE_S, NOTE_H, NOTE_L, fr };
+/**
+ * Astuces d'un kana, dans l'ordre de la fiche de leçon : composition d'une combinaison (`mix`), prononciation
+ * à la française (`fr`), h soufflé (`h`), voyelle longue (`long`), prononciation (`pron`), forme (`shape`),
+ * hiragana d'un katakana (`kata`). Servent aux fiches de leçon et à la carte du Tableau. HTML de confiance.
+ * @param {string} c @returns {{ k: 'mix' | 'fr' | 'h' | 'long' | 'pron' | 'shape' | 'kata', html: string }[]}
+ */
+function tipsFor(c) {
+  const it = ITEMS[c],
+    h = K2H(c),
+    ch = [...c];
+  /** @type {{ k: 'mix' | 'fr' | 'h' | 'long' | 'pron' | 'shape' | 'kata', html: string }[]} */
+  const T = [];
+  if (ch.length > 1)
+    T.push({
+      k: 'mix',
+      html: `<span lang="ja">${ch[0]}</span> (${ITEMS[ch[0]].r}) + petit <span lang="ja">${ch[1]}</span> → ${it.r}`,
+    });
+  if (fr(it.r) !== it.r) T.push({ k: 'fr', html: `Se prononce « ${fr(it.r)} » en français.` });
+  if (it.r.startsWith('h')) T.push({ k: 'h', html: NOTE_H });
+  if (NOTE_L[c]) T.push({ k: 'long', html: NOTE_L[c] });
+  if (NOTE_P[h]) T.push({ k: 'pron', html: NOTE_P[h] });
+  if (NOTE_S[c]) T.push({ k: 'shape', html: NOTE_S[c] });
+  if (it.s === 'k') T.push({ k: 'kata', html: `En hiragana : <span lang="ja">${h}</span>` });
+  return T;
+}
+
+export { RN, NOTE_P, NOTE_S, NOTE_H, NOTE_L, fr, tipsFor };

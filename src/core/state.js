@@ -31,6 +31,7 @@ const fresh = () => ({
   bl: 2,
   mix: {}, // confusions entre kana qui se ressemblent (src/core/duels.js)
   romaji: false, // true : toujours afficher le romaji (sinon il s'efface des kana bien sus)
+  memo: {}, // phrases du joueur pour retenir les kana, une par kana (src/core/memo.js)
 });
 /** La progression du joueur (objet unique). @type {State} */
 const S = fresh();
@@ -41,7 +42,7 @@ function replaceState(v) {
   Object.assign(S, v);
 }
 /** Champs de S qui doivent être des objets : null ou un tableau ferait planter le jeu au premier affichage. */
-const OBJECT_FIELDS = ['learned', 'done', 'tests', 'best', 'mix'];
+const OBJECT_FIELDS = ['learned', 'done', 'tests', 'best', 'mix', 'memo'];
 /**
  * Lit une sauvegarde venue d'ailleurs (localStorage, code de secours, version en ligne).
  * Refusée (null) si ce n'est pas un objet dont `learned` est de type objet, comme avant.

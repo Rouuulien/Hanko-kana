@@ -13,6 +13,7 @@ const ui = {
   lastView: '',
   aidAnim: false,
   PAD: null, // aide animée au prochain affichage, zone de dessin montée
+  card: null, // carte d'un kana (src/ui/kanacard.js) : { c, state: 'ready' | 'open' | 'closing' }, ou null
   bs: null,
   rs: null, // partie de Pinceau, partie de Rafale
 };

@@ -5,6 +5,7 @@ import { loadKS } from './draw/strokes.js';
 import { commitGrade } from './modes/quiz.js';
 import { bindUI, cloudFlush, cloudInit } from './sync/cloud.js';
 import { ui } from './ui/app-state.js';
+import { bindCard } from './ui/kanacard.js';
 import { render } from './ui/render.js';
 loadLocal();
 bindUI({
@@ -18,6 +19,7 @@ bindUI({
   },
 });
 render();
+bindCard(document.getElementById('app'));
 cloudInit();
 loadKS()
   .then(() => {

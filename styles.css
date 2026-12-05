@@ -78,6 +78,7 @@
   --r-m: 14px;
   --r-l: 20px;
   --r-xl: 24px;
+  --shade: light-dark(rgb(40 40 36 / 0.38), rgb(0 0 0 / 0.55)); /* voile derrière la carte d'un kana */
 }
 :root[data-theme='light'] {
   color-scheme: light;
@@ -2296,4 +2297,368 @@ textarea {
 /* question sur un mot : le mot entier tient sur une ligne */
 .pk.pkw {
   font-size: clamp(44px, 13vw, 72px);
+}
+
+/* ---------- carte d'un kana : appui long sur une case du Tableau (src/ui/kanacard.js) ---------- */
+.cell {
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.15s;
+}
+/* la case s'enfonce pendant l'appui, puis reste vide tant que sa carte est sortie */
+.cell.hold {
+  transform: scale(0.95);
+  transition: transform 0.45s cubic-bezier(0.3, 0.1, 0.3, 1);
+}
+.cell.out {
+  opacity: 0;
+}
+.veil {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: var(--shade);
+  opacity: 0;
+  transition: opacity 0.35s;
+  touch-action: none;
+}
+.veil.on {
+  opacity: 1;
+}
+.kc {
+  position: fixed;
+  z-index: 41;
+  left: 50%;
+  top: 50%;
+  width: min(360px, 90vw);
+  height: min(560px, 86vh);
+  margin-left: calc(min(360px, 90vw) / -2);
+  margin-top: calc(min(560px, 86vh) / -2);
+  perspective: 1400px;
+  will-change: transform;
+}
+.kc-in {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.kc-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 22px;
+  border: 1px solid var(--line);
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow: 0 18px 50px rgb(0 0 0 / 0.22);
+}
+.kc-front {
+  background: var(--card);
+}
+/* recto : copie de la case, agrandie avec la carte (au départ, elle coïncide avec la case) */
+.kc .recto {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  box-sizing: border-box;
+  background: none;
+  border-color: transparent;
+  transform-origin: 50% 50%;
+  transition: none; /* la case a une transition sur transform : le recto doit coïncider dès la première image */
+}
+.kc-back {
+  background: var(--card);
+  transform: rotateY(180deg);
+  display: flex;
+  flex-direction: column;
+}
+.kc-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 12px 4px 18px;
+  touch-action: none;
+}
+.kc-top b {
+  font: 600 12px var(--f-ui);
+  color: var(--mut);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.kc-pages {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+}
+.kc-pages::-webkit-scrollbar {
+  display: none;
+}
+.kc-pg {
+  overscroll-behavior: contain;
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  overflow-y: auto;
+  padding: 6px 20px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.kc-pager {
+  touch-action: none;
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  padding: 4px 0 10px;
+}
+.kc-pager button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--mut);
+  font: 500 14px var(--f-ui);
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+.kc-pager button.on {
+  background: var(--sand);
+  color: var(--ink);
+}
+/* page « Le kana » : lecture, ordre des traits (la place libre lui revient), astuces */
+.kc-hd {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+}
+.kc-k {
+  font: 400 80px/1 var(--f-kana);
+}
+.kc-hd div {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+}
+.kc-hd b {
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+.kc-hd .btn svg {
+  width: 18px;
+  height: 18px;
+}
+.kc-hd small {
+  font-size: 14px;
+  color: var(--mut);
+  margin-bottom: 4px;
+}
+.kc-tr {
+  flex: 1 1 0;
+  min-height: 150px;
+  display: grid;
+  place-items: center;
+}
+.kc-tr > .model,
+.kc-pad {
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  max-height: 250px;
+  aspect-ratio: 1;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.kc-pad {
+  position: relative;
+  color: var(--ink);
+}
+.kc-pad .model,
+.kc-pad canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.kc-pad canvas {
+  touch-action: none;
+  border-radius: 16px;
+}
+/* le modèle commence à se tracer quand la carte est retournée */
+.kc:not(.live) .kc-tr .model.anim path,
+.kc:not(.live) .kc-tr .model.anim text {
+  animation-play-state: paused;
+}
+.kc-ctl {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.kc-ctl .n {
+  font-size: 13px;
+  color: var(--mut);
+  margin-right: 6px;
+}
+.kc-tips {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+.kc-tips li {
+  position: relative;
+  padding-left: 14px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.kc-tips li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.65em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--sage);
+}
+/* combinaison : la composition en grand, le petit kana plus petit */
+.kc-mix {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+.kc-mix span {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+.kc-mix b {
+  font: 400 96px/1 var(--f-kana);
+}
+.kc-mix .sm b {
+  font-size: 60px;
+}
+.kc-mix small {
+  font-size: 16px;
+  color: var(--mut);
+}
+.kc-mix i {
+  font-style: normal;
+  font-size: 28px;
+  color: var(--mut);
+}
+/* page « Mémo » : suggestion, phrase du joueur, sosies */
+.kc-cap {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--mut);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.kc-mn {
+  display: grid;
+  gap: 14px;
+}
+.kc-mn p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.kc-mn p + p {
+  margin-top: 6px;
+}
+.kc-mine p {
+  font-weight: 500;
+}
+.kc-mn textarea {
+  width: 100%;
+  min-height: 76px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 16px/1.5 var(--f-ui);
+  resize: none;
+}
+.kc-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 6px;
+}
+.kc-row[hidden] {
+  display: none;
+}
+.kc-row .n {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--mut);
+}
+.kc-msg {
+  margin: 0;
+  font-size: 14px;
+  color: var(--mut);
+}
+.kc-msg:empty {
+  display: none;
+}
+.kc-lk {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.kc-lks .kc-lk:first-of-type {
+  border-top: 0;
+  padding-top: 4px;
+}
+.kc-lk .dk {
+  flex-shrink: 0;
+  white-space: nowrap;
+  font: 400 26px/1.1 var(--f-kana);
+}
+.kc-lk .dk i {
+  margin: 0 6px;
+  font-style: normal;
+  color: var(--mut);
+}
+.kc-lk p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+}
+@media (max-height: 600px) {
+  .kc-k {
+    font-size: 64px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cell,
+  .cell.hold {
+    transition: none;
+  }
+  .cell.hold {
+    transform: none;
+  }
 }
