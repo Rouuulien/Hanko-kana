@@ -31,6 +31,7 @@ test('clé de stockage et valeurs par défaut figées', () => {
     'bn',
     'bl',
     'mix',
+    'romaji',
   ]);
   assert.notEqual(fresh().learned, fresh().learned, 'chaque état neuf a ses propres objets');
 });

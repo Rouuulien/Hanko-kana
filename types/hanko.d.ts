@@ -51,6 +51,8 @@ export interface State {
   bl: number;
   /** Confusions entre kana qui se ressemblent, par paire (`pairKey`, ex. « シ|ツ »). */
   mix: Record<string, Mix>;
+  /** Toujours afficher le romaji ; sinon il s'efface des kana bien sus (niveau 3 ou plus). */
+  romaji: boolean;
   /** Horodatage de la dernière sauvegarde (absent sur un appareil qui n'a jamais rien enregistré). */
   at?: number;
   /** Champs d'une version plus récente du jeu : conservés tels quels. */
