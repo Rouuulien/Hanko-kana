@@ -20,7 +20,7 @@ const LOOKALIKE = [
   },
   {
     k: ['さ', 'ち'],
-    hint: `Ce sont des miroirs : le bas de ${ja('さ')} s’ouvre vers la droite, comme un c ; celui de ${ja('ち')} s’arrondit vers la droite, comme un 5.`,
+    hint: `Ce sont des miroirs : le bas de ${ja('さ')} s’ouvre à droite, comme un c ; celui de ${ja('ち')} s’ouvre à gauche, comme un 5.`,
   },
   { k: ['き', 'さ'], hint: `${ja('き')} a deux barres ; ${ja('さ')} n’en a qu’une.` },
   {
@@ -52,7 +52,7 @@ const LOOKALIKE = [
   },
   {
     k: ['ス', 'ヌ'],
-    hint: `Dans ${ja('ヌ')}, le petit trait croise le grand en son milieu ; dans ${ja('ス')}, il part du coude vers le bas à droite.`,
+    hint: `Dans ${ja('ヌ')}, le petit trait croise le grand en son milieu ; dans ${ja('ス')}, il part du grand trait sans le croiser, vers le bas à droite.`,
   },
   {
     k: ['ナ', 'メ'],

@@ -414,5 +414,5 @@ document.addEventListener('keydown', e => {
     }
     return;
   }
-  if (cur().o && /^[1-4]$/.test(e.key)) answer(+e.key - 1); // questions à choix seulement
+  if (cur().o && /^[1-4]$/.test(e.key) && +e.key <= cur().o.length) answer(+e.key - 1); // questions à choix seulement
 });

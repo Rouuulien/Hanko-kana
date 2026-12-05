@@ -21,12 +21,21 @@ test('un piège apparaît pour シ : un sosie parmi les quatre options', async (
   }
 });
 
-test('une erreur sur un sosie est notée et annoncée', async ({ hanko }) => {
-  const page = await ouvrirQuiz(hanko);
-  await poser(hanko, { c: 'シ', type: 'r2k', o: ['シ', 'ツ', 'ミ', 'ノ'] });
+test('une erreur sur un sosie connu est notée et annoncée', async ({ hanko }) => {
+  const page = await ouvrirQuiz(hanko); // leçon de la ligne T : ち est dans la session, さ est appris
+  await poser(hanko, { c: 'さ', type: 'r2k', o: ['さ', 'ち', 'か', 'す'] });
   await page.locator('.opt[data-i="1"]').click();
-  await expect(page.locator('.fb .note')).toContainText('Tu l’as confondu avec ツ : ils iront dans tes duels.');
-  expect(await hanko.run(H => H.S.mix['シ|ツ'].n)).toBe(1);
+  await expect(page.locator('.fb .note')).toContainText('Tu l’as confondu avec ち : ils iront dans tes duels.');
+  expect(await hanko.run(H => H.S.mix['さ|ち'].n)).toBe(1);
+});
+
+test('un sosie jamais vu choisi au hasard n’est pas noté', async ({ hanko }) => {
+  const page = await ouvrirQuiz(hanko); // り : ni appris, ni dans la leçon
+  await poser(hanko, { c: 'い', type: 'k2r', o: ['い', 'り', 'か', 'す'] });
+  await page.locator('.opt[data-i="1"]').click();
+  await expect(page.locator('.fb')).toHaveClass(/\bbad\b/);
+  await expect(page.locator('.fb .note')).not.toContainText('duels');
+  expect(await hanko.run(H => H.S.mix)).toEqual({});
 });
 
 test('une erreur sans rapport n’est pas notée', async ({ hanko }) => {
@@ -97,6 +106,17 @@ test('erreur en duel : les deux lectures, l’aide, la même paire reprise', asy
   const der = await hanko.run(H => H.ses.queue.at(-1));
   expect(der).toMatchObject({ c: Q.c, foe: Q.foe, retry: true });
   expect([...der.o].sort()).toEqual([Q.c, Q.foe].sort());
+});
+
+test('clavier en duel : les touches 3 et 4 ne répondent pas', async ({ hanko }) => {
+  const page = await ouvrirDuels(hanko, AVEC_CONFUSION);
+  await page.locator('[data-act="dstart"]').click();
+  const avant = await hanko.run(H => JSON.stringify(H.S.mix));
+  await page.keyboard.press('3');
+  await page.keyboard.press('4');
+  expect(await hanko.run(H => [H.ses.ans, H.ses.queue.length, JSON.stringify(H.S.mix)])).toEqual([null, 12, avant]);
+  await page.keyboard.press('1');
+  await expect(page.locator('.fb')).toBeVisible();
 });
 
 test('sans paire disponible : bouton désactivé et un exemple', async ({ hanko }) => {

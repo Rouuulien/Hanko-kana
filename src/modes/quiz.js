@@ -180,7 +180,13 @@ function settle(ok, extra) {
   }
   // piège : le kana choisi ressemble au bon → la confusion est retenue pour les duels
   const chosen = !ok && extra && extra.i != null && (Q.type === 'r2k' || Q.type === 'k2r') ? Q.o[extra.i] : null;
-  if (chosen && ui.ses.kind !== 'duel' && lookalikes(Q.c).includes(chosen)) {
+  // seulement un sosie connu (appris ou de la leçon) : un kana jamais vu choisi au hasard n'est pas une confusion
+  if (
+    chosen &&
+    ui.ses.kind !== 'duel' &&
+    lookalikes(Q.c).includes(chosen) &&
+    (S.learned[chosen] || ui.ses.set.has(chosen))
+  ) {
     noteMix(Q.c, chosen, false);
     save();
     tip = `Tu l’as confondu avec <span lang="ja">${chosen}</span> : ils iront dans tes duels.${tip ? '<br>' + tip : ''}`;
