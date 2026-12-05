@@ -1,6 +1,7 @@
 /* ---------- leçons, quiz, tests d'unité et révisions : file de questions, réponses, notation, XP ---------- */
 import { ld } from '../core/progress.js';
 import { canRead, wordsWith } from '../core/reading.js';
+import { lookalikes, noteMix, pairHint } from '../core/duels.js';
 import { IV, dueList, grade } from '../core/srs.js';
 import { S } from '../core/state.js';
 import { ITEMS, LES, UN, unitItems } from '../data/kana.js';
@@ -38,13 +39,21 @@ function pickType(box, c) {
   if (box >= 3) return r < 0.55 ? 'type' : r < 0.8 ? 'r2k' : e;
   return r < 0.45 ? 'k2r' : r < 0.85 ? 'r2k' : e;
 }
+/** Quatre réponses : la bonne, un sosie s'il y en a un (piège : src/data/lookalike.js), et des kana au hasard. */
 function opts(c) {
   const it = ITEMS[c],
+    known = x => ui.ses.set.has(x) || S.learned[x],
     P = Object.values(ITEMS).filter(x => x.s === it.s && x.c !== c && x.r !== it.r);
-  const pref = P.filter(x => ui.ses.set.has(x.c) || S.learned[x.c]);
+  const look = shuffle(lookalikes(c)),
+    trap = look.find(known) || look[0];
+  const pref = P.filter(x => known(x.c));
   const src = shuffle(pref.length >= 3 ? pref : P);
   const seen = new Set(),
     out = [];
+  if (trap) {
+    seen.add(ITEMS[trap].r);
+    out.push(trap);
+  }
   for (const x of src) {
     if (seen.has(x.r)) continue;
     seen.add(x.r);
@@ -163,6 +172,25 @@ function settle(ok, extra) {
         return w.length ? `Retiens-le avec ${wordHTML(pick(w))}` : '';
       })();
   }
+  if (ui.ses.kind === 'duel') {
+    // duel : victoire ou erreur sur la paire ; en cas d'erreur, l'aide de la paire
+    noteMix(Q.c, Q.foe, ok);
+    save();
+    tip = ok ? '' : pairHint(Q.c, Q.foe);
+  }
+  // piège : le kana choisi ressemble au bon → la confusion est retenue pour les duels
+  const chosen = !ok && extra && extra.i != null && (Q.type === 'r2k' || Q.type === 'k2r') ? Q.o[extra.i] : null;
+  // seulement un sosie connu (appris ou de la leçon) : un kana jamais vu choisi au hasard n'est pas une confusion
+  if (
+    chosen &&
+    ui.ses.kind !== 'duel' &&
+    lookalikes(Q.c).includes(chosen) &&
+    (S.learned[chosen] || ui.ses.set.has(chosen))
+  ) {
+    noteMix(Q.c, chosen, false);
+    save();
+    tip = `Tu l’as confondu avec <span lang="ja">${chosen}</span> : ils iront dans tes duels.${tip ? '<br>' + tip : ''}`;
+  }
   ui.ses.ans = Object.assign({ ok, msg, tip }, extra);
   sfx(!ok ? 'bad' : ui.ses.combo >= 3 && ui.ses.combo % 3 === 0 ? 'combo' : 'ok');
   if (!Q.retry) {
@@ -180,7 +208,10 @@ function settle(ok, extra) {
     }
   }
   const again = { type: 'k2r', wtype: 'w2r' }[Q.type] || Q.type; // une question tapée revient en choix
-  if (!ok) ui.ses.queue.push({ c: Q.c, type: again, retry: true });
+  if (!ok)
+    ui.ses.queue.push(
+      Q.foe ? { c: Q.c, foe: Q.foe, type: Q.type, o: [...Q.o], retry: true } : { c: Q.c, type: again, retry: true },
+    );
   render();
 }
 function answer(i) {

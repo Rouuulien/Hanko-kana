@@ -19,6 +19,7 @@ import {
   startTest,
 } from '../modes/quiz.js';
 import { rKey, startRush, stopRush } from '../modes/rush.js';
+import { startDuel } from '../modes/duel.js';
 import { cloud, resetProgress, save, sbDelete, sbLogin, sbSetPw } from '../sync/cloud.js';
 import { deleteLabel } from './account.js';
 import { ui } from './app-state.js';
@@ -68,7 +69,7 @@ app.addEventListener('click', e => {
       render();
       break;
     case 'page': // onglet de la barre, ou mode de l'onglet Entraîner ; état d'interface, non sauvegardé
-      if (id === 'rush' || id === 'brush') {
+      if (id === 'rush' || id === 'brush' || id === 'duel') {
         ui.tab = 'train';
         ui.train = id;
       } else {
@@ -111,6 +112,9 @@ app.addEventListener('click', e => {
       render();
       break;
     }
+    case 'dstart':
+      startDuel();
+      break;
     case 'rstart':
       startRush();
       break;
@@ -410,5 +414,5 @@ document.addEventListener('keydown', e => {
     }
     return;
   }
-  if (cur().o && /^[1-4]$/.test(e.key)) answer(+e.key - 1); // questions à choix seulement
+  if (cur().o && /^[1-4]$/.test(e.key) && +e.key <= cur().o.length) answer(+e.key - 1); // questions à choix seulement
 });

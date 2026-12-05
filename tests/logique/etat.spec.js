@@ -25,6 +25,7 @@ const FRESH = {
   bsc: 'h',
   bn: 10,
   bl: 2,
+  mix: {},
 };
 
 test('la clé de stockage ne change jamais', async ({ hanko }) => {
@@ -88,12 +89,12 @@ const GEN2 = { ...GEN1, draw: false, bsc: 'k', bn: 20 };
 test('ancien format n°1 (avant le dessin) : champs manquants complétés, rien d’écrasé', async ({ hanko }) => {
   await hanko.open({ state: GEN1 });
   const S = await hanko.run(H => H.S);
-  expect(S).toEqual({ ...GEN1, draw: true, bsc: 'h', bn: 10, bl: 2 });
+  expect(S).toEqual({ ...GEN1, draw: true, bsc: 'h', bn: 10, bl: 2, mix: {} });
 });
 
-test('ancien format n°2 (avant les niveaux du Pinceau) : bl ajouté à 2', async ({ hanko }) => {
+test('ancien format n°2 (avant les niveaux du Pinceau) : bl ajouté à 2, mix vide', async ({ hanko }) => {
   await hanko.open({ state: GEN2 });
-  expect(await hanko.run(H => H.S)).toEqual({ ...GEN2, bl: 2 });
+  expect(await hanko.run(H => H.S)).toEqual({ ...GEN2, bl: 2, mix: {} });
 });
 
 test('champs inconnus (sauvegarde d’une version plus récente) : conservés', async ({ hanko }) => {

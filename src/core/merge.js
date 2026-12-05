@@ -72,6 +72,14 @@ function merge(a, b) {
   for (const [k, v] of Object.entries(n.best || {})) {
     if (beats(k, v, r.best[k])) r.best[k] = v;
   }
+  // confusions : union ; paire connue des deux côtés → l'entrée la plus récente (une paire sortie reste à n = 0)
+  r.mix = {};
+  for (const m of [o.mix, n.mix])
+    for (const [k, v] of Object.entries(m || {})) {
+      if (!v || typeof v !== 'object') continue;
+      const p = r.mix[k];
+      if (!p || (v.at || 0) >= (p.at || 0)) r.mix[k] = v;
+    }
   const sr = mergeRun(a, b);
   if (sr) Object.assign(r, sr);
   r.xp = Math.max(a.xp || 0, b.xp || 0);

@@ -17,6 +17,13 @@ export interface Best {
   kpm?: number;
 }
 
+/** Une paire de kana confondus : erreurs `n`, victoires en duel d'affilée `w`, dernière mise à jour `at`. */
+export interface Mix {
+  n: number;
+  w: number;
+  at: number;
+}
+
 /** La progression sauvegardée (localStorage `hanko-kana-v1`, Supabase `progress.data`, compte Claude). */
 export interface State {
   learned: Record<string, Learned>;
@@ -42,6 +49,8 @@ export interface State {
   bsc: string;
   bn: number;
   bl: number;
+  /** Confusions entre kana qui se ressemblent, par paire (`pairKey`, ex. « シ|ツ »). */
+  mix: Record<string, Mix>;
   /** Horodatage de la dernière sauvegarde (absent sur un appareil qui n'a jamais rien enregistré). */
   at?: number;
   /** Champs d'une version plus récente du jeu : conservés tels quels. */

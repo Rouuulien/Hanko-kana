@@ -193,3 +193,23 @@ test('échec envoyé en ligne (appli mise en arrière-plan) puis « J’avais ju
     assert.equal(r.due, corrige.due);
   }
 });
+
+test('confusions (mix) : union, l’entrée la plus récente l’emporte, une paire sortie ne revient pas', () => {
+  const a = { learned: {}, mix: { 'シ|ツ': { n: 0, w: 0, at: T0 }, 'ぬ|め': { n: 2, w: 0, at: T0 } }, at: T0 };
+  const b = {
+    learned: {},
+    mix: { 'シ|ツ': { n: 3, w: 1, at: T0 - HOUR }, 'ソ|ン': { n: 1, w: 0, at: T0 - DAY } },
+    at: T0 + HOUR,
+  };
+  assert.deepEqual(merge(a, b).mix, {
+    'シ|ツ': { n: 0, w: 0, at: T0 },
+    'ぬ|め': { n: 2, w: 0, at: T0 },
+    'ソ|ン': { n: 1, w: 0, at: T0 - DAY },
+  });
+});
+
+test('confusions : vieil appareil sans mix, entrée abîmée ignorée', () => {
+  const a = { learned: {}, mix: { 'シ|ツ': { n: 1, w: 0, at: T0 }, 'ぬ|め': null }, at: T0 };
+  assert.deepEqual(merge(a, { learned: {}, at: T0 + HOUR }).mix, { 'シ|ツ': { n: 1, w: 0, at: T0 } });
+  assert.deepEqual(merge({ learned: {}, mix: { 'ソ|ン': { n: 1, w: 0 } } }, a).mix['ソ|ン'], { n: 1, w: 0 });
+});

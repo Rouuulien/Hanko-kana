@@ -11,6 +11,7 @@ import { choiceReading, readingChoices } from '../core/wordquiz.js';
 import { KS, canDraw } from '../draw/strokes.js';
 import { modelSVG } from '../draw/svg.js';
 import { brushSetupV } from '../modes/brush.js';
+import { duelSetupV } from '../modes/duel.js';
 import { cur, opts } from '../modes/quiz.js';
 import { rushSetupV } from '../modes/rush.js';
 import { cloud, cloudText } from '../sync/cloud.js';
@@ -101,11 +102,11 @@ function pathV() {
   const nx = nextLesson();
   return `<section class="band"><div class="wrap"><h1 class="tabt">Parcours</h1>${UNITS.map(u => unitV(u, nx)).join('')}</div></section>`;
 }
-/** Onglet Entraîner : Rafale ou Pinceau (choix dans `ui.train`, non sauvegardé). */
+/** Onglet Entraîner : Rafale, Pinceau ou Duels (choix dans `ui.train`, non sauvegardé). */
 function trainV() {
   const t = ui.train;
-  return `<section class="band"><div class="wrap"><h1 class="tabt">Entraîner</h1><nav class="seg" aria-label="Modes"><button data-act="page" data-id="rush" aria-pressed="${t === 'rush'}">Rafale</button><button data-act="page" data-id="brush" aria-pressed="${t === 'brush'}">Pinceau</button></nav>
-  ${t === 'brush' ? brushSetupV() : rushSetupV()}</div></section>`;
+  return `<section class="band"><div class="wrap"><h1 class="tabt">Entraîner</h1><nav class="seg" aria-label="Modes"><button data-act="page" data-id="rush" aria-pressed="${t === 'rush'}">Rafale</button><button data-act="page" data-id="brush" aria-pressed="${t === 'brush'}">Pinceau</button><button data-act="page" data-id="duel" aria-pressed="${t === 'duel'}">Duels</button></nav>
+  ${t === 'brush' ? brushSetupV() : t === 'duel' ? duelSetupV() : rushSetupV()}</div></section>`;
 }
 
 const XS = [0, 52, 72, 52, 0, -52, -72, -52];
@@ -245,15 +246,18 @@ function quizV() {
   else if (!w && Q.type !== 'type' && Q.type !== 'draw' && !Q.o) Q.o = opts(Q.c);
   const base = ui.ses.kind === 'lesson' ? 30 : 0,
     pct = base + Math.round(((ui.ses.i + (A ? 1 : 0)) / ui.ses.queue.length) * (100 - base));
-  const ask = {
-    k2r: 'Comment se lit ce kana ?',
-    r2k: 'Quel kana se lit ainsi ?',
-    ear: 'Quel kana entends-tu ?',
-    type: 'Écris sa lecture en romaji',
-    draw: 'Dessine ce kana',
-    w2r: 'Comment se lit ce mot ?',
-    wtype: 'Écris sa lecture',
-  }[Q.type];
+  const duel = ui.ses.kind === 'duel';
+  const ask =
+    (duel && { r2k: 'Duel · lequel se lit ainsi ?', k2r: 'Duel · comment se lit-il ?' }[Q.type]) ||
+    {
+      k2r: 'Comment se lit ce kana ?',
+      r2k: 'Quel kana se lit ainsi ?',
+      ear: 'Quel kana entends-tu ?',
+      type: 'Écris sa lecture en romaji',
+      draw: 'Dessine ce kana',
+      w2r: 'Comment se lit ce mot ?',
+      wtype: 'Écris sa lecture',
+    }[Q.type];
   const pr =
     Q.type === 'draw'
       ? `<div class="bprompt"><span class="pr">${it.r}</span>${lineCue(it.c) ? `<span class="bcount">${lineCue(it.c)}</span>` : ''}</div>`
@@ -276,11 +280,13 @@ function quizV() {
   const note =
     Q.type === 'draw' && A
       ? A.tip || ''
-      : A && !A.ok
-        ? `Réponse : <span lang="ja">${it.c}</span> = ${it.r}${it.al.length && Q.type === 'type' ? ' (ou ' + it.al.join(', ') + ')' : ''}${A.tip ? '<br>' + A.tip : ''}`
-        : A && Q.type === 'ear'
-          ? `<span lang="ja">${it.c}</span> = ${it.r}`
-          : '';
+      : A && !A.ok && duel
+        ? `<span lang="ja">${Q.c}</span> = ${it.r} · <span lang="ja">${Q.foe}</span> = ${ITEMS[Q.foe].r}${A.tip ? '<br>' + A.tip : ''}`
+        : A && !A.ok
+          ? `Réponse : <span lang="ja">${it.c}</span> = ${it.r}${it.al.length && Q.type === 'type' ? ' (ou ' + it.al.join(', ') + ')' : ''}${A.tip ? '<br>' + A.tip : ''}`
+          : A && Q.type === 'ear'
+            ? `<span lang="ja">${it.c}</span> = ${it.r}`
+            : '';
   const draw = Q.type === 'draw';
   const fb = A
     ? `<div class="fb ${A.ok ? 'ok' : 'bad'}${draw ? ' draw' : ''}"><div class="fb-in"><div class="fb-m"><div class="msg"><b>${A.msg}</b>${note ? `<span class="note">${note}</span>` : ''}${draw && !A.ok && !A.self ? `<button class="link qself" data-act="qself">J’avais juste</button>` : ''}</div></div><button class="btn ${A.ok ? 'ac' : 'gh'}" data-act="next" id="nb">Continuer</button></div></div>`
@@ -309,7 +315,9 @@ function resV() {
           : 'Encore un effort'
         : k === 'review'
           ? 'Révision terminée'
-          : 'Entraînement terminé';
+          : k === 'duel'
+            ? 'Duels terminés'
+            : 'Entraînement terminé';
   const sub =
     k === 'test' && !ui.ses.pass
       ? `Il faut 80 % pour valider le test. Tu as ${pc} %.`
@@ -326,7 +334,9 @@ function resV() {
     talk = ws.length
       ? `Ces kana apparaissent dans ${wordHTML(pick(ws))}<br>Encore quelques leçons et tu pourras le lire.`
       : `Ces kana sont rares dans les mots courants, mais tu les croiseras.`;
-  } else
+  } else if (k === 'duel')
+    talk = miss.length ? 'Ces paires reviendront dans tes prochains duels.' : 'Sans faute, bravo !';
+  else
     talk = ui.ses.pass
       ? miss.length
         ? 'Revois les kana ci-dessus, ils reviendront bientôt dans tes révisions.'
@@ -339,7 +349,7 @@ function resV() {
   <div class="rfigs"><div class="fig1"><b>${pc} %</b><span>du premier coup</span></div><div class="fig1"><b>×${ui.ses.best}</b><span>meilleure série</span></div><div class="fig1"><b>+${ui.ses.xp}</b><span>XP</span></div></div>
   ${miss.length ? `<div class="gmiss"><p>À retravailler</p><div class="mrow">${miss.map(c => `<button class="mk" data-act="say" data-t="${c}"><span lang="ja">${c}</span><small>${ITEMS[c] ? ITEMS[c].r : WORD[c].r}</small></button>`).join('')}</div></div>` : ''}
   <p class="lead">${talk}</p>
-  <div class="gacts">${nl ? `<button class="btn ac" data-act="lesson" data-id="${nl.id}">Leçon suivante</button>` : ''}${k === 'test' && !ui.ses.pass ? `<button class="btn ac" data-act="test" data-id="${ui.ses.id}">Retenter</button>` : ''}<button class="btn gh" data-act="home">Retour</button></div></div>`;
+  <div class="gacts">${nl ? `<button class="btn ac" data-act="lesson" data-id="${nl.id}">Leçon suivante</button>` : ''}${k === 'test' && !ui.ses.pass ? `<button class="btn ac" data-act="test" data-id="${ui.ses.id}">Retenter</button>` : ''}${k === 'duel' ? '<button class="btn ac" data-act="dstart">Rejouer</button>' : ''}<button class="btn gh" data-act="home">Retour</button></div></div>`;
 }
 
 function setV() {
