@@ -43,6 +43,21 @@ for (const scheme of ['light', 'dark'])
   });
 
 for (const scheme of ['light', 'dark'])
+  test(`carte d’un kana lisible (${scheme})`, async ({ hanko }) => {
+    await hanko.page.emulateMedia({ colorScheme: scheme });
+    const page = (await hanko.open({ state: REAL })).page;
+    await ouvrir(page, 'sheet');
+    await page.locator('.cell[data-t="さ"]').click({ button: 'right' });
+    await page.waitForTimeout(100);
+    await page.evaluate(() => document.getAnimations().forEach(a => a.finish()));
+    const bas = { kana: await releve(page) };
+    await page.locator('.kc-pager button[data-p="1"]').click();
+    await page.waitForTimeout(600);
+    bas.memo = await releve(page);
+    expect(Object.fromEntries(Object.entries(bas).filter(([, v]) => v.length))).toEqual({});
+  });
+
+for (const scheme of ['light', 'dark'])
   test(`fiche lisible (${scheme})`, async ({ hanko }) => {
     await hanko.page.emulateMedia({ colorScheme: scheme });
     const page = (await hanko.open({ state: REAL })).page;

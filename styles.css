@@ -2561,6 +2561,90 @@ textarea {
   font-size: 28px;
   color: var(--mut);
 }
+/* page « Mémo » : suggestion, phrase du joueur, sosies */
+.kc-cap {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--mut);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.kc-mn {
+  display: grid;
+  gap: 14px;
+}
+.kc-mn p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.kc-mn p + p {
+  margin-top: 6px;
+}
+.kc-mine p {
+  font-weight: 500;
+}
+.kc-mn textarea {
+  width: 100%;
+  min-height: 76px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 16px/1.5 var(--f-ui);
+  resize: none;
+}
+.kc-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 6px;
+}
+.kc-row[hidden] {
+  display: none;
+}
+.kc-row .n {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--mut);
+}
+.kc-msg {
+  margin: 0;
+  font-size: 14px;
+  color: var(--mut);
+}
+.kc-msg:empty {
+  display: none;
+}
+.kc-lk {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.kc-lks .kc-lk:first-of-type {
+  border-top: 0;
+  padding-top: 4px;
+}
+.kc-lk .dk {
+  flex-shrink: 0;
+  white-space: nowrap;
+  font: 400 26px/1.1 var(--f-kana);
+}
+.kc-lk .dk i {
+  margin: 0 6px;
+  font-style: normal;
+  color: var(--mut);
+}
+.kc-lk p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+}
 @media (max-height: 600px) {
   .kc-k {
     font-size: 64px;

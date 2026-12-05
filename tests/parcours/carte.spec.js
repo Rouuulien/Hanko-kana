@@ -235,3 +235,68 @@ test('katakana : l’astuce « En hiragana »', async ({ hanko }) => {
   const page = await ouvrirCarte(hanko, 'カ', { script: 'k' });
   await expect(carte(page).locator('.kc-pg').first()).toContainText('En hiragana');
 });
+
+/* ---------- page « Mémo » ---------- */
+async function memo(hanko, c, opts) {
+  const page = await ouvrirCarte(hanko, c, opts);
+  await carte(page).locator('.kc-pager button[data-p="1"]').click();
+  await finir(page);
+  return page;
+}
+const mn = page => carte(page).locator('#kc-mn');
+
+test('Mémo : la suggestion, un champ prêt, Enregistrer au premier toucher', async ({ hanko }) => {
+  const page = await memo(hanko, 'さ');
+  await expect(mn(page)).toContainText('La suggestion');
+  await expect(mn(page)).toContainText('sabre');
+  const champ = mn(page).locator('textarea');
+  await expect(champ).toHaveValue('');
+  await expect(champ).toHaveAttribute('placeholder', 'Écris ce que ce kana t’évoque…');
+  await expect(mn(page).getByRole('button', { name: 'Enregistrer' })).toBeHidden();
+  await champ.focus();
+  await expect(mn(page).getByRole('button', { name: 'Enregistrer' })).toBeVisible();
+  await expect(mn(page)).toContainText('0 / 200');
+});
+
+test('Mémo : enregistrer, recharger, retrouver sa phrase ; puis l’effacer', async ({ hanko }) => {
+  let page = await memo(hanko, 'さ');
+  await mn(page).locator('textarea').fill('Une scie qui coupe le sable.');
+  await mn(page).getByRole('button', { name: 'Enregistrer' }).click();
+  await expect(carte(page).getByRole('status')).toHaveText('Ta phrase est enregistrée.');
+  expect(await hanko.run(H => H.S.memo['さ'].t)).toBe('Une scie qui coupe le sable.');
+  await page.reload();
+  await page.waitForFunction(() => !!globalThis.__hanko);
+  await page.locator('.tabbar [data-act="page"][data-id="sheet"]').click();
+  await appuiLong(page, 'さ');
+  await finir(page);
+  await carte(page).locator('.kc-pager button[data-p="1"]').click();
+  await expect(mn(page)).toContainText('Une scie qui coupe le sable.');
+  await expect(mn(page).getByRole('button', { name: 'Modifier' })).toBeVisible();
+  await mn(page).getByRole('button', { name: 'Effacer' }).click();
+  await expect(carte(page).getByRole('status')).toHaveText('Ta phrase est effacée.');
+  expect(await hanko.run(H => H.S.memo['さ'].t)).toBe('');
+  await expect(mn(page).locator('textarea')).toHaveValue('');
+});
+
+test('Mémo : une phrase avec du HTML s’affiche comme du texte', async ({ hanko }) => {
+  const page = await memo(hanko, 'さ');
+  const x = '<img src=x onerror=alert(1)>';
+  await mn(page).locator('textarea').fill(x);
+  await mn(page).getByRole('button', { name: 'Enregistrer' }).click();
+  await expect(mn(page).locator('.kc-mine p')).toHaveText(x);
+  await expect(carte(page).locator('img')).toHaveCount(0);
+});
+
+test('Mémo : les sosies, seulement quand il y en a', async ({ hanko }) => {
+  let page = await memo(hanko, 'さ');
+  await expect(carte(page).locator('.kc-lks')).toContainText('Pour ne pas confondre');
+  await expect(carte(page).locator('.kc-lk')).toHaveCount(2);
+  page = await memo(hanko, 'か');
+  await expect(carte(page).locator('.kc-lk')).toHaveCount(0);
+});
+
+test('Mémo : un son voisé renvoie au kana de base', async ({ hanko }) => {
+  const page = await memo(hanko, 'が');
+  await expect(mn(page)).toContainText('avec deux petits traits');
+  await expect(mn(page)).toContainText('Pour か');
+});

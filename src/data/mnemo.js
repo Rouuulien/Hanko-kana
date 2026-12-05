@@ -108,12 +108,19 @@ const MNEMO = {
 const DAKUTEN = '゙',
   HANDAKUTEN = '゚';
 
+/** Espaces insécables à l'intérieur des guillemets : « ne reste jamais seul en fin de ligne. @param {string} s */
+const nb = s => s.replace(/« /g, '«\u00a0').replace(/ »/g, '\u00a0»');
+
 /**
  * Phrase(s) pour retenir un kana, en paragraphes HTML : la phrase d'un kana de base ; pour un son voisé,
  * une combinaison ou un son étranger, comment il se forme, puis la phrase du kana de base qu'il contient.
  * @param {string} c @returns {string[]}
  */
 function suggestion(c) {
+  return lines(c).map(nb);
+}
+/** @param {string} c @returns {string[]} */
+function lines(c) {
   if (MNEMO[c]) return [MNEMO[c]];
   const it = ITEMS[c];
   if (!it) return [];

@@ -4,10 +4,12 @@
    Elle vit hors de #app : un réaffichage de l'écran (synchronisation reçue) ne la ferme pas. Sa case reste vide
    grâce à ui.card, que le Tableau lit (src/ui/views.js). Valeurs du mouvement : maquette validée par Julien,
    voir docs/superpowers/specs/2026-12-05-carte-kana-design.md. */
+import { MEMO_MAX, setMemo } from '../core/memo.js';
 import { TXT } from '../data/carte.js';
 import { KS, loadKS } from '../draw/strokes.js';
+import { save } from '../sync/cloud.js';
 import { ui } from './app-state.js';
-import { cardHTML, strokeTools, strokesHTML } from './kanacard-view.js';
+import { cardHTML, memoHTML, strokeTools, strokesHTML } from './kanacard-view.js';
 import { say } from './voice.js';
 
 const HOLD = 450, // appui long (ms)
@@ -111,6 +113,8 @@ function wire(kc) {
     const b = /** @type {HTMLElement | null} */ (e.target.closest('[data-ka]'));
     if (b && ACTS[b.dataset.ka]) ACTS[b.dataset.ka](b);
   });
+  kc.addEventListener('focusin', e => e.target.id === 'kc-mt' && showSave());
+  kc.addEventListener('input', e => e.target.id === 'kc-mt' && showSave());
   const pg = kc.querySelector('.kc-pages'),
     tabs = kc.querySelectorAll('.kc-pager button');
   pg.addEventListener(
@@ -188,6 +192,33 @@ function freePad(box) {
   cv.addEventListener('pointercancel', up);
   return () => x.clearRect(0, 0, r.width, r.height);
 }
+/** Réaffiche les phrases de la page « Mémo » (seules les actions de la carte le font : une synchronisation
+ *  ne remplace pas une phrase en cours d'écriture). @param {boolean} edit */
+function memo(edit) {
+  const box = D?.kc.querySelector('#kc-mn');
+  if (!box) return;
+  box.innerHTML = memoHTML(ui.card.c, edit);
+  if (edit) /** @type {HTMLTextAreaElement} */ (box.querySelector('#kc-mt')).focus({ preventScroll: true });
+}
+/** Champ de phrase touché ou modifié : Enregistrer et le compteur apparaissent. */
+function showSave() {
+  const t = /** @type {HTMLTextAreaElement | null} */ (D?.kc.querySelector('#kc-mt')),
+    row = D?.kc.querySelector('#kc-mrow');
+  if (!t || !row) return;
+  row.hidden = false;
+  D.kc.querySelector('#kc-mc').textContent = TXT.count(t.value.length, MEMO_MAX);
+}
+/** Enregistre la phrase du joueur (vide : effacée) et le dit dans la carte. @param {string} text */
+function keep(text) {
+  const t = setMemo(ui.card.c, text);
+  save();
+  memo(false);
+  D.kc.querySelector('#kc-msg').textContent = t ? TXT.saved : TXT.deleted;
+}
+ACTS.medit = () => memo(true);
+ACTS.mcancel = () => memo(false);
+ACTS.msave = () => keep(/** @type {HTMLTextAreaElement} */ (D.kc.querySelector('#kc-mt')).value);
+ACTS.mdel = () => keep('');
 ACTS.close = () => closeCard();
 ACTS.say = () => say(ui.card.c);
 ACTS.replay = () => strokes(false);
