@@ -731,8 +731,14 @@ button {
 .rh.peek {
   visibility: visible;
   opacity: 1;
-  color: var(--ac-ink);
   transition: opacity 0.2s;
+}
+/* lecture montrée : vermillon sur les cartes de mots, en gras (couleur de la case) sur le vert du Tableau */
+.wd .rh.peek {
+  color: var(--ac-ink);
+}
+.cell .rh.peek {
+  font-weight: 700;
 }
 @media (prefers-reduced-motion: reduce) {
   .rh.peek {

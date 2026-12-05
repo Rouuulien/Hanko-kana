@@ -28,10 +28,10 @@ import { app, render } from './render.js';
 import { resetLabel } from './views.js';
 import { muteBtn, sfx } from './sounds.js';
 import { say } from './voice.js';
-/** Met à jour les libellés des boutons à confirmation présents à l'écran (armement et désarmement),
- *  sans réafficher la page, ce qui effacerait une saisie en cours (code de secours, mot de passe). */
 /** Minuteurs des lectures montrées au toucher (romaji caché). @type {WeakMap<Element, number>} */
 const peeks = new WeakMap();
+/** Met à jour les libellés des boutons à confirmation présents à l'écran (armement et désarmement),
+ *  sans réafficher la page, ce qui effacerait une saisie en cours (code de secours, mot de passe). */
 function relabel() {
   const r = document.querySelector('[data-act="reset"]'),
     d = document.querySelector('[data-act="delacc"]');

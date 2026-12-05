@@ -38,8 +38,9 @@ import { K2H, esc, pick } from '../util.js';
 import { CREDITS } from '../data/credits.js';
 /** Libellé du bouton d'effacement de la progression (deux clics : armer, puis confirmer). */
 const resetLabel = () => (ui.armed ? 'Confirmer : tout effacer' : 'Effacer ma progression');
-/** Mot cité dans un texte ; son romaji s'efface quand tous ses kana sont bien sus. */
-const wordHTML = w => `<span class="w" lang="ja">${w.j}</span> (${hideRomaji(w.t) ? '' : w.r + ', '}« ${w.f} »)`;
+/** Mot cité dans un texte ; son romaji s'efface quand tous ses kana sont bien sus, sauf `keep` (correction d'une erreur). */
+const wordHTML = (w, keep = false) =>
+  `<span class="w" lang="ja">${w.j}</span> (${!keep && hideRomaji(w.t) ? '' : w.r + ', '}« ${w.f} »)`;
 /** Série de jours en toutes lettres (rien tant qu'elle est à zéro). */
 const streakText = () => {
   const n = streak();
@@ -170,7 +171,7 @@ function wordsV() {
   const r = WORDS.filter(w => canRead(w)),
     l = WORDS.filter(w => !canRead(w));
   const card = (w, ok) =>
-    `<button class="wd ${ok ? '' : 'locked'}" data-act="say" data-t="${w.j}"><span class="j" lang="ja">${w.j}</span><span class="r${hideRomaji(w.t) ? ' rh' : ''}">${w.r}</span><span class="f">${w.f}</span></button>`;
+    `<button class="wd ${ok ? '' : 'locked'}" data-act="say" data-t="${w.j}" aria-label="${w.j}, ${w.r}, ${w.f}"><span class="j" lang="ja">${w.j}</span><span class="r${hideRomaji(w.t) ? ' rh' : ''}">${w.r}</span><span class="f">${w.f}</span></button>`;
   return `<div class="words"><p class="lead">${r.length ? `Tu peux lire <b>${r.length} mots</b>. Les autres se dévoileront au fil des leçons.` : `Aucun mot lisible pour l’instant. Après les voyelles, tu liras déjà <span class="w" lang="ja">あい</span> !`}</p>
   <p class="mut wlong">Voyelles longues : un «&nbsp;ou&nbsp;» après un son en «&nbsp;o&nbsp;», ou le trait <span lang="ja">ー</span>, allonge la voyelle. <span lang="ja">ぎんこう</span> (ginkou) se dit «&nbsp;ginkō&nbsp;», <span lang="ja">コーヒー</span> «&nbsp;kōhī&nbsp;».</p>
   <div class="wgrid">${r.map(w => card(w, true)).join('')}${l.map(w => card(w, false)).join('')}</div></div>`;

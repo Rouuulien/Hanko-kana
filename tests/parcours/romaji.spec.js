@@ -39,6 +39,7 @@ test('Mots : あい sans romaji, traduction visible ; un mot avec き garde son 
   const ai = page.locator('.wd[data-t="あい"]');
   await expect(ai.locator('.r')).toBeHidden();
   await expect(ai.locator('.f')).toBeVisible();
+  await expect(ai).toHaveAttribute('aria-label', 'あい, ai, amour'); // lecteur d'écran : la lecture reste
   const avecKi = await hanko.run(H => H.WORDS.find(w => w.t.includes('き') && H.canRead(w)).j);
   await expect(page.locator(`.wd[data-t="${avecKi}"] .r`)).toBeVisible();
 });
@@ -74,4 +75,16 @@ test('quiz inchangé : la question r2k sur か affiche toujours « ka »', async
     H.render();
   });
   await expect(page.locator('.prompt .pr')).toHaveText('ka');
+});
+
+test('correction d’une erreur : le mot cité garde son romaji', async ({ hanko }) => {
+  const page = await ouvrirQuiz(hanko);
+  await hanko.run(H => {
+    for (const L of Object.values(H.S.learned)) L.box = 4; // tous les kana appris sont bien sus
+    H.ses.queue[H.ses.i] = { c: 'か', type: 'k2r', o: ['か', 'さ', 'す', 'そ'] };
+    H.render();
+  });
+  await page.locator('.opt[data-i="1"]').click();
+  await expect(page.locator('.fb .note')).toContainText('Retiens-le avec');
+  await expect(page.locator('.fb .note')).toHaveText(/Retiens-le avec \S+ \([a-z]+, « /);
 });
