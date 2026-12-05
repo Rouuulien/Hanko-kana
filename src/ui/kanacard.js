@@ -1,0 +1,298 @@
+/* ---------- carte d'un kana : appui long sur une case du Tableau ----------
+   La carte sort de sa case (même taille, même kana), grandit à échelle égale en prenant sa forme de carte et se
+   retourne pendant le vol ; elle se feuillette (« Le kana », « Mémo ») et revient dans sa case à la fermeture.
+   Elle vit hors de #app : un réaffichage de l'écran (synchronisation reçue) ne la ferme pas. Sa case reste vide
+   grâce à ui.card, que le Tableau lit (src/ui/views.js). Valeurs du mouvement : maquette validée par Julien,
+   voir docs/superpowers/specs/2026-12-05-carte-kana-design.md. */
+import { TXT } from '../data/carte.js';
+import { ui } from './app-state.js';
+import { cardHTML } from './kanacard-view.js';
+
+const HOLD = 450, // appui long (ms)
+  PREP = 120, // la carte est construite pendant l'appui, jamais au moment de partir
+  SLOP = 10; // déplacement (px) au-delà duquel l'appui est un défilement
+const RM = matchMedia('(prefers-reduced-motion: reduce)');
+/** Éléments de la carte en cours : { kc, veil, inn, front, recto }, ou null. */
+let D = null;
+/** Vrai juste après une ouverture par appui long : le clic qui suit le relâchement ne joue pas le son. */
+let swallow = false;
+/** Actions des boutons de la carte (`data-ka`), complétées par les pages. @type {Record<string, (b: HTMLElement) => void>} */
+const ACTS = {};
+
+/** Ressort amorti (z < 1 : léger dépassement), échantillonné pour `linear()` ; courbe de repli sinon. */
+function spring(z, fallback) {
+  if (!window.CSS?.supports?.('transition-timing-function', 'linear(0, 1)')) return fallback;
+  const w = 5.5 / z,
+    wd = w * Math.sqrt(1 - z * z),
+    pts = [];
+  for (let i = 0; i <= 60; i++) {
+    const t = i / 60;
+    pts.push(
+      i === 60 ? 1 : +(1 - Math.exp(-z * w * t) * (Math.cos(wd * t) + ((z * w) / wd) * Math.sin(wd * t))).toFixed(4),
+    );
+  }
+  return `linear(${pts.join(',')})`;
+}
+const E_FLY = spring(0.86, 'cubic-bezier(.2,.9,.3,1)'),
+  E_FLIP = spring(0.78, 'cubic-bezier(.5,0,.25,1)'),
+  E_BACK = 'cubic-bezier(.45,0,.2,1)';
+const FULL = 'inset(0px 0px 0px 0px round 22px)';
+/** Retournement avec soulèvement à mi-course. @param {number[]} d angles de départ, milieu, arrivée */
+const FLIP = d => [
+  { transform: `translateZ(0px) rotateY(${d[0]}deg)` },
+  { transform: `translateZ(60px) rotateY(${d[1]}deg)` },
+  { transform: `translateZ(0px) rotateY(${d[2]}deg)` },
+];
+
+/** Case du Tableau affichée pour ce kana (l'élément change à chaque réaffichage). @param {string} c */
+const cellOf = c => /** @type {HTMLElement | null} */ (document.querySelector(`#app .cell[data-t="${c}"]`));
+
+/** Carte posée exactement sur la case : transformation de départ (ou d'arrivée), découpe du recto, échelle du recto.
+ *  @param {HTMLElement} cell @param {HTMLElement} kc */
+function onCell(cell, kc) {
+  const keep = kc.style.transform;
+  kc.style.transform = 'none';
+  const R = kc.getBoundingClientRect();
+  kc.style.transform = keep;
+  const r = cell.getBoundingClientRect(),
+    s = r.width / R.width,
+    k = r.width / cell.offsetWidth,
+    rad = parseFloat(getComputedStyle(cell).borderTopLeftRadius) || 12,
+    cut = (R.height - r.height / s) / 2;
+  return {
+    tf: `translate(${r.left + r.width / 2 - (R.left + R.width / 2)}px,${r.top + r.height / 2 - (R.top + R.height / 2)}px) scale(${s})`,
+    clip: `inset(${cut}px 0px ${cut}px 0px round ${(rad * k) / s}px)`,
+    recto: `scale(${k / s})`,
+  };
+}
+
+/** Construit la carte, invisible, pendant l'appui. @param {string} c @param {HTMLElement} cell */
+function prepare(c, cell) {
+  if (ui.card) return;
+  const kc = document.createElement('div');
+  kc.className = 'kc';
+  kc.style.visibility = 'hidden';
+  kc.setAttribute('role', 'dialog');
+  kc.setAttribute('aria-modal', 'true');
+  kc.setAttribute('aria-label', TXT.title(c));
+  const w = cell.offsetWidth,
+    h = cell.offsetHeight,
+    box = (cell.className.match(/\bb(\d)\b/) || [])[1] || '0';
+  kc.innerHTML = `<div class="kc-in"><div class="kc-face kc-front" style="background:${getComputedStyle(cell).backgroundColor}"><div class="recto cell b${box}" aria-hidden="true" style="width:${w}px;height:${h}px;margin:${-h / 2}px 0 0 ${-w / 2}px">${cell.innerHTML}</div></div><div class="kc-face kc-back">${cardHTML(c)}</div></div>`;
+  document.body.append(kc);
+  D = {
+    kc,
+    veil: null,
+    inn: kc.querySelector('.kc-in'),
+    front: kc.querySelector('.kc-front'),
+    recto: kc.querySelector('.recto'),
+  };
+  ui.card = { c, state: 'ready' };
+  wire(kc);
+}
+/** Jette une carte préparée qui n'est pas sortie (doigt relâché ou parti). */
+function discard() {
+  if (ui.card?.state !== 'ready') return;
+  D.kc.remove();
+  D = null;
+  ui.card = null;
+}
+
+/** Écouteurs de la carte : boutons, pages, barre du haut à glisser vers le bas. @param {HTMLElement} kc */
+function wire(kc) {
+  kc.addEventListener('click', e => {
+    const b = /** @type {HTMLElement | null} */ (e.target.closest('[data-ka]'));
+    if (b && ACTS[b.dataset.ka]) ACTS[b.dataset.ka](b);
+  });
+  const pg = kc.querySelector('.kc-pages'),
+    tabs = kc.querySelectorAll('.kc-pager button');
+  pg.addEventListener(
+    'scroll',
+    () => {
+      const i = Math.round(pg.scrollLeft / pg.clientWidth);
+      tabs.forEach((t, j) => t.classList.toggle('on', i === j));
+    },
+    { passive: true },
+  );
+  // barre du haut glissée vers le bas : la carte suit le doigt ; au-delà de 90 px elle se ferme
+  const top = kc.querySelector('.kc-top');
+  let y0 = null;
+  top.addEventListener('pointerdown', e => {
+    if (e.target.closest('.x')) return;
+    y0 = e.clientY;
+    top.setPointerCapture(e.pointerId);
+  });
+  top.addEventListener('pointermove', e => {
+    if (y0 != null) kc.style.transform = `translateY(${Math.max(0, e.clientY - y0)}px)`;
+  });
+  const up = e => {
+    if (y0 == null) return;
+    const dy = e.clientY - y0;
+    y0 = null;
+    if (dy > 90) return closeCard();
+    const f = kc.style.transform;
+    kc.style.transform = '';
+    if (f && !RM.matches) kc.animate([{ transform: f }, { transform: 'none' }], { duration: 260, easing: E_FLY });
+  };
+  top.addEventListener('pointerup', up);
+  top.addEventListener('pointercancel', up);
+}
+ACTS.close = () => closeCard();
+ACTS.page = b => {
+  const pg = D.kc.querySelector('.kc-pages');
+  pg.scrollTo({ left: +b.dataset.p * pg.clientWidth, behavior: RM.matches ? 'auto' : 'smooth' });
+};
+
+/** Clavier pendant que la carte est ouverte : Échap ferme, Tab reste dans la carte. @param {KeyboardEvent} e */
+function onKey(e) {
+  if (!D) return;
+  if (e.key === 'Escape') {
+    e.preventDefault();
+    closeCard();
+  } else if (e.key === 'Tab') {
+    const f = [...D.kc.querySelectorAll('button, textarea, canvas[tabindex]')].filter(x => x.offsetParent);
+    if (!f.length) return;
+    const i = f.indexOf(document.activeElement),
+      n = e.shiftKey ? (i <= 0 ? f.length - 1 : i - 1) : i < 0 || i === f.length - 1 ? 0 : i + 1;
+    e.preventDefault();
+    f[n].focus();
+  }
+}
+
+/** Ouvre la carte d'un kana affiché dans le Tableau. Sans effet si une autre carte est ouverte ou se ferme.
+ *  @param {string} c */
+function openCard(c) {
+  if (ui.card && (ui.card.c !== c || ui.card.state !== 'ready')) return;
+  const cell = cellOf(c);
+  if (!cell) return discard();
+  if (!ui.card) prepare(c, cell);
+  ui.card.state = 'open';
+  const { kc, inn, front, recto } = D;
+  const veil = document.createElement('div');
+  veil.className = 'veil';
+  veil.addEventListener('click', closeCard);
+  kc.before(veil);
+  D.veil = veil;
+  const g = RM.matches ? null : onCell(cell, kc);
+  kc.style.visibility = '';
+  cell.classList.add('out');
+  cell.classList.remove('hold');
+  document.getElementById('app').inert = true;
+  inn.style.transform = 'rotateY(180deg)';
+  requestAnimationFrame(() => veil.classList.add('on'));
+  if (RM.matches) kc.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200 });
+  else {
+    recto.style.transform = g.recto;
+    kc.animate([{ transform: g.tf }, { transform: 'none' }], { duration: 620, easing: E_FLY });
+    front.animate([{ clipPath: g.clip }, { clipPath: FULL }], { duration: 320, easing: 'cubic-bezier(.3,.7,.3,1)' });
+    inn.animate(FLIP([0, 90, 180]), { duration: 720, delay: 80, easing: E_FLIP, fill: 'backwards' });
+  }
+  // le modèle des traits commence à se tracer quand la carte est retournée
+  setTimeout(() => D?.kc === kc && kc.classList.add('live'), RM.matches ? 0 : 480);
+  setTimeout(() => D?.kc === kc && kc.querySelector('.x').focus({ preventScroll: true }), RM.matches ? 0 : 700);
+  document.addEventListener('keydown', onKey);
+}
+
+/** Referme la carte : elle se retourne et revient dans sa case (fondu si la case n'est plus là). */
+function closeCard() {
+  if (ui.card?.state !== 'open') return;
+  ui.card.state = 'closing';
+  const { kc, veil, inn, front, recto } = D,
+    c = ui.card.c;
+  document.removeEventListener('keydown', onKey);
+  document.getElementById('app').inert = false;
+  veil.classList.remove('on');
+  const done = () => {
+    kc.remove();
+    veil.remove();
+    D = null;
+    ui.card = null;
+    swallow = false;
+    const cell = cellOf(c);
+    if (!cell) return;
+    cell.classList.remove('out');
+    cell.focus({ preventScroll: true });
+  };
+  const cell = cellOf(c);
+  if (RM.matches || !cell)
+    return kc.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' }).finished.then(done);
+  const g = onCell(cell, kc);
+  recto.style.transform = g.recto;
+  inn.animate(FLIP([180, 90, 0]), { duration: 400, easing: 'cubic-bezier(.4,0,.3,1)', fill: 'forwards' });
+  front.animate([{ clipPath: FULL }, { clipPath: FULL, offset: 0.45 }, { clipPath: g.clip }], {
+    duration: 500,
+    easing: E_BACK,
+    fill: 'forwards',
+  });
+  kc.animate([{ transform: kc.style.transform || 'none' }, { transform: g.tf }], {
+    duration: 500,
+    easing: E_BACK,
+    fill: 'forwards',
+  }).finished.then(done);
+}
+
+/** Vrai une seule fois après une ouverture par appui long (le clic du relâchement est avalé). */
+function consumeLongPress() {
+  const s = swallow;
+  swallow = false;
+  return s;
+}
+
+/** Gestes sur les cases du Tableau (écouteurs délégués : les cases sont recréées à chaque affichage).
+ *  @param {HTMLElement} app */
+function bindCard(app) {
+  let t = 0,
+    tp = 0,
+    sx = 0,
+    sy = 0,
+    /** @type {HTMLElement | null} */ held = null;
+  const stop = () => {
+    clearTimeout(t);
+    clearTimeout(tp);
+    t = tp = 0;
+    held?.classList.remove('hold');
+    held = null;
+  };
+  app.addEventListener('pointerdown', e => {
+    swallow = false;
+    const b = /** @type {HTMLElement | null} */ (e.target.closest?.('.cell[data-t]'));
+    if (!b || e.button !== 0 || ui.card) return;
+    const c = b.dataset.t;
+    held = b;
+    sx = e.clientX;
+    sy = e.clientY;
+    b.classList.add('hold');
+    tp = setTimeout(() => {
+      const cell = cellOf(c);
+      if (cell) prepare(c, cell);
+    }, PREP);
+    t = setTimeout(() => {
+      t = 0;
+      held = null;
+      swallow = true;
+      openCard(c);
+    }, HOLD);
+  });
+  app.addEventListener('pointermove', e => {
+    if (t && Math.hypot(e.clientX - sx, e.clientY - sy) > SLOP) {
+      stop();
+      discard();
+    }
+  });
+  const end = () => {
+    if (!t) return;
+    stop();
+    discard();
+  };
+  app.addEventListener('pointerup', end);
+  app.addEventListener('pointercancel', end);
+  app.addEventListener('contextmenu', e => {
+    const b = /** @type {HTMLElement | null} */ (e.target.closest?.('.cell[data-t]'));
+    if (!b) return;
+    e.preventDefault();
+    stop();
+    openCard(b.dataset.t);
+  });
+}
+
+export { ACTS, bindCard, closeCard, consumeLongPress, openCard };
