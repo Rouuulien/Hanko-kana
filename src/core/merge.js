@@ -80,6 +80,14 @@ function merge(a, b) {
       const p = r.mix[k];
       if (!p || (v.at || 0) >= (p.at || 0)) r.mix[k] = v;
     }
+  // phrases du joueur : union ; kana connu des deux côtés → l'entrée la plus récente (un effacement, t = '', compris)
+  r.memo = {};
+  for (const m of [o.memo, n.memo])
+    for (const [k, v] of Object.entries(m || {})) {
+      if (!v || typeof v !== 'object' || typeof v.t !== 'string') continue;
+      const p = r.memo[k];
+      if (!p || (v.at || 0) >= (p.at || 0)) r.memo[k] = v;
+    }
   const sr = mergeRun(a, b);
   if (sr) Object.assign(r, sr);
   r.xp = Math.max(a.xp || 0, b.xp || 0);

@@ -1,10 +1,11 @@
 /* ---------- écrans : accueil, parcours, tableau, mots, fiches, quiz, résultats, réglages ---------- */
 import { allDone, nextLesson, streak, testOpen, unlocked } from '../core/progress.js';
 import { canRead, hideRomaji, wordsWith } from '../core/reading.js';
+import { TXT } from '../data/carte.js';
 import { dueList, nextDue } from '../core/srs.js';
 import { S } from '../core/state.js';
 import { ITEMS, LES, TOTAL, UNITS, lineCue, unitItems } from '../data/kana.js';
-import { NOTE_H, NOTE_L, NOTE_P, NOTE_S, fr } from '../data/notes.js';
+import { tipsFor } from '../data/notes.js';
 import { NOTIONS } from '../data/notions.js';
 import { WORD, WORDS } from '../data/words.js';
 import { choiceReading, readingChoices } from '../core/wordquiz.js';
@@ -34,7 +35,7 @@ import { hintBtn, padHTML, padTools } from './pad.js';
 import { koiSeal } from './koi.js';
 import { muteBtn } from './sounds.js';
 import { canHear } from './voice.js';
-import { K2H, esc, pick } from '../util.js';
+import { esc, pick } from '../util.js';
 import { CREDITS } from '../data/credits.js';
 /** Libellé du bouton d'effacement de la progression (deux clics : armer, puis confirmer). */
 const resetLabel = () => (ui.armed ? 'Confirmer : tout effacer' : 'Effacer ma progression');
@@ -150,8 +151,9 @@ function sheetV() {
   const cell = c => {
     if (!c) return '<span class="cell nil"></span>';
     const L = S.learned[c],
-      b = L ? L.box : 0;
-    return `<button class="cell b${b}" data-act="say" data-t="${c}" aria-label="${ITEMS[c].r}"><span lang="ja">${c}</span><small${hideRomaji([c]) ? ' class="rh"' : ''}>${ITEMS[c].r}</small></button>`;
+      b = L ? L.box : 0,
+      out = ui.card && ui.card.c === c && ui.card.state !== 'ready' ? ' out' : ''; // carte sortie de sa case
+    return `<button class="cell b${b}${out}" data-act="say" data-t="${c}" aria-label="${ITEMS[c].r}"><span lang="ja">${c}</span><small${hideRomaji([c]) ? ' class="rh"' : ''}>${ITEMS[c].r}</small></button>`;
   };
   const base = us[0].lessons.flatMap(l => {
     const it = l.items;
@@ -159,7 +161,7 @@ function sheetV() {
     if (l.id.endsWith('-wa')) return [it[0], null, null, null, it[1], it[2], null, null, null, null];
     return it;
   });
-  return `<div class="sheet"><p class="mut" style="margin:4px 0 0">Plus la case est verte, mieux tu maîtrises le kana. Le romaji s’efface quand tu le connais bien : touche-le pour l’entendre${canHear ? '' : ' (son indisponible ici)'} et revoir sa lecture.</p>
+  return `<div class="sheet"><p class="mut" style="margin:4px 0 0">Plus la case est verte, mieux tu maîtrises le kana. Le romaji s’efface quand tu le connais bien : touche-le pour l’entendre${canHear ? '' : ' (son indisponible ici)'} et revoir sa lecture. ${TXT.hint}</p>
   <div class="tabs"><button data-act="tab" data-id="h" aria-pressed="${s === 'h'}">Hiragana</button><button data-act="tab" data-id="k" aria-pressed="${s === 'k'}">Katakana</button></div>
   <div class="g5">${base.map(cell).join('')}</div><p class="sub">Sons voisés</p><div class="g5">${unitItems(us[1]).map(cell).join('')}</div>
   <p class="sub">Combinaisons</p><div class="g3">${unitItems(us[2]).map(cell).join('')}</div>
@@ -200,18 +202,8 @@ function cardsV() {
     n = L.items.length,
     c = L.items[ui.ses.ci],
     it = ITEMS[c],
-    h = K2H(c),
-    last = ui.ses.ci === n - 1,
-    ch = [...c];
-  const tips = [];
-  if (ch.length > 1)
-    tips.push(`<span lang="ja">${ch[0]}</span> (${ITEMS[ch[0]].r}) + petit <span lang="ja">${ch[1]}</span> → ${it.r}`);
-  if (fr(it.r) !== it.r) tips.push(`Se prononce « ${fr(it.r)} » en français.`);
-  if (it.r.startsWith('h')) tips.push(NOTE_H);
-  if (NOTE_L[c]) tips.push(NOTE_L[c]);
-  if (NOTE_P[h]) tips.push(NOTE_P[h]);
-  if (NOTE_S[c]) tips.push(NOTE_S[c]);
-  if (it.s === 'k') tips.push(`En hiragana : <span lang="ja">${h}</span>`);
+    last = ui.ses.ci === n - 1;
+  const tips = tipsFor(c).map(t => t.html);
   if (!(c in ui.ses.cw)) {
     const ws = wordsWith(c),
       soon = ws.filter(w => canRead(w, ui.ses.set));

@@ -24,6 +24,12 @@ export interface Mix {
   at: number;
 }
 
+/** Phrase du joueur pour retenir un kana : texte `t` ('' : effacée) et date `at` de la dernière modification. */
+export interface Memo {
+  t: string;
+  at: number;
+}
+
 /** La progression sauvegardée (localStorage `hanko-kana-v1`, Supabase `progress.data`, compte Claude). */
 export interface State {
   learned: Record<string, Learned>;
@@ -53,6 +59,8 @@ export interface State {
   mix: Record<string, Mix>;
   /** Toujours afficher le romaji ; sinon il s'efface des kana bien sus (niveau 3 ou plus). */
   romaji: boolean;
+  /** Phrases du joueur pour retenir les kana, par kana (carte du Tableau). */
+  memo: Record<string, Memo>;
   /** Horodatage de la dernière sauvegarde (absent sur un appareil qui n'a jamais rien enregistré). */
   at?: number;
   /** Champs d'une version plus récente du jeu : conservés tels quels. */
