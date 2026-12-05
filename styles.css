@@ -723,6 +723,22 @@ button {
   font-size: 13px;
   color: var(--mut);
 }
+/* romaji caché (kana bien su) : sa place reste, un toucher le montre 2 s */
+.rh {
+  visibility: hidden;
+  opacity: 0;
+}
+.rh.peek {
+  visibility: visible;
+  opacity: 1;
+  color: var(--ac-ink);
+  transition: opacity 0.2s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rh.peek {
+    transition: none;
+  }
+}
 .cell.nil {
   border: 0;
   background: none;

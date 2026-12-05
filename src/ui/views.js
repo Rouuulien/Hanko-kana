@@ -1,6 +1,6 @@
 /* ---------- écrans : accueil, parcours, tableau, mots, fiches, quiz, résultats, réglages ---------- */
 import { allDone, nextLesson, streak, testOpen, unlocked } from '../core/progress.js';
-import { canRead, wordsWith } from '../core/reading.js';
+import { canRead, hideRomaji, wordsWith } from '../core/reading.js';
 import { dueList, nextDue } from '../core/srs.js';
 import { S } from '../core/state.js';
 import { ITEMS, LES, TOTAL, UNITS, lineCue, unitItems } from '../data/kana.js';
@@ -38,7 +38,8 @@ import { K2H, esc, pick } from '../util.js';
 import { CREDITS } from '../data/credits.js';
 /** Libellé du bouton d'effacement de la progression (deux clics : armer, puis confirmer). */
 const resetLabel = () => (ui.armed ? 'Confirmer : tout effacer' : 'Effacer ma progression');
-const wordHTML = w => `<span class="w" lang="ja">${w.j}</span> (${w.r}, « ${w.f} »)`;
+/** Mot cité dans un texte ; son romaji s'efface quand tous ses kana sont bien sus. */
+const wordHTML = w => `<span class="w" lang="ja">${w.j}</span> (${hideRomaji(w.t) ? '' : w.r + ', '}« ${w.f} »)`;
 /** Série de jours en toutes lettres (rien tant qu'elle est à zéro). */
 const streakText = () => {
   const n = streak();
@@ -149,7 +150,7 @@ function sheetV() {
     if (!c) return '<span class="cell nil"></span>';
     const L = S.learned[c],
       b = L ? L.box : 0;
-    return `<button class="cell b${b}" data-act="say" data-t="${c}" aria-label="${ITEMS[c].r}"><span lang="ja">${c}</span><small>${ITEMS[c].r}</small></button>`;
+    return `<button class="cell b${b}" data-act="say" data-t="${c}" aria-label="${ITEMS[c].r}"><span lang="ja">${c}</span><small${hideRomaji([c]) ? ' class="rh"' : ''}>${ITEMS[c].r}</small></button>`;
   };
   const base = us[0].lessons.flatMap(l => {
     const it = l.items;
@@ -157,7 +158,7 @@ function sheetV() {
     if (l.id.endsWith('-wa')) return [it[0], null, null, null, it[1], it[2], null, null, null, null];
     return it;
   });
-  return `<div class="sheet"><p class="mut" style="margin:4px 0 0">Plus la case est verte, mieux tu maîtrises le kana. Touche-le pour l’entendre${canHear ? '' : ' (son indisponible ici)'}.</p>
+  return `<div class="sheet"><p class="mut" style="margin:4px 0 0">Plus la case est verte, mieux tu maîtrises le kana. Le romaji s’efface quand tu le connais bien : touche-le pour l’entendre${canHear ? '' : ' (son indisponible ici)'} et revoir sa lecture.</p>
   <div class="tabs"><button data-act="tab" data-id="h" aria-pressed="${s === 'h'}">Hiragana</button><button data-act="tab" data-id="k" aria-pressed="${s === 'k'}">Katakana</button></div>
   <div class="g5">${base.map(cell).join('')}</div><p class="sub">Sons voisés</p><div class="g5">${unitItems(us[1]).map(cell).join('')}</div>
   <p class="sub">Combinaisons</p><div class="g3">${unitItems(us[2]).map(cell).join('')}</div>
@@ -169,7 +170,7 @@ function wordsV() {
   const r = WORDS.filter(w => canRead(w)),
     l = WORDS.filter(w => !canRead(w));
   const card = (w, ok) =>
-    `<button class="wd ${ok ? '' : 'locked'}" data-act="say" data-t="${w.j}"><span class="j" lang="ja">${w.j}</span><span class="r">${w.r}</span><span class="f">${w.f}</span></button>`;
+    `<button class="wd ${ok ? '' : 'locked'}" data-act="say" data-t="${w.j}"><span class="j" lang="ja">${w.j}</span><span class="r${hideRomaji(w.t) ? ' rh' : ''}">${w.r}</span><span class="f">${w.f}</span></button>`;
   return `<div class="words"><p class="lead">${r.length ? `Tu peux lire <b>${r.length} mots</b>. Les autres se dévoileront au fil des leçons.` : `Aucun mot lisible pour l’instant. Après les voyelles, tu liras déjà <span class="w" lang="ja">あい</span> !`}</p>
   <p class="mut wlong">Voyelles longues : un «&nbsp;ou&nbsp;» après un son en «&nbsp;o&nbsp;», ou le trait <span lang="ja">ー</span>, allonge la voyelle. <span lang="ja">ぎんこう</span> (ginkou) se dit «&nbsp;ginkō&nbsp;», <span lang="ja">コーヒー</span> «&nbsp;kōhī&nbsp;».</p>
   <div class="wgrid">${r.map(w => card(w, true)).join('')}${l.map(w => card(w, false)).join('')}</div></div>`;
@@ -359,6 +360,7 @@ function setV() {
   <label class="tg"><span>Tout débloquer<small>Accède à n’importe quelle leçon, sans suivre l’ordre.</small></span><input type="checkbox" data-act="tog" data-k="unlock" ${S.unlock ? 'checked' : ''}></label>
   <label class="tg"><span>Exercices d’écoute<small>${canHear ? 'Voix enregistrées, aussi hors ligne.' : 'Aucun son possible sur cet appareil.'}</small></span><input type="checkbox" data-act="tog" data-k="ear" ${S.ear !== false ? 'checked' : ''} ${canHear ? '' : 'disabled'}></label>
   <label class="tg"><span>Exercices de dessin<small>Ajoute des « dessine ce kana » dans les leçons et les révisions.</small></span><input type="checkbox" data-act="tog" data-k="draw" ${S.draw !== false ? 'checked' : ''}></label>
+  <label class="tg"><span>Toujours afficher le romaji<small>Sinon, il s’efface des kana que tu connais bien (Tableau, Mots).</small></span><input type="checkbox" data-act="tog" data-k="romaji" ${S.romaji ? 'checked' : ''}></label>
   <label class="tg"><span>Sons du jeu<small>Petits sons de bonne réponse, d’erreur, de série et de fin de leçon.</small></span><input type="checkbox" data-act="tog" data-k="snd" ${S.snd !== false ? 'checked' : ''}></label>
   </div>
   ${acc ? `<section class="scard">${acc}</section>` : ''}

@@ -50,7 +50,7 @@ test('Réglages : en-tête simple, options en liste, vrais interrupteurs', async
   await expect(page.locator('header.top')).toHaveCount(0);
   await expect(page.locator('.set [data-act="home"]')).toHaveText('← Retour');
   const tog = page.locator('.sgroup input[type="checkbox"][data-act="tog"]');
-  await expect(tog).toHaveCount(4);
+  await expect(tog).toHaveCount(5);
   for (const h of await page.locator('.sgroup label.tg').evaluateAll(l => l.map(e => e.getBoundingClientRect().height)))
     expect(h).toBeGreaterThanOrEqual(44);
   expect(await tog.first().evaluate(e => getComputedStyle(e).appearance)).toBe('none');
