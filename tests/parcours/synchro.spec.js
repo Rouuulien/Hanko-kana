@@ -10,8 +10,8 @@ test.describe('Supabase', () => {
   test('nouvel appareil connecté : la progression en ligne est récupérée', async ({ hanko }) => {
     const page = (await hanko.open({ supabase: { session: SESSION, remote: REAL } })).page;
     await synced(hanko);
-    expect(sortKeys(await hanko.run(H => H.S))).toEqual(sortKeys(REAL));
-    expect(sortKeys(await hanko.stored())).toEqual(sortKeys(REAL));
+    expect(sortKeys(await hanko.run(H => H.S))).toEqual(sortKeys({ ...REAL, mix: {} }));
+    expect(sortKeys(await hanko.stored())).toEqual(sortKeys({ ...REAL, mix: {} }));
     await page.locator('header [data-act="settings"]').click();
     await expect(page.locator('.set [data-cloud]')).toContainText('Sauvegardée sur ton compte (joueur@example.test)');
     await page.locator('.set [data-act="home"]').click();
@@ -172,7 +172,7 @@ test.describe('compte Claude (version claude.ai)', () => {
   test('progression en ligne récupérée, puis enregistrée au format attendu', async ({ hanko }) => {
     const page = (await hanko.open({ claude: { remote: REAL } })).page;
     await synced(hanko);
-    expect(sortKeys(await hanko.run(H => H.S))).toEqual(sortKeys(REAL));
+    expect(sortKeys(await hanko.run(H => H.S))).toEqual(sortKeys({ ...REAL, mix: {} }));
     await page.locator('header [data-act="settings"]').click();
     await expect(page.locator('.set [data-cloud]')).toContainText('Sauvegardée automatiquement sur ton compte Claude');
     await page.locator('.set [data-act="home"]').click();
