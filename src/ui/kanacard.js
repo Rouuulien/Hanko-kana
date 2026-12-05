@@ -18,8 +18,6 @@ const HOLD = 450, // appui long (ms)
 const RM = matchMedia('(prefers-reduced-motion: reduce)');
 /** Éléments de la carte en cours : { kc, veil, inn, front, recto }, ou null. */
 let D = null;
-/** Vrai juste après une ouverture par appui long : le clic qui suit le relâchement ne joue pas le son. */
-let swallow = false;
 /** Actions des boutons de la carte (`data-ka`), complétées par les pages. @type {Record<string, (b: HTMLElement) => void>} */
 const ACTS = {};
 
@@ -257,7 +255,22 @@ function openCard(c) {
   const { kc, inn, front, recto } = D;
   const veil = document.createElement('div');
   veil.className = 'veil';
-  veil.addEventListener('click', closeCard);
+  // champ de phrase actif : ce toucher ferme le clavier (sur iPhone, on touche à côté pour ça), pas la carte.
+  // Noté à l'appui : un clic de souris retire le focus du champ avant l'évènement click.
+  const editing = () => document.activeElement?.id === 'kc-mt' && kc.contains(document.activeElement);
+  let wasEditing = false;
+  veil.addEventListener('pointerdown', () => (wasEditing = editing()));
+  veil.addEventListener('click', () => {
+    if (wasEditing || editing()) {
+      wasEditing = false;
+      return /** @type {HTMLElement} */ (document.activeElement)?.blur();
+    }
+    closeCard();
+  });
+  // le Tableau ne défile pas derrière la carte (molette ou pavé sur le voile et hors des pages)
+  const still = e => !e.target.closest('.kc-pg') && e.preventDefault();
+  veil.addEventListener('wheel', still, { passive: false });
+  kc.addEventListener('wheel', still, { passive: false });
   kc.before(veil);
   D.veil = veil;
   const g = RM.matches ? null : onCell(cell, kc);
@@ -294,14 +307,15 @@ function closeCard() {
     veil.remove();
     D = null;
     ui.card = null;
-    swallow = false;
     const cell = cellOf(c);
     if (!cell) return;
     cell.classList.remove('out');
     cell.focus({ preventScroll: true });
   };
-  const cell = cellOf(c);
-  if (RM.matches || !cell)
+  const cell = cellOf(c),
+    r = cell && cell.getBoundingClientRect(),
+    seen = r && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
+  if (RM.matches || !seen)
     return kc.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' }).finished.then(done);
   const g = onCell(cell, kc);
   recto.style.transform = g.recto;
@@ -318,11 +332,29 @@ function closeCard() {
   }).finished.then(done);
 }
 
-/** Vrai une seule fois après une ouverture par appui long (le clic du relâchement est avalé). */
-function consumeLongPress() {
-  const s = swallow;
-  swallow = false;
-  return s;
+/** Après une ouverture par appui long, le clic qui suit le relâchement est avalé, où qu'il tombe : sur la case
+ *  (son), sur le voile (fermeture) ou sur un bouton de la carte. Désarmé peu après le relâchement s'il ne vient pas
+ *  (Safari n'en envoie pas toujours). */
+function swallowRelease() {
+  let tm = 0;
+  const off = () => {
+    clearTimeout(tm);
+    window.removeEventListener('click', kill, true);
+    window.removeEventListener('pointerup', later, true);
+    window.removeEventListener('pointercancel', later, true);
+  };
+  const kill = e => {
+    e.stopPropagation();
+    e.preventDefault();
+    off();
+  };
+  const later = () => {
+    clearTimeout(tm);
+    tm = setTimeout(off, 350);
+  };
+  window.addEventListener('click', kill, true);
+  window.addEventListener('pointerup', later, true);
+  window.addEventListener('pointercancel', later, true);
 }
 
 /** Gestes sur les cases du Tableau (écouteurs délégués : les cases sont recréées à chaque affichage).
@@ -341,9 +373,17 @@ function bindCard(app) {
     held = null;
   };
   app.addEventListener('pointerdown', e => {
-    swallow = false;
+    // un deuxième doigt (pincement, défilement à deux doigts) annule l'appui en cours
+    if (!e.isPrimary) {
+      if (t) {
+        stop();
+        discard();
+      }
+      return;
+    }
     const b = /** @type {HTMLElement | null} */ (e.target.closest?.('.cell[data-t]'));
     if (!b || e.button !== 0 || ui.card) return;
+    stop();
     const c = b.dataset.t;
     held = b;
     sx = e.clientX;
@@ -356,7 +396,7 @@ function bindCard(app) {
     t = setTimeout(() => {
       t = 0;
       held = null;
-      swallow = true;
+      swallowRelease();
       openCard(c);
     }, HOLD);
   });
@@ -378,8 +418,9 @@ function bindCard(app) {
     if (!b) return;
     e.preventDefault();
     stop();
+    if (ui.card?.state === 'ready' && ui.card.c !== b.dataset.t) discard(); // carte préparée pour une autre case
     openCard(b.dataset.t);
   });
 }
 
-export { ACTS, bindCard, closeCard, consumeLongPress, openCard };
+export { ACTS, bindCard, closeCard, openCard };

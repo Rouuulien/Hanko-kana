@@ -300,3 +300,126 @@ test('Mémo : un son voisé renvoie au kana de base', async ({ hanko }) => {
   await expect(mn(page)).toContainText('avec deux petits traits');
   await expect(mn(page)).toContainText('Pour か');
 });
+
+/* ---------- relecture finale : écran tactile, recto, deux doigts, clavier, case hors écran ---------- */
+/** Toucher tenu sur une case (Chromium seulement : évènements tactiles bruts par CDP). */
+async function toucherLong(page, c, ms = 700) {
+  const cdp = await page.context().newCDPSession(page);
+  // case sous la carte (qui descend jusqu'à 737 px) et au-dessus de la barre d'onglets : le relâchement tombe sur le voile
+  await page.locator(`.cell[data-t="${c}"]`).evaluate(e => scrollBy(0, e.getBoundingClientRect().bottom - 830));
+  const b = await page.locator(`.cell[data-t="${c}"]`).boundingBox();
+  expect(
+    await page.evaluate(
+      ([x, y]) => document.elementFromPoint(x, y)?.closest('.cell')?.dataset.t,
+      [b.x + b.width / 2, b.y + b.height / 2],
+    ),
+  ).toBe(c);
+  const pt = [{ x: b.x + b.width / 2, y: b.y + b.height / 2 }];
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: pt });
+  await page.waitForTimeout(ms);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  return cdp;
+}
+
+test.describe('écran tactile', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 412, height: 915 } });
+  test('relâcher au-dessus du voile ou de la carte ne la ferme pas', async ({ hanko, browserName }) => {
+    test.skip(browserName !== 'chromium', 'évènements tactiles par CDP');
+    const page = await tableau(hanko);
+    for (const c of ['ぱ', 'ぽ', 'りょ']) {
+      await toucherLong(page, c);
+      await page.waitForTimeout(800);
+      expect(await hanko.run(H => H.card && H.card.state)).toBe('open');
+      await page.keyboard.press('Escape');
+      await finir(page);
+      await page.waitForTimeout(100);
+    }
+  });
+  test('deux doigts posés (pincement) : aucune carte ne s’ouvre', async ({ hanko, browserName }) => {
+    test.skip(browserName !== 'chromium', 'évènements tactiles par CDP');
+    const page = await tableau(hanko);
+    const cdp = await page.context().newCDPSession(page);
+    const a = await page.locator('.cell[data-t="か"]').boundingBox(),
+      b = await page.locator('.cell[data-t="こ"]').boundingBox();
+    const p1 = { x: a.x + 10, y: a.y + 10, id: 1 },
+      p2 = { x: b.x + 10, y: b.y + 10, id: 2 };
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [p1] });
+    await page.waitForTimeout(40);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [p1, p2] });
+    await page.waitForTimeout(60);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await page.waitForTimeout(900);
+    await expect(carte(page)).toHaveCount(0);
+    expect(await hanko.run(H => H.card)).toBe(null);
+  });
+});
+
+test('départ : le recto coïncide avec la case dès la première image (aucune transition CSS)', async ({ hanko }) => {
+  await tableau(hanko);
+  const n = await hanko.run(H => {
+    H.openCard('か');
+    return document.querySelector('.kc .recto').getAnimations().length;
+  });
+  expect(n).toBe(0);
+});
+
+test('menu contextuel sur une autre case pendant un appui : cette carte s’ouvre, rien ne reste bloqué', async ({
+  hanko,
+}) => {
+  const page = await tableau(hanko);
+  const a = await page.locator('.cell[data-t="か"]').boundingBox();
+  await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(200);
+  await page.locator('.cell[data-t="き"]').dispatchEvent('contextmenu');
+  await page.mouse.up();
+  await finir(page);
+  await expect(page.getByRole('dialog', { name: 'Carte de き' })).toBeVisible();
+  await expect(carte(page)).toHaveCount(1);
+  await page.keyboard.press('Escape');
+  await finir(page);
+  await appuiLong(page, 'か');
+  await finir(page);
+  await expect(page.getByRole('dialog', { name: 'Carte de か' })).toBeVisible();
+});
+
+test('champ de phrase actif : un toucher à côté ferme le clavier, pas la carte', async ({ hanko }) => {
+  const page = await memo(hanko, 'さ');
+  const champ = mn(page).locator('textarea');
+  await champ.fill('Une scie');
+  await champ.focus();
+  await page.mouse.click(5, 5);
+  await finir(page);
+  await expect(carte(page)).toBeVisible();
+  await expect(champ).not.toBeFocused();
+  await expect(champ).toHaveValue('Une scie');
+  await page.mouse.click(5, 5);
+  await finir(page);
+  await expect(carte(page)).toHaveCount(0);
+});
+
+test('le Tableau ne défile pas derrière la carte (molette sur le voile)', async ({ hanko }) => {
+  const page = await tableau(hanko);
+  await appuiLong(page, 'か');
+  await finir(page);
+  const y = await page.evaluate(() => scrollY);
+  await page.mouse.move(5, 5);
+  await page.mouse.wheel(0, 600);
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => scrollY)).toBe(y);
+});
+
+test('case sortie de l’écran pendant que la carte est ouverte : la carte se ferme en fondu', async ({ hanko }) => {
+  const page = await tableau(hanko);
+  await appuiLong(page, 'か');
+  await finir(page);
+  await page.evaluate(() => document.querySelector('.cell[data-t="か"]').scrollIntoView({ block: 'end' }));
+  await page.evaluate(() => scrollTo(0, scrollY + innerHeight * 2));
+  await page.keyboard.press('Escape');
+  const props = await page.evaluate(() =>
+    document.getAnimations().flatMap(a => a.effect.getKeyframes().flatMap(k => Object.keys(k))),
+  );
+  expect(props).not.toContain('transform');
+  await finir(page);
+  await expect(carte(page)).toHaveCount(0);
+});

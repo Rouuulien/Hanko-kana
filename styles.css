@@ -2368,6 +2368,7 @@ textarea {
   background: none;
   border-color: transparent;
   transform-origin: 50% 50%;
+  transition: none; /* la case a une transition sur transform : le recto doit coïncider dès la première image */
 }
 .kc-back {
   background: var(--card);
@@ -2402,6 +2403,7 @@ textarea {
   display: none;
 }
 .kc-pg {
+  overscroll-behavior: contain;
   flex: 0 0 100%;
   scroll-snap-align: start;
   overflow-y: auto;
@@ -2411,6 +2413,7 @@ textarea {
   gap: 12px;
 }
 .kc-pager {
+  touch-action: none;
   display: flex;
   justify-content: center;
   gap: 4px;

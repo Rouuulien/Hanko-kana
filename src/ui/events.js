@@ -23,7 +23,6 @@ import { startDuel } from '../modes/duel.js';
 import { cloud, resetProgress, save, sbDelete, sbLogin, sbSetPw } from '../sync/cloud.js';
 import { deleteLabel } from './account.js';
 import { ui } from './app-state.js';
-import { consumeLongPress } from './kanacard.js';
 import { BASE_AID, strokesOf } from './pad.js';
 import { app, render } from './render.js';
 import { resetLabel } from './views.js';
@@ -64,7 +63,6 @@ app.addEventListener('click', e => {
       startReview(true);
       break;
     case 'say': {
-      if (consumeLongPress()) break; // relâchement après l'ouverture d'une carte : ni son ni lecture
       say(b.dataset.t);
       // romaji caché (kana bien su) : la lecture apparaît 2 s après le dernier toucher
       const rh = b.querySelector('.rh');
