@@ -5,7 +5,7 @@ import { TXT } from '../data/carte.js';
 import { dueList, nextDue } from '../core/srs.js';
 import { S } from '../core/state.js';
 import { ITEMS, LES, TOTAL, UNITS, lineCue, unitItems } from '../data/kana.js';
-import { NOTE_H, NOTE_L, NOTE_P, NOTE_S, fr } from '../data/notes.js';
+import { tipsFor } from '../data/notes.js';
 import { NOTIONS } from '../data/notions.js';
 import { WORD, WORDS } from '../data/words.js';
 import { choiceReading, readingChoices } from '../core/wordquiz.js';
@@ -35,7 +35,7 @@ import { hintBtn, padHTML, padTools } from './pad.js';
 import { koiSeal } from './koi.js';
 import { muteBtn } from './sounds.js';
 import { canHear } from './voice.js';
-import { K2H, esc, pick } from '../util.js';
+import { esc, pick } from '../util.js';
 import { CREDITS } from '../data/credits.js';
 /** Libellé du bouton d'effacement de la progression (deux clics : armer, puis confirmer). */
 const resetLabel = () => (ui.armed ? 'Confirmer : tout effacer' : 'Effacer ma progression');
@@ -202,18 +202,8 @@ function cardsV() {
     n = L.items.length,
     c = L.items[ui.ses.ci],
     it = ITEMS[c],
-    h = K2H(c),
-    last = ui.ses.ci === n - 1,
-    ch = [...c];
-  const tips = [];
-  if (ch.length > 1)
-    tips.push(`<span lang="ja">${ch[0]}</span> (${ITEMS[ch[0]].r}) + petit <span lang="ja">${ch[1]}</span> → ${it.r}`);
-  if (fr(it.r) !== it.r) tips.push(`Se prononce « ${fr(it.r)} » en français.`);
-  if (it.r.startsWith('h')) tips.push(NOTE_H);
-  if (NOTE_L[c]) tips.push(NOTE_L[c]);
-  if (NOTE_P[h]) tips.push(NOTE_P[h]);
-  if (NOTE_S[c]) tips.push(NOTE_S[c]);
-  if (it.s === 'k') tips.push(`En hiragana : <span lang="ja">${h}</span>`);
+    last = ui.ses.ci === n - 1;
+  const tips = tipsFor(c).map(t => t.html);
   if (!(c in ui.ses.cw)) {
     const ws = wordsWith(c),
       soon = ws.filter(w => canRead(w, ui.ses.set));

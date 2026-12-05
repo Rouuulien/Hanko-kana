@@ -10,6 +10,7 @@ async function tableau(hanko, state = REAL) {
 }
 /** Appui long à la souris sur la case d'un kana (600 ms, au-delà des 450 ms du geste). */
 async function appuiLong(page, c) {
+  await page.locator(`.cell[data-t="${c}"]`).scrollIntoViewIfNeeded();
   const b = await page.locator(`.cell[data-t="${c}"]`).boundingBox();
   await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
   await page.mouse.down();
@@ -154,4 +155,83 @@ test('phrase du Tableau : le geste est expliqué', async ({ hanko }) => {
   const p = page.locator('.sheet > p.mut');
   await expect(p).toContainText('Le romaji s’efface quand tu le connais bien');
   await expect(p).toContainText('Appuie longuement sur un kana pour ouvrir sa carte.');
+});
+
+/* ---------- page « Le kana » ---------- */
+/** Ouvre la carte d'un kana du Tableau et termine l'animation. */
+async function ouvrirCarte(hanko, c, { state = REAL, script = 'h' } = {}) {
+  const page = await tableau(hanko, state);
+  if (script === 'k') await page.locator('[data-act="tab"][data-id="k"]').click();
+  await appuiLong(page, c);
+  await finir(page);
+  await expect(carte(page)).toBeVisible();
+  return page;
+}
+
+test('Le kana : lecture, Écouter, ordre des traits', async ({ hanko }) => {
+  const page = await ouvrirCarte(hanko, 'さ');
+  const p1 = carte(page).locator('.kc-pg').first();
+  await expect(p1.locator('.kc-hd')).toContainText('さ');
+  await expect(p1.locator('.kc-hd')).toContainText('sa');
+  await expect(p1.getByRole('button', { name: 'Écouter' })).toBeVisible();
+  await expect(p1.locator('#kc-tr svg.model path')).toHaveCount(3);
+  await expect(p1).toContainText('3 traits');
+  await expect(p1.getByRole('button', { name: 'Revoir' })).toBeVisible();
+  await expect(p1.getByRole('button', { name: 'Tracer' })).toBeVisible();
+});
+
+test('Le kana : « se dit » seulement quand la prononciation française diffère', async ({ hanko }) => {
+  let page = await ouvrirCarte(hanko, 'し');
+  await expect(carte(page).locator('.kc-hd')).toContainText('se dit « chi »');
+  page = await ouvrirCarte(hanko, 'さ');
+  await expect(carte(page).locator('.kc-hd')).not.toContainText('se dit');
+});
+
+test('Le kana : astuces, sans celles des sosies (elles vont dans Mémo)', async ({ hanko }) => {
+  let page = await ouvrirCarte(hanko, 'き');
+  await expect(carte(page).locator('.kc-pg').first()).not.toContainText('Comme さ');
+  page = await ouvrirCarte(hanko, 'う');
+  await expect(carte(page).locator('.kc-pg').first()).toContainText('allonge la voyelle');
+});
+
+test('Tracer : dessin libre sur le modèle, Effacer, Modèle ; la progression ne bouge pas', async ({ hanko }) => {
+  const page = await ouvrirCarte(hanko, 'さ');
+  const avant = await hanko.run(H => JSON.stringify([H.S.learned, H.S.xp]));
+  await carte(page).getByRole('button', { name: 'Tracer' }).click();
+  const cv = carte(page).locator('#kc-tr canvas');
+  await expect(cv).toBeVisible();
+  await expect(carte(page).locator('#kc-tr svg.model.ghost')).toHaveCount(1);
+  const b = await cv.boundingBox();
+  await page.mouse.move(b.x + 30, b.y + 40);
+  await page.mouse.down();
+  await page.mouse.move(b.x + b.width - 30, b.y + 60, { steps: 6 });
+  await page.mouse.up();
+  const encre = () =>
+    cv.evaluate(c => {
+      const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+      let n = 0;
+      for (let i = 3; i < d.length; i += 4) n += d[i] > 0;
+      return n;
+    });
+  expect(await encre()).toBeGreaterThan(50);
+  await carte(page).getByRole('button', { name: 'Effacer' }).click();
+  expect(await encre()).toBe(0);
+  await carte(page).getByRole('button', { name: 'Modèle' }).click();
+  await expect(carte(page).locator('#kc-tr svg.model.anim')).toHaveCount(1);
+  expect(await hanko.run(H => JSON.stringify([H.S.learned, H.S.xp]))).toBe(avant);
+});
+
+test('combinaison : la composition en grand, pas de tracé', async ({ hanko }) => {
+  const page = await ouvrirCarte(hanko, 'きゃ');
+  const mix = carte(page).locator('.kc-mix');
+  await expect(mix).toContainText('き');
+  await expect(mix).toContainText('ゃ');
+  await expect(mix).toContainText('ki');
+  await expect(mix).toContainText('ya');
+  await expect(carte(page).getByRole('button', { name: 'Tracer' })).toHaveCount(0);
+});
+
+test('katakana : l’astuce « En hiragana »', async ({ hanko }) => {
+  const page = await ouvrirCarte(hanko, 'カ', { script: 'k' });
+  await expect(carte(page).locator('.kc-pg').first()).toContainText('En hiragana');
 });

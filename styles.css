@@ -2432,6 +2432,140 @@ textarea {
   background: var(--sand);
   color: var(--ink);
 }
+/* page « Le kana » : lecture, ordre des traits (la place libre lui revient), astuces */
+.kc-hd {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+}
+.kc-k {
+  font: 400 80px/1 var(--f-kana);
+}
+.kc-hd div {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+}
+.kc-hd b {
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+.kc-hd .btn svg {
+  width: 18px;
+  height: 18px;
+}
+.kc-hd small {
+  font-size: 14px;
+  color: var(--mut);
+  margin-bottom: 4px;
+}
+.kc-tr {
+  flex: 1 1 0;
+  min-height: 150px;
+  display: grid;
+  place-items: center;
+}
+.kc-tr > .model,
+.kc-pad {
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  max-height: 250px;
+  aspect-ratio: 1;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.kc-pad {
+  position: relative;
+  color: var(--ink);
+}
+.kc-pad .model,
+.kc-pad canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.kc-pad canvas {
+  touch-action: none;
+  border-radius: 16px;
+}
+/* le modèle commence à se tracer quand la carte est retournée */
+.kc:not(.live) .kc-tr .model.anim path,
+.kc:not(.live) .kc-tr .model.anim text {
+  animation-play-state: paused;
+}
+.kc-ctl {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.kc-ctl .n {
+  font-size: 13px;
+  color: var(--mut);
+  margin-right: 6px;
+}
+.kc-tips {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+.kc-tips li {
+  position: relative;
+  padding-left: 14px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.kc-tips li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.65em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--sage);
+}
+/* combinaison : la composition en grand, le petit kana plus petit */
+.kc-mix {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+.kc-mix span {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+.kc-mix b {
+  font: 400 96px/1 var(--f-kana);
+}
+.kc-mix .sm b {
+  font-size: 60px;
+}
+.kc-mix small {
+  font-size: 16px;
+  color: var(--mut);
+}
+.kc-mix i {
+  font-style: normal;
+  font-size: 28px;
+  color: var(--mut);
+}
+@media (max-height: 600px) {
+  .kc-k {
+    font-size: 64px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .cell,
   .cell.hold {

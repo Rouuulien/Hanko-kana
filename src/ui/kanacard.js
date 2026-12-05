@@ -5,8 +5,10 @@
    grâce à ui.card, que le Tableau lit (src/ui/views.js). Valeurs du mouvement : maquette validée par Julien,
    voir docs/superpowers/specs/2026-12-05-carte-kana-design.md. */
 import { TXT } from '../data/carte.js';
+import { KS, loadKS } from '../draw/strokes.js';
 import { ui } from './app-state.js';
-import { cardHTML } from './kanacard-view.js';
+import { cardHTML, strokeTools, strokesHTML } from './kanacard-view.js';
+import { say } from './voice.js';
 
 const HOLD = 450, // appui long (ms)
   PREP = 120, // la carte est construite pendant l'appui, jamais au moment de partir
@@ -89,6 +91,11 @@ function prepare(c, cell) {
   };
   ui.card = { c, state: 'ready' };
   wire(kc);
+  // tracés pas encore chargés : ils apparaissent dès qu'ils arrivent, si la carte est toujours là
+  if (!KS)
+    loadKS()
+      .then(() => ui.card?.c === c && strokes(false))
+      .catch(() => {});
 }
 /** Jette une carte préparée qui n'est pas sortie (doigt relâché ou parti). */
 function discard() {
@@ -137,7 +144,56 @@ function wire(kc) {
   top.addEventListener('pointerup', up);
   top.addEventListener('pointercancel', up);
 }
+/** Zone des traits de la page « Le kana » : modèle animé, ou dessin libre. @param {boolean} draw */
+function strokes(draw) {
+  const tr = D?.kc.querySelector('#kc-tr'),
+    ctl = D?.kc.querySelector('#kc-ctl'),
+    c = ui.card?.c;
+  if (!tr || !c) return;
+  tr.innerHTML = strokesHTML(c, draw);
+  ctl.innerHTML = strokeTools(c, draw);
+  if (draw) D.clear = freePad(/** @type {HTMLElement} */ (tr.querySelector('.kc-pad')));
+}
+/** Dessin libre au doigt sur un canevas (aucune vérification, rien n'est noté). Renvoie la fonction qui l'efface.
+ *  @param {HTMLElement} box */
+function freePad(box) {
+  const cv = box.querySelector('canvas'),
+    r = cv.getBoundingClientRect(),
+    dpr = window.devicePixelRatio || 1,
+    x = cv.getContext('2d');
+  cv.width = Math.round(r.width * dpr);
+  cv.height = Math.round(r.height * dpr);
+  x.scale(dpr, dpr);
+  x.lineWidth = Math.max(5, r.width / 30);
+  x.lineCap = x.lineJoin = 'round';
+  x.strokeStyle = getComputedStyle(box).color;
+  let on = false;
+  const pt = e => {
+    const b = cv.getBoundingClientRect();
+    return [e.clientX - b.left, e.clientY - b.top];
+  };
+  cv.addEventListener('pointerdown', e => {
+    on = true;
+    cv.setPointerCapture(e.pointerId);
+    x.beginPath();
+    x.moveTo(...pt(e));
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!on) return;
+    x.lineTo(...pt(e));
+    x.stroke();
+  });
+  const up = () => (on = false);
+  cv.addEventListener('pointerup', up);
+  cv.addEventListener('pointercancel', up);
+  return () => x.clearRect(0, 0, r.width, r.height);
+}
 ACTS.close = () => closeCard();
+ACTS.say = () => say(ui.card.c);
+ACTS.replay = () => strokes(false);
+ACTS.model = () => strokes(false);
+ACTS.trace = () => strokes(true);
+ACTS.erase = () => D?.clear?.();
 ACTS.page = b => {
   const pg = D.kc.querySelector('.kc-pages');
   pg.scrollTo({ left: +b.dataset.p * pg.clientWidth, behavior: RM.matches ? 'auto' : 'smooth' });
