@@ -1,7 +1,7 @@
 /* ---------- leçons, quiz, tests d'unité et révisions : file de questions, réponses, notation, XP ---------- */
 import { ld } from '../core/progress.js';
 import { canRead, wordsWith } from '../core/reading.js';
-import { lookalikes, noteMix } from '../core/duels.js';
+import { lookalikes, noteMix, pairHint } from '../core/duels.js';
 import { IV, dueList, grade } from '../core/srs.js';
 import { S } from '../core/state.js';
 import { ITEMS, LES, UN, unitItems } from '../data/kana.js';
@@ -172,6 +172,12 @@ function settle(ok, extra) {
         return w.length ? `Retiens-le avec ${wordHTML(pick(w))}` : '';
       })();
   }
+  if (ui.ses.kind === 'duel') {
+    // duel : victoire ou erreur sur la paire ; en cas d'erreur, l'aide de la paire
+    noteMix(Q.c, Q.foe, ok);
+    save();
+    tip = ok ? '' : pairHint(Q.c, Q.foe);
+  }
   // piège : le kana choisi ressemble au bon → la confusion est retenue pour les duels
   const chosen = !ok && extra && extra.i != null && (Q.type === 'r2k' || Q.type === 'k2r') ? Q.o[extra.i] : null;
   if (chosen && ui.ses.kind !== 'duel' && lookalikes(Q.c).includes(chosen)) {
@@ -196,7 +202,10 @@ function settle(ok, extra) {
     }
   }
   const again = { type: 'k2r', wtype: 'w2r' }[Q.type] || Q.type; // une question tapée revient en choix
-  if (!ok) ui.ses.queue.push({ c: Q.c, type: again, retry: true });
+  if (!ok)
+    ui.ses.queue.push(
+      Q.foe ? { c: Q.c, foe: Q.foe, type: Q.type, o: [...Q.o], retry: true } : { c: Q.c, type: again, retry: true },
+    );
   render();
 }
 function answer(i) {
