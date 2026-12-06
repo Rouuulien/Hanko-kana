@@ -45,7 +45,7 @@ Le rapport de recherche (`reports/`) recommande trois étapes pour la grammaire 
 - **Une partie compte douze questions,** tirées parmi les particules des leçons faites :
   - **la phrase** en kana, avec un trou (＿) à la place de la particule ;
   - **la traduction française** dessous, en plus discret, visible avant de répondre ;
-  - **trois choix :** la bonne particule, son piège (へ contre に, は contre が, で contre に…), défini pour chaque phrase, et une troisième particule déjà vue ;
+  - **trois choix :** la bonne particule et deux mauvais choix fixés pour chaque phrase, le premier étant le piège le plus proche (は contre が, で contre に…). Ils sont choisis faux à coup sûr : une particule tirée au hasard pouvait être juste aussi (おかね は / が ありません) ;
   - **la réponse :** ✓ ou ✗, la ligne « pourquoi » (« へ : la direction, « vers » »), la phrase entière écoutable (lue tout de suite si les sons sont activés), puis « Continuer » ;
   - **environ une question sur six** est une question de lecture de は (quiz A).
 - **Fin de partie :** l'écran de résultats des Duels (score, phrases à retravailler, rejouer).
@@ -81,7 +81,7 @@ Le rapport de recherche (`reports/`) recommande trois étapes pour la grammaire 
   - le français ;
   - la ligne « pourquoi » ;
   - le piège.
-- **Langue :** les phrases sont en kana, sans kanji, à la forme polie (です, ます). Le vocabulaire est pris le plus possible dans `words.js`. Un mot nouveau reste possible, puisque la traduction est donnée.
+- **Langue :** les phrases sont en hiragana, sans kanji, à la forme polie (です, ます), avec les mots séparés par des espaces, comme dans les manuels pour débutants (le trou s'écrit « _ »). Le vocabulaire est pris le plus possible dans `words.js`. Un mot nouveau reste possible, puisque la traduction est donnée.
 - **Une seule bonne réponse par phrase.** Les phrases où deux particules seraient justes (へ et に pour une destination, は et が selon le contexte) sont écartées, ou bien le piège n'est pas la particule acceptable.
 - **Relecture :** Julien relit les phrases et les fiches avant la mise en ligne, comme les aides des Duels. La PR fournit la liste à relire.
 
