@@ -20,6 +20,9 @@ const taille = (page, sel) =>
 test('le texte suit la taille choisie, plafonnée à 200 % ; onglets et marque ne bougent pas', async ({ hanko }) => {
   let page = await aTaille(hanko, 24);
   expect(await taille(page, 'body')).toBe('24px');
+  // les chiffres de l'Accueil grandissent avec leurs libellés (19 et 18 px à la taille normale)
+  expect(await taille(page, '.figs .fig1 b')).toBe('28.5px');
+  expect(await taille(page, '.rev-n')).toBe('27px');
   expect(await taille(page, '.tabbar button')).toBe('12px');
   expect(await taille(page, '.brand')).toBe('20px');
   await ouvrir(page, 'path');
@@ -52,4 +55,23 @@ test('à 200 %, rien ne déborde et aucune page ne défile de côté', async ({ 
     vus[id] = await debords();
   }
   for (const [k, v] of Object.entries(vus)) expect(v, k).toEqual([]);
+});
+
+test('chiffres de « Ta progression » sur deux rangées : chaque rangée commence au même bord', async ({ hanko }) => {
+  for (const px of [16, 32]) {
+    const page = await aTaille(hanko, px);
+    const bords = await page.evaluate(() => {
+      const rangs = {};
+      for (const b of document.querySelectorAll('.figs .fig1 b')) {
+        const r = b.getBoundingClientRect();
+        const y = Math.round(r.top);
+        rangs[y] = Math.min(rangs[y] ?? Infinity, Math.round(r.left));
+      }
+      const g = document.querySelector('.progress');
+      const debut = g.getBoundingClientRect().left + parseFloat(getComputedStyle(g).paddingLeft);
+      return { debut: Math.round(debut), rangs: Object.values(rangs) };
+    });
+    expect(bords.rangs.length, `${px} px : rangées`).toBe(px === 16 ? 1 : 2);
+    for (const x of bords.rangs) expect(x, `${px} px`).toBe(bords.debut);
+  }
 });

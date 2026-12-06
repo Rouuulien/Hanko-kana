@@ -14,7 +14,7 @@ Depuis la PR « Typographie » (#57), toutes les tailles de texte passent par le
   - sur iPhone, le texte grossit et rétrécit avec le réglage « Taille du texte », jusqu'à 200 % ;
   - aux grandes tailles, rien ne déborde et aucune page ne défile de côté.
 - **Non-objectifs :**
-  - les grands kana, les grands romaji d'exercice et les grands chiffres sont déjà grands : ils ne bougent pas ;
+  - les grands kana, les grands romaji d'exercice et les chiffres des jeux en cours sont déjà grands : ils ne bougent pas ;
   - pas de nouvelle mise en page à la taille normale ;
   - le haut des écrans (points 4 à 6) reste pour le lot 3.
 - **Anti-objectif :** que l'appli change d'aspect à la taille normale de l'iPhone. La planche de Julien doit rester exacte.
@@ -32,9 +32,10 @@ Depuis la PR « Typographie » (#57), toutes les tailles de texte passent par le
 
    Tous les jetons `--t-*` s'écrivent en `--u` (`--t-body` : `var(--u)` / `calc(var(--u) * 1.5)`…), avec les mêmes proportions qu'aujourd'hui. Hors iPhone, `--u` suit la taille de police choisie dans le navigateur.
 3. **Ce qui ne grandit pas :** les libellés de la barre d'onglets (12/16) et la marque « Hanko » (20 px) restent fixes (`--t-tab`, `--t-brand` en px). Les onglets d'Apple font de même : leurs libellés ne suivent pas la taille du texte. À 200 %, « Entraîner » ne tiendrait plus dans un cinquième de l'écran.
-4. **Les grilles qui s'adaptent :**
+4. **Les chiffres qui accompagnent un texte suivent `--u` :** chiffres de « Ta progression », nombre de kana à réviser (et sa case), chiffres des résultats. Aux tailles normales, rien ne change (19, 18, 28 et 20 px). *Mon choix, fait après les captures :* à 200 %, ces chiffres seraient restés plus petits que leurs libellés.
+5. **Les grilles qui s'adaptent :**
    - les cartes de Mots ont une largeur minimale de `calc(var(--u) * 9.375)`, soit 150 px comme aujourd'hui à la taille normale ;
-   - les chiffres de « Ta progression » se placent sur `repeat(auto-fit, minmax(calc(var(--u) * 5), 1fr))` : quatre colonnes à la taille normale sur un iPhone, deux quand le texte grandit ;
+   - les chiffres de « Ta progression » se placent sur `repeat(auto-fit, minmax(calc(var(--u) * 5), 1fr))` : quatre colonnes à la taille normale sur un iPhone, deux quand le texte grandit. Chaque rangée commence au bord : le filet de gauche de chaque chiffre est masqué en bord de grille ;
    - *Mon choix :* sur un écran de 320 px, les chiffres passent à trois colonnes au lieu de quatre, ce qui corrige le débordement relevé là (19 px).
 
 ## Approches considérées
