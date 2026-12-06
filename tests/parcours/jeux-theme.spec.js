@@ -5,8 +5,8 @@ import { REAL, ouvrir } from './_commun.js';
 
 test.use({ viewport: { width: 390, height: 844 } });
 
-const FOND = { light: 'rgb(247, 245, 239)', dark: 'rgb(27, 26, 23)' };
-const CARTE = { light: 'rgb(255, 255, 255)', dark: 'rgb(36, 35, 31)' };
+const FOND = { light: 'rgb(217, 228, 223)', dark: 'rgb(16, 34, 32)' };
+const CARTE = { light: 'rgb(251, 252, 250)', dark: 'rgb(23, 45, 42)' };
 const fond = (page, s) => page.locator(s).evaluate(e => getComputedStyle(e).backgroundColor);
 
 for (const scheme of ['light', 'dark'])

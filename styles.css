@@ -1,7 +1,7 @@
 /* VOICE: friendly dojo coach, short and warm, in French (no mascot speaking: Koï only swims in the background pond)
    IDEA: an eki stamp-rally trail: each lesson is a hanko to press
-   COLOUR and TYPE: Japanese lifestyle, calm and minimal: Washi paper, Sumi ink, Vermilion only as an accent,
-   Sage for progress, Sand surfaces, matte Gold for rewards; Noto Sans JP for the interface, Zen Old Mincho for titles,
+   COLOUR and TYPE: Japanese lifestyle, calm and minimal: the background is Koï's pond (pale jade by day, night water),
+   cards float on it, Koï's red only as an accent, Sage for progress, matte Gold for rewards; Noto Sans JP for the interface, Zen Old Mincho for titles,
    Klee One (handwritten forms) for large kana
    LAYOUT: top bar, lesson of the day, figures, segmented nav; quiz in one calm column */
 /* Polices hébergées avec l'appli (fonts/README.md) */
@@ -37,38 +37,40 @@
 }
 :root {
   color-scheme: light dark;
-  /* Charte : Washi (fond), Sumi (texte), Vermillon (actions), Sauge (progression), Sable (surfaces), Or mat (récompenses) */
-  --bg: light-dark(#f7f5ef, #1b1a17);
-  --card: light-dark(#ffffff, #24231f);
-  --sand: light-dark(#e8dfd0, #2e2b24);
-  --ink: light-dark(#282824, #eeeae0);
-  --mut: light-dark(#6e6b63, #a39e92);
-  --line: light-dark(#e5ded1, #34322c);
-  --ac: #c64b3c;
-  --ac-ink: light-dark(#b5432f, #e0705f);
+  /* Charte « Le bassin » (docs/superpowers/specs/2026-12-06-bassin-identite-design.md) : le fond est l'eau de Koï,
+     jade pâle le jour, eau de nuit le soir ; cartes qui flottent dessus ; actions du rouge de Koï ; Sauge (progression),
+     Or mat (récompenses). */
+  --bg: light-dark(#d9e4df, #102220);
+  --card: light-dark(#fbfcfa, #172d2a);
+  --sand: light-dark(#e7eeea, #1f3834);
+  --ink: light-dark(#1d2826, #e6eeeb);
+  --mut: light-dark(#4f5e5a, #9fb4ae);
+  --line: light-dark(#cbd8d2, #24403b);
+  --ac: #c4412b;
+  --ac-ink: light-dark(#a83a26, #f08a70);
   --on-ac: #ffffff;
   --sage: #9bae9a;
   --sage-ink: light-dark(#3f5241, #9bae9a);
   --gold: #b69a63;
-  --gold-ink: light-dark(#7d6435, #c9ae78);
+  --gold-ink: light-dark(#735b2f, #c9ae78);
   --ok: light-dark(#3f5241, #9bae9a);
   --ok-line: light-dark(#5e7360, #9bae9a); /* bordure d'une bonne réponse */
   --bad: light-dark(#b3261e, #ff8a80);
   --on-bad: light-dark(#ffffff, #282824);
-  --sh: 0 18px 40px -26px rgba(40, 40, 36, 0.35);
+  --sh: 0 16px 30px -20px rgba(16, 40, 36, 0.45);
   /* Sumi fixe : texte sur l'or mat et la sauge pleine, dans les deux thèmes */
   --sumi: #282824;
-  /* Bassin (src/ui/pond.js) : Koï vue du dessus, bien visible hors du contenu. Sous la colonne de contenu, un voile
-     couleur de fond (--pond-veil) l'estompe assez pour que --ink, --mut et --ac-ink y tiennent 4,5:1
-     (tests/unit/contraste.test.js) : on y devine seulement ses couleurs. Ombre et écailles sont translucides. */
-  --pond-body: light-dark(#fffdf8, #8d877c);
-  --pond-fin: light-dark(#fffdf8, #77726a);
-  --pond-patch: light-dark(#dc8572, #b4503f);
-  --pond-line: light-dark(#d8ccb8, #6e695f);
-  --pond-eye: light-dark(#8a8174, #1d1c19);
-  --pond-shadow: light-dark(#28282426, #00000070);
+  /* Bassin (src/ui/pond.js) : Koï vue du dessus, kohaku, bien visible dans l'eau partout où il n'y a ni carte ni texte.
+     Sous les textes posés sur l'eau seulement, un voile couleur de l'eau (--pond-veil) l'estompe assez pour que --ink,
+     --mut et --ac-ink y tiennent 4,5:1 (tests/unit/contraste.test.js). Ombre et écailles sont translucides. */
+  --pond-body: light-dark(#fffdf8, #e4e1d6);
+  --pond-fin: light-dark(#fffdf8, #cfcbbf);
+  --pond-patch: light-dark(#e0664a, #d0583d);
+  --pond-line: light-dark(#c9d3cc, #8a9a92);
+  --pond-eye: light-dark(#6f7a74, #102220);
+  --pond-shadow: light-dark(#1d282638, #00000090);
   --pond-scale: light-dark(#28282414, #00000030);
-  --pond-veil: light-dark(#f7f5efed, #1b1a17dc);
+  --pond-veil: light-dark(#d9e4dff2, #102220db);
   /* Polices (fonts/README.md) */
   --f-ui: 'Noto Sans JP', system-ui, sans-serif;
   --f-title: 'Zen Old Mincho', 'Hiragino Mincho ProN', serif;
@@ -78,7 +80,7 @@
   --r-m: 14px;
   --r-l: 20px;
   --r-xl: 24px;
-  --shade: light-dark(rgb(40 40 36 / 0.38), rgb(0 0 0 / 0.55)); /* voile derrière la carte d'un kana */
+  --shade: light-dark(rgb(16 34 32 / 0.38), rgb(0 0 0 / 0.55)); /* voile derrière la carte d'un kana */
 }
 :root[data-theme='light'] {
   color-scheme: light;
@@ -358,10 +360,6 @@ button {
 .pond-off .pond {
   opacity: 0;
 }
-/* Voile sur le contenu des onglets : la carpe passe franchement dans les marges, discrètement sous les textes. */
-.tabv .wrap {
-  background: var(--pond-veil);
-}
 .pond-k {
   position: absolute;
   top: 0;
@@ -376,6 +374,17 @@ button {
   top: 0;
   left: 0;
   overflow: visible;
+}
+/* Voile sous les textes posés sur l'eau (relevé : tests/parcours/bassin.spec.js). Couleur de l'eau, bords fondus par
+   l'ombre : invisible tant que Koï n'est pas dessous, il ne l'estompe que sous le texte. Partout ailleurs, Koï se voit. */
+.tabt,
+.progress,
+.sl,
+.words > .lead,
+.wlong {
+  background: var(--pond-veil);
+  box-shadow: 0 0 12px 8px var(--pond-veil);
+  border-radius: var(--r-s);
 }
 /* Ombre au fond du bassin, décalée et pâlie selon la profondeur (pond.js) : disques au dégradé radial, sans filtre
    CSS (sur iPhone, un flou sur un SVG redessiné à chaque image sort en basse résolution et coupé net à son cadre). */
@@ -516,6 +525,7 @@ button {
 .tabt {
   font: 700 28px/1.2 var(--f-title);
   margin: 8px 0 16px;
+  width: fit-content; /* le voile suit le titre */
 }
 /* trail */
 .unit {
@@ -598,9 +608,10 @@ button {
   cursor: default;
 }
 .stp.lock .sk {
-  border: 3px dashed var(--line);
+  /* sur l'eau : voile sous le kana, pointillés assez marqués pour se voir sur le jade */
+  border: 3px dashed color-mix(in srgb, var(--mut) 45%, transparent);
   color: var(--mut);
-  background: transparent;
+  background: var(--pond-veil);
   box-shadow: none;
 }
 .stp.cur .sk {
@@ -1254,7 +1265,7 @@ button {
   color: var(--ac-ink);
   transform: rotate(-8deg);
 }
-/* Sceau Koï (src/ui/koi.js) : la carpe est gravée en réserve, elle prend la couleur du fond. */
+/* Sceau Koï (src/ui/koi.js) : la carpe est gravée en réserve, blanche sur le rond rouge, dans les deux thèmes. */
 .seal {
   display: block;
   flex: none;
@@ -1263,7 +1274,7 @@ button {
   fill: var(--ac);
 }
 .seal-k {
-  fill: var(--bg);
+  fill: var(--on-ac);
 }
 .stamp.off {
   color: var(--mut);
@@ -1480,7 +1491,8 @@ textarea {
   stroke: var(--ok);
 }
 .model.badm path {
-  stroke: var(--ac);
+  /* rouge « texte » : le rouge de Koï seul tient moins de 3:1 sur la zone de dessin en sombre */
+  stroke: var(--ac-ink);
 }
 .trace {
   display: grid;
@@ -1737,18 +1749,18 @@ textarea {
   animation: kd 0.9s 0.15s ease-out forwards;
 }
 .aid circle {
-  fill: #c64b3c;
+  fill: var(--ac);
 }
-/* flèche du sens du tracé, au départ du trait suivant (même Vermillon que le rond numéroté) */
+/* flèche du sens du tracé, au départ du trait suivant (même rouge que le rond numéroté) */
 .aid .dir {
   fill: none;
-  stroke: #c64b3c;
+  stroke: var(--ac);
   stroke-width: 1.6;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 .aid .dirh {
-  fill: #c64b3c;
+  fill: var(--ac);
 }
 .aid text {
   font: 700 5.6px var(--f-ui);

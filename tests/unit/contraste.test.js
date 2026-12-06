@@ -91,9 +91,35 @@ test('plus aucune trace de l’ancienne charte', () => {
       e.isDirectory() ? walk(d + '/' + e.name) : e.name.endsWith('.js') ? [d + '/' + e.name] : [],
     );
   fichiers.push(...walk('src'));
-  const ANCIEN = /Zen Maru Gothic|Outfit|#e3402a|#1d1b20|#f2b33d|#fbfaf8/i;
+  const ANCIEN = /Zen Maru Gothic|Outfit|#e3402a|#1d1b20|#f2b33d|#fbfaf8|#f7f5ef|#1b1a17|#c64b3c/i;
   const restes = fichiers.filter(f => ANCIEN.test(readFileSync(ROOT + f, 'utf8')));
   assert.deepEqual(restes, []);
+});
+
+test('les couleurs du navigateur et de l’icône sont l’eau du bassin', () => {
+  const ROOT = new URL('../../', import.meta.url).pathname;
+  const lire = f => readFileSync(ROOT + f, 'utf8');
+  const [clair, sombre] = vars.bg;
+  for (const f of ['index.html', 'confidentialite.html']) {
+    assert.match(
+      lire(f),
+      new RegExp(`theme-color" content="${clair}" media="\\(prefers-color-scheme: light\\)"`, 'i'),
+      f,
+    );
+    assert.match(
+      lire(f),
+      new RegExp(`theme-color" content="${sombre}" media="\\(prefers-color-scheme: dark\\)"`, 'i'),
+      f,
+    );
+  }
+  const m = JSON.parse(lire('manifest.webmanifest'));
+  assert.equal(m.theme_color.toLowerCase(), clair);
+  assert.equal(m.background_color.toLowerCase(), clair);
+  assert.match(lire('confidentialite.html'), new RegExp(`--bg:light-dark\\(${clair},${sombre}\\)`, 'i'));
+  const svg = lire('icons/icon.svg');
+  assert.match(svg, new RegExp(`<rect[^>]*fill="${clair}"`, 'i'), 'fond de l’icône');
+  assert.match(svg, new RegExp(`<circle[^>]*fill="${vars.ac[0]}"`, 'i'), 'rond du sceau');
+  assert.match(svg, /<g fill="#ffffff"/i, 'Koï blanche dans le sceau');
 });
 
 test('plus de scène sombre : ni variables --st-*, ni zone de dessin .pad.dark', () => {
