@@ -48,14 +48,18 @@ test('les jetons de l’échelle suivent la planche', () => {
     '--f-ui': "'Inter', 'Noto Sans JP', system-ui, sans-serif",
     '--f-jp': "'Noto Sans JP', system-ui, sans-serif",
     '--f-kana': "'Klee One', 'Hiragino Maru Gothic ProN', sans-serif",
-    '--t-h1': '600 1.5rem/2rem var(--f-ui)',
-    '--t-h2': '600 1.125rem/1.5rem var(--f-ui)',
-    '--t-body': '400 1rem/1.5rem var(--f-ui)',
-    '--t-label': '500 0.875rem/1.25rem var(--f-ui)',
-    '--t-sec': '400 0.875rem/1.25rem var(--f-ui)',
-    '--t-small': '400 0.75rem/1rem var(--f-ui)',
-    '--t-jp': '400 1.5rem/2rem var(--f-jp)',
-    '--t-brand': '600 1.25rem/1 var(--f-ui)',
+    '--k': '1',
+    '--u': 'min(calc(1rem * var(--k)), 32px)',
+    '--t-h1': '600 calc(var(--u) * 1.5)/calc(var(--u) * 2) var(--f-ui)',
+    '--t-h2': '600 calc(var(--u) * 1.125)/calc(var(--u) * 1.5) var(--f-ui)',
+    '--t-body': '400 var(--u)/calc(var(--u) * 1.5) var(--f-ui)',
+    '--t-label': '500 calc(var(--u) * 0.875)/calc(var(--u) * 1.25) var(--f-ui)',
+    '--t-sec': '400 calc(var(--u) * 0.875)/calc(var(--u) * 1.25) var(--f-ui)',
+    '--t-small': '400 calc(var(--u) * 0.75)/var(--u) var(--f-ui)',
+    '--t-jp': '400 calc(var(--u) * 1.5)/calc(var(--u) * 2) var(--f-jp)',
+    '--t-tab': '400 12px/16px var(--f-ui)',
+    '--t-brand': '600 20px/1 var(--f-ui)',
+    '--t-top': '400 14px/20px var(--f-ui)',
     '--ls-h1': '-0.021em',
     '--ls-h2': '-0.028em',
     '--ls-label': '0.018em',
@@ -69,9 +73,11 @@ test('chaque taille de texte vient de l’échelle, sauf les grands affichages',
   const hors = [];
   for (const r of CSS) {
     if (r.sel.includes(':root')) continue;
-    for (const [p, v] of r.decls)
+    for (const [p, v] of r.decls) {
+      if (r.sel.join() === 'html' && v === '-apple-system-body') continue; // bloc iOS : la taille choisie sur l'iPhone
       if ((p === 'font' || p === 'font-size') && v !== 'inherit' && !/^var\(--t-[a-z0-9]+\)$/.test(v))
         if (!r.sel.every(s => grands.has(s))) hors.push(`${r.sel.join(', ')} : ${p}: ${v}`);
+    }
   }
   assert.deepEqual(hors, []);
 });
@@ -94,4 +100,23 @@ test('plus de capitales espacées : on écrit comme « Leçon du jour »', () =>
     r.sel.join(', '),
   );
   assert.deepEqual(hors, []);
+});
+
+test('le texte suit la taille choisie sur l’iPhone, à 16 px à la taille normale', () => {
+  const css = readFileSync(join(ROOT, 'styles.css'), 'utf8').replace(/\s+/g, ' ');
+  // -webkit-touch-callout : iOS seulement (Safari sur Mac comprend -apple-system-body, mais à 13 px)
+  assert.match(
+    css,
+    /@supports \(font: -apple-system-body\) and \(-webkit-touch-callout: none\) \{ html \{ font: -apple-system-body; \} :root \{ --k: calc\(16 \/ 17\); \} \}/,
+  );
+});
+
+test('plus de rem hors de --u : toute l’échelle suit la même unité', () => {
+  const lignes = readFileSync(join(ROOT, 'styles.css'), 'utf8')
+    .split('\n')
+    .filter(l => /\d(\.\d+)?rem\b/.test(l.replace(/\/\*.*?\*\//g, '')));
+  assert.deepEqual(
+    lignes.map(l => l.trim()),
+    ['--u: min(calc(1rem * var(--k)), 32px);'],
+  );
 });

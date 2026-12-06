@@ -109,12 +109,12 @@ test('aucun texte hors échelle : les deux pages de la carte d’un kana', async
   expect(await horsEchelle(page), 'Mémo').toEqual([]);
 });
 
-test('à 320 px, onglets, étapes et cases du Tableau ne débordent pas', async ({ hanko }) => {
+test('à 320 px, onglets, chiffres, étapes et cases du Tableau ne débordent pas', async ({ hanko }) => {
   const page = (await hanko.open({ state: REAL })).page;
   await page.setViewportSize({ width: 320, height: 640 });
   const debords = () =>
     page.evaluate(() =>
-      [...document.querySelectorAll('.tabbar button, .sl, .cell small')]
+      [...document.querySelectorAll('.tabbar button, .sl, .cell small, .figs .fig1')]
         .filter(e => e.checkVisibility() && e.scrollWidth > e.clientWidth + 1)
         .map(e => `${e.className} « ${e.textContent.trim().slice(0, 16)} » ${e.scrollWidth}>${e.clientWidth}`),
     );
