@@ -238,7 +238,7 @@ test('Tableau, katakana : section « Sons étrangers » avec les katakana étend
   await page.locator('.tabs [data-id="k"]').click();
   await expect(page.locator('.sheet .sub').last()).toHaveText('Sons étrangers');
   await expect(page.locator('.sheet .g5').last().locator('.cell')).toHaveCount(16);
-  await expect(page.locator('.sheet .cell[aria-label="fa"]')).toContainText('ファ');
+  await expect(page.locator('.sheet .cell[aria-label^="fa,"]')).toContainText('ファ');
   // en hiragana, pas de section en plus
   await page.locator('.tabs [data-id="h"]').click();
   await expect(page.locator('.sheet .sub')).toHaveText(['Sons voisés', 'Combinaisons']);

@@ -153,7 +153,7 @@ function sheetV() {
     const L = S.learned[c],
       b = L ? L.box : 0,
       out = ui.card && ui.card.c === c && ui.card.state !== 'ready' ? ' out' : ''; // carte sortie de sa case
-    return `<button class="cell b${b}${out}" data-act="say" data-t="${c}" aria-label="${ITEMS[c].r}"><span lang="ja">${c}</span><small${hideRomaji([c]) ? ' class="rh"' : ''}>${ITEMS[c].r}</small></button>`;
+    return `<button class="cell b${b}${out}" data-act="say" data-t="${c}" aria-label="${ITEMS[c].r}, ${TXT.level(b)}"><span lang="ja">${c}</span><small${hideRomaji([c]) ? ' class="rh"' : ''}>${ITEMS[c].r}</small></button>`;
   };
   const base = us[0].lessons.flatMap(l => {
     const it = l.items;
@@ -221,7 +221,7 @@ function cardsV() {
   ${tips.length ? `<ul class="hints">${tips.map(t => `<li class="hint">${t}</li>`).join('')}</ul>` : ''}
   ${
     canDraw(c) && KS && KS[c]
-      ? `<div class="trace"><div class="tmodel" id="tm">${modelSVG(c)}</div><div class="tt"><b>Ordre des traits : ${KS[c].d.length}</b><button class="say" data-act="replay">${REPLAY}Revoir</button>${ui.ses.tr ? '' : `<button class="say" data-act="ctrace">${PENCIL}M’entraîner à tracer</button>`}</div></div>
+      ? `<div class="trace"><div class="tmodel" id="tm">${modelSVG(c)}</div><div class="tt"><b>Ordre des traits : ${KS[c].d.length}</b><button class="say" data-act="replay">${REPLAY}Revoir</button>${ui.ses.tr ? '' : `<button class="say" data-act="ctrace">${PENCIL}${TXT.trace}</button>`}</div></div>
   ${ui.ses.tr ? `<div class="tpad">${padHTML('cp', null).replace('class="pad"', `class="pad" data-key="c${ui.ses.ci}"`)}${ui.ses.tmsg ? `<p class="tmsg ${ui.ses.tok ? 'ok' : 'bad'}">${ui.ses.tmsg}</p>` : ''}${padTools(ui.ses.tdone ? '' : 'ccheck', ui.ses.tdone ? `<button class="btn gh sm" data-act="cagain">Recommencer</button>` : '')}</div>` : ''}`
       : ''
   }

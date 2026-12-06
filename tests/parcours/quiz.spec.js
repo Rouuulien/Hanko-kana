@@ -96,6 +96,15 @@ test('zones tactiles d’au moins 44 px dans le quiz', async ({ hanko }) => {
   expect(await petites(page)).toEqual([]);
 });
 
+test('fiche de leçon : « Tracer » comme dans la carte, et pas de numéros de traits minuscules', async ({ hanko }) => {
+  const page = (await hanko.open({ state: REAL })).page;
+  await page.locator('.hero [data-act="lesson"]').click();
+  await expect(page.locator('[data-act="ctrace"]')).toHaveText('Tracer');
+  // petit modèle (120 px) : ses numéros feraient 8 px ; l'animation, « Revoir » et la carte montrent l'ordre
+  expect(await page.locator('.tmodel .model text').count()).toBeGreaterThan(0);
+  await expect(page.locator('.tmodel .model text').first()).toBeHidden();
+});
+
 test('plus de ↶ ↻ ✎ : des icônes', async ({ hanko }) => {
   const page = (await hanko.open({ state: REAL })).page;
   await page.locator('.hero [data-act="lesson"]').click();

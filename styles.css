@@ -1495,6 +1495,10 @@ textarea {
   font: 600 7.5px var(--f-ui);
   fill: var(--ac);
 }
+/* petit modèle de la fiche (120 px) : ses numéros feraient 8 px ; l'animation, « Revoir » et la carte montrent l'ordre */
+.tmodel .model text {
+  display: none;
+}
 .model.anim path {
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
@@ -2149,7 +2153,6 @@ textarea {
   font: var(--t-small);
   font-weight: 500;
   letter-spacing: var(--ls-small);
-  text-transform: uppercase;
   color: var(--gold-ink);
   border: 1px solid currentColor;
   border-radius: 999px;
@@ -2434,13 +2437,15 @@ textarea {
   gap: 8px;
   padding: 12px 12px 4px 18px;
   touch-action: none;
+  /* poignée à glisser : ni sélection du texte (WebKit la commençait à la place du glissement), ni loupe */
+  -webkit-user-select: none;
+  user-select: none;
 }
 .kc-top b {
   font: var(--t-small);
   font-weight: 600;
   letter-spacing: var(--ls-small);
   color: var(--mut);
-  text-transform: uppercase;
 }
 .kc-pages {
   flex: 1;
@@ -2625,7 +2630,6 @@ textarea {
   color: var(--mut);
   font: var(--t-small);
   letter-spacing: var(--ls-small);
-  text-transform: uppercase;
 }
 .kc-mn {
   display: grid;
