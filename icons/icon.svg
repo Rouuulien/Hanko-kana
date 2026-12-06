@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-<!-- Icône de l'appli : le sceau Koï (src/ui/koi.js, koiSeal) sur fond Washi. Diamètre 69 % : tient dans la zone sûre des icônes masquables. -->
-<rect width="512" height="512" fill="#f7f5ef"/>
-<g transform="translate(256 256) scale(1.38) translate(-128 -128)"><circle cx="128" cy="128" r="128" fill="#c64b3c"/><g fill="#f7f5ef" transform="translate(128 128) rotate(35) scale(0.92) translate(-60 -104)"><path d="M60 148 C50 164 37 178 32 197 C45 191 54 184 60 175 C66 184 75 191 88 197 C83 178 70 164 60 148 Z"/><path d="M39 60 C21 57 9 74 13 94 C24 85 33 79 42 76 Z"/><path d="M81 60 C99 57 111 74 107 94 C96 85 87 79 78 76 Z"/><path d="M60 10 C79 10 87 40 86 70 C85 104 75 134 60 158 C45 134 35 104 34 70 C33 40 41 10 60 10 Z"/></g></g>
+<!-- Icône de l'appli : le sceau Koï (src/ui/koi.js, koiSeal) sur l'eau du bassin. Diamètre 69 % : tient dans la zone sûre des icônes masquables. -->
+<rect width="512" height="512" fill="#d9e4df"/>
+<g transform="translate(256 256) scale(1.38) translate(-128 -128)"><circle cx="128" cy="128" r="128" fill="#c4412b"/><g fill="#ffffff" transform="translate(128 128) rotate(35) scale(0.92) translate(-60 -104)"><path d="M60 148 C50 164 37 178 32 197 C45 191 54 184 60 175 C66 184 75 191 88 197 C83 178 70 164 60 148 Z"/><path d="M39 60 C21 57 9 74 13 94 C24 85 33 79 42 76 Z"/><path d="M81 60 C99 57 111 74 107 94 C96 85 87 79 78 76 Z"/><path d="M60 10 C79 10 87 40 86 70 C85 104 75 134 60 158 C45 134 35 104 34 70 C33 40 41 10 60 10 Z"/></g></g>
 </svg>
