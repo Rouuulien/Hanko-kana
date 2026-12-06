@@ -4,6 +4,16 @@
    S.goal : minutes par jour (null : jamais choisi, 0 : pas d'objectif) ; S.days : secondes actives par jour
    (60 derniers jours) ; S.stamps : jours où l'objectif a été atteint, figés une fois gagnés. */
 
+/** Écrans d'exercice : fiche de leçon, quiz (leçon, test, révision, Duels), partie de Rafale, partie de Pinceau. */
+const EXERCICE = ['cards', 'quiz', 'rush', 'brush'];
+/** Un geste (toucher, touche) compte pendant 30 s : une appli laissée ouverte sur une question ne remplit rien. */
+const GESTE_MS = 30000;
+/**
+ * Vrai si un pas de temps compte : écran d'exercice, page visible, dernier geste il y a 30 s au plus.
+ * @param {string} vue @param {boolean} visible @param {number} maintenant @param {number} geste
+ */
+const compte = (vue, visible, maintenant, geste) => EXERCICE.includes(vue) && visible && maintenant - geste <= GESTE_MS;
+
 /** Nombre de jours de temps actif gardés dans S.days (les sceaux, eux, restent tous). */
 const GARDE_JOURS = 60;
 const LETTRES = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
@@ -47,4 +57,4 @@ function semaine(S, jour) {
   });
 }
 
-export { GARDE_JOURS, credit, minutes, semaine };
+export { EXERCICE, GARDE_JOURS, GESTE_MS, compte, credit, minutes, semaine };

@@ -75,3 +75,14 @@ test('semaine du lundi au dimanche : aujourd’hui, jours à venir, jours tampon
   );
   assert.equal(mer[2].auj, true);
 });
+
+test('ce qui compte : un écran d’exercice, la page visible et un geste dans les 30 dernières secondes', async () => {
+  const { compte, EXERCICE } = await import('../../src/core/objectif.js');
+  assert.deepEqual(EXERCICE, ['cards', 'quiz', 'rush', 'brush']);
+  const t = 1_000_000;
+  assert.equal(compte('quiz', true, t, t - 30_000), true);
+  assert.equal(compte('quiz', true, t, t - 30_001), false, 'plus de 30 s sans geste');
+  assert.equal(compte('quiz', false, t, t), false, 'page cachée');
+  for (const v of ['home', 'set', 'res', 'rushres', 'brushres']) assert.equal(compte(v, true, t, t), false, v);
+  for (const v of ['cards', 'rush', 'brush']) assert.equal(compte(v, true, t, t), true, v);
+});
