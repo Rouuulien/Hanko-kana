@@ -88,6 +88,14 @@ function merge(a, b) {
       const p = r.memo[k];
       if (!p || (v.at || 0) >= (p.at || 0)) r.memo[k] = v;
     }
+  // particules : union ; phrase connue des deux côtés → l'entrée la plus récente (comme les confusions)
+  r.part = {};
+  for (const m of [o.part, n.part])
+    for (const [k, v] of Object.entries(m || {})) {
+      if (!v || typeof v !== 'object') continue;
+      const p = r.part[k];
+      if (!p || (v.at || 0) >= (p.at || 0)) r.part[k] = v;
+    }
   // objectif du jour : temps actif par jour au maximum (deux appareils le même jour : rien compté deux fois),
   // sceaux réunis (un sceau gagné ne se perd pas) ; l'objectif est un réglage (version la plus récente)
   r.days = {};

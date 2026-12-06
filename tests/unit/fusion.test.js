@@ -257,3 +257,15 @@ test('objectif du jour : « jamais choisi » (null) sur l’appareil récent n�
   assert.equal(merge(ailleurs, neuf).goal, 10);
   assert.equal(merge(neuf, ailleurs).goal, 10);
 });
+
+test('particules (part) : union, l’entrée la plus récente l’emporte par phrase, dans les deux sens', () => {
+  const a = { learned: {}, part: { 'ni-03': { n: 3, at: T0 }, 'o-01': { n: 1, at: T0 } }, at: T0 };
+  const b = { learned: {}, part: { 'ni-03': { n: 0, at: T0 + HOUR }, 'ka-02': { n: 2, at: T0 } }, at: T0 - HOUR };
+  for (const r of [merge(a, b), merge(b, a)])
+    assert.deepEqual(r.part, {
+      'ni-03': { n: 0, at: T0 + HOUR },
+      'o-01': { n: 1, at: T0 },
+      'ka-02': { n: 2, at: T0 },
+    });
+  assert.deepEqual(merge({ learned: {}, part: { x: null } }, { learned: {} }).part, {}, 'entrée abîmée ignorée');
+});
