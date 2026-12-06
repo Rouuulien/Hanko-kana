@@ -199,7 +199,7 @@ function notionV(L) {
   <div class="pk" lang="ja">${N.g}</div><p class="nx">${k.x}</p><div class="nexs">${k.ex.map(ex).join('')}</div></div>
   <div class="dots">${N.cards.map((_, i) => `<i class="${i <= ui.ses.ci ? 'on' : ''}"></i>`).join('')}</div>
   <div class="cnav"><button class="btn gh" data-act="prev" ${ui.ses.ci ? '' : 'disabled'}>Précédent</button><button class="btn ac" data-act="${last ? 'go' : 'cnext'}">${last ? 'Passer au quiz' : 'Suivant'}</button></div>
-  ${!last ? `<p class="skip"><button class="link" data-act="go">Je connais déjà, aller au quiz</button></p>` : ''}</div>`;
+  ${!last ? `<p class="skip"><button class="link" data-act="go">Tu connais déjà ? Passe au quiz</button></p>` : ''}</div>`;
 }
 function cardsV() {
   if (LES[ui.ses.id].notion) return notionV(LES[ui.ses.id]);
@@ -233,7 +233,7 @@ function cardsV() {
   <p class="lead card-m">${say2}</p>
   <div class="dots">${L.items.map((_, i) => `<i class="${i <= ui.ses.ci ? 'on' : ''}"></i>`).join('')}</div>
   <div class="cnav"><button class="btn gh" data-act="prev" ${ui.ses.ci ? '' : 'disabled'}>Précédent</button><button class="btn ac" data-act="${last ? 'go' : 'cnext'}">${last ? 'Passer au quiz' : 'Suivant'}</button></div>
-  ${!last ? `<p class="skip"><button class="link" data-act="go">Je connais déjà, aller au quiz</button></p>` : ''}</div>`;
+  ${!last ? `<p class="skip"><button class="link" data-act="go">Tu connais déjà ? Passe au quiz</button></p>` : ''}</div>`;
 }
 
 function quizV() {

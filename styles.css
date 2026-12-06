@@ -382,7 +382,7 @@ button {
 }
 .figs .fig1 b {
   font: 500 calc(var(--u) * 1.1875)/1 var(--f-ui); /* 19 px à la taille normale */
-  font-variant-numeric: tabular-nums;
+  /* chiffres proportionnels : « 15 / 210 » tient dans sa colonne à 375 px (ces chiffres ne s'animent pas) */
 }
 .figs .fig1 span {
   font: var(--t-small);
