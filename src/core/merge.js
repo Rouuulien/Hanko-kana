@@ -88,6 +88,16 @@ function merge(a, b) {
       const p = r.memo[k];
       if (!p || (v.at || 0) >= (p.at || 0)) r.memo[k] = v;
     }
+  // objectif du jour : temps actif par jour au maximum (deux appareils le même jour : rien compté deux fois),
+  // sceaux réunis (un sceau gagné ne se perd pas) ; l'objectif est un réglage (version la plus récente)
+  r.days = {};
+  for (const d of [o.days, n.days])
+    for (const [k, v] of Object.entries(d || {}))
+      if (typeof v === 'number' && Number.isFinite(v)) r.days[k] = Math.max(v, r.days[k] || 0);
+  r.goal = n.goal ?? o.goal ?? null; // « jamais choisi » (null) n'efface pas un objectif choisi sur l'autre appareil
+  r.stamps = {};
+  for (const t of [o.stamps, n.stamps])
+    for (const [k, v] of Object.entries(t || {})) if (v === true) r.stamps[k] = true;
   const sr = mergeRun(a, b);
   if (sr) Object.assign(r, sr);
   r.xp = Math.max(a.xp || 0, b.xp || 0);

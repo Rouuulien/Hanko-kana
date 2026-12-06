@@ -44,7 +44,7 @@ Il n'existe pas de durée quotidienne officielle (voir la conversation du 2026-1
 
 | Champ | Valeur par défaut | Sens | Fusion |
 | --- | --- | --- | --- |
-| `goal` | `null` | minutes par jour ; `null` = jamais choisi, `0` = pas d'objectif | réglage : la version la plus récente (`at`), comme les autres réglages |
+| `goal` | `null` | minutes par jour ; `null` = jamais choisi, `0` = pas d'objectif | réglage : la version la plus récente (`at`), sauf `null` (jamais choisi), qui n'efface pas un objectif choisi sur l'autre appareil |
 | `days` | `{}` | secondes actives par jour (`AAAA-MM-JJ`) | par jour, le maximum (deux appareils le même jour : on ne compte rien deux fois) |
 | `stamps` | `{}` | jours où l'objectif a été atteint (`true`) | union |
 
