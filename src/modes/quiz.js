@@ -176,9 +176,10 @@ function settle(ok, extra) {
       })();
   }
   const part = Q.type === 'part' || Q.type === 'pread';
-  // particules : la ligne « pourquoi », juste ou faux ; en Entraîner, le poids de la phrase
+  // particules : la ligne « pourquoi », juste ou faux ; en Entraîner, le poids de la phrase (pas à la reprise :
+  // la correction vient d'être lue, une reprise juste effacerait l'erreur)
   if (part) tip = Q.type === 'part' ? PHRASE[Q.c].why : TP.lecture[bonne(Q)];
-  if (Q.type === 'part' && ui.ses.kind === 'part') {
+  if (Q.type === 'part' && ui.ses.kind === 'part' && !Q.retry) {
     notePart(S, Q.c, ok);
     save();
   }

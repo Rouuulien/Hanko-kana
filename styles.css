@@ -2608,10 +2608,12 @@ textarea {
 .nexs.nexs1 {
   grid-template-columns: 1fr;
 }
-.nexp .j {
+.nexp .j,
+.mk.mkp span {
   font: var(--t-h2);
   font-family: var(--f-jp);
   font-weight: 400;
+  word-break: keep-all;
 }
 .pt {
   color: var(--ac-ink);
@@ -2668,9 +2670,6 @@ textarea {
   flex: 1 1 100%;
   text-align: left;
   padding: 8px 12px;
-}
-.mk.mkp span {
-  font: var(--t-jp);
 }
 /* question sur un mot : le mot entier tient sur une ligne */
 .pk.pkw {

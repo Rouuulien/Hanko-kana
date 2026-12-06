@@ -18,6 +18,7 @@ import { KS, canDraw } from '../draw/strokes.js';
 import { modelSVG } from '../draw/svg.js';
 import { brushSetupV } from '../modes/brush.js';
 import { duelSetupV } from '../modes/duel.js';
+import { partSetupV } from '../modes/particules.js';
 import { cur, opts } from '../modes/quiz.js';
 import { rushSetupV } from '../modes/rush.js';
 import { cloud, cloudText } from '../sync/cloud.js';
@@ -143,11 +144,11 @@ function pathV() {
   const nx = nextLesson();
   return `<section class="band"><div class="wrap">${UNITS.map(u => unitV(u, nx)).join('')}</div></section>`;
 }
-/** Onglet Entraîner : Rafale, Pinceau ou Duels (choix dans `ui.train`, non sauvegardé). */
+/** Onglet Entraîner : Rafale, Pinceau, Duels ou Particules (choix dans `ui.train`, non sauvegardé). */
 function trainV() {
   const t = ui.train;
-  return `<section class="band"><div class="wrap launch-pad"><nav class="seg" aria-label="Modes"><button data-act="page" data-id="rush" aria-pressed="${t === 'rush'}">Rafale</button><button data-act="page" data-id="brush" aria-pressed="${t === 'brush'}">Pinceau</button><button data-act="page" data-id="duel" aria-pressed="${t === 'duel'}">Duels</button></nav>
-  ${t === 'brush' ? brushSetupV() : t === 'duel' ? duelSetupV() : rushSetupV()}</div></section>`;
+  return `<section class="band"><div class="wrap launch-pad"><nav class="seg" aria-label="Modes"><button data-act="page" data-id="rush" aria-pressed="${t === 'rush'}">Rafale</button><button data-act="page" data-id="brush" aria-pressed="${t === 'brush'}">Pinceau</button><button data-act="page" data-id="duel" aria-pressed="${t === 'duel'}">Duels</button><button data-act="page" data-id="part" aria-pressed="${t === 'part'}">${TP.mode}</button></nav>
+  ${t === 'brush' ? brushSetupV() : t === 'duel' ? duelSetupV() : t === 'part' ? partSetupV() : rushSetupV()}</div></section>`;
 }
 
 const XS = [0, 52, 72, 52, 0, -52, -72, -52];
@@ -441,9 +442,9 @@ function resV() {
   <div class="stamp ${ui.ses.pass ? 'on' : 'off'}">${ui.ses.pass ? koiSeal(96) : `<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="currentColor" stroke-width="6"/><circle cx="60" cy="60" r="43" fill="none" stroke="currentColor" stroke-width="2"/><text x="60" y="78" text-anchor="middle" font-size="52" fill="currentColor">再</text></svg>`}</div>
   <h1>${title}</h1>${k === 'test' && !ui.ses.pass ? `<p class="gsub">${sub}</p>` : ''}
   <div class="rfigs"><div class="fig1"><b>${pc} %</b><span>du premier coup</span></div><div class="fig1"><b>×${ui.ses.best}</b><span>meilleure série</span></div><div class="fig1"><b>+${ui.ses.xp}</b><span>XP</span></div></div>
-  ${miss.length ? `<div class="gmiss"><p>À retravailler</p><div class="mrow">${miss.map(missV).join('')}</div></div>` : ''}
+  ${miss.length ? `<div class="gmiss"><p>À retravailler</p><div class="mrow">${[...new Set(miss.map(missV))].join('')}</div></div>` : ''}
   <p class="lead">${talk}</p>
-  <div class="gacts">${nl ? `<button class="btn ac" data-act="lesson" data-id="${nl.id}">Leçon suivante</button>` : ''}${k === 'test' && !ui.ses.pass ? `<button class="btn ac" data-act="test" data-id="${ui.ses.id}">Retenter</button>` : ''}${k === 'duel' ? '<button class="btn ac" data-act="dstart">Rejouer</button>' : ''}<button class="btn gh" data-act="home">Retour</button></div></div>`;
+  <div class="gacts">${nl ? `<button class="btn ac" data-act="lesson" data-id="${nl.id}">Leçon suivante</button>` : ''}${k === 'test' && !ui.ses.pass ? `<button class="btn ac" data-act="test" data-id="${ui.ses.id}">Retenter</button>` : ''}${k === 'duel' ? '<button class="btn ac" data-act="dstart">Rejouer</button>' : ''}${k === 'part' ? '<button class="btn ac" data-act="pstart">Rejouer</button>' : ''}<button class="btn gh" data-act="home">Retour</button></div></div>`;
 }
 
 /** Section « Objectif du jour » des Réglages : choix, « Autre » (champ en minutes), « Aucun ». */

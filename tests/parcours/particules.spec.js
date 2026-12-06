@@ -102,3 +102,55 @@ test('quiz de la leçon : phrases à trou avec traduction, correction expliquée
   await expect(page.locator('h1')).toHaveText('Leçon terminée');
   expect(await hanko.run(H => H.S.done['p-wa-ga'])).toBe(true);
 });
+
+/** Ouvre le mode Particules de l'onglet Entraîner. */
+async function modeParticules(page) {
+  await ouvrir(page, 'train');
+  await page.locator('[data-act="page"][data-id="part"]').first().click();
+}
+
+test('Entraîner, Particules : désactivé sans leçon de particules faite, avec la phrase qui explique', async ({
+  hanko,
+}) => {
+  const page = (await hanko.open({ state: { learned: {}, goal: 0 } })).page;
+  await modeParticules(page);
+  await expect(page.locator('.seg [data-id="part"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('[data-act="pstart"]')).toBeDisabled();
+  await expect(page.locator('.rset')).toContainText(
+    'Termine la première leçon de l’unité Les particules pour t’entraîner.',
+  );
+});
+
+test('Entraîner, Particules : douze questions sur は et が, une erreur pèse sur la phrase, les ratées aux résultats', async ({
+  hanko,
+}) => {
+  const page = (await hanko.open({ state: { learned: {}, done: { 'p-wa-ga': true }, goal: 0 } })).page;
+  await modeParticules(page);
+  await expect(page.locator('.rset')).toContainText('は, が');
+  await page.locator('[data-act="pstart"]').click();
+  const q = await hanko.run(H =>
+    H.ses.queue.map(x => ({ type: x.type, p: x.type === 'part' ? H.PHRASE[x.c].p : null, n: x.o.length })),
+  );
+  expect(q).toHaveLength(12);
+  expect(q.some(x => x.type === 'pread')).toBe(true);
+  for (const x of q.filter(x => x.type === 'part')) {
+    expect(['は', 'が']).toContain(x.p);
+    expect(x.n).toBe(3);
+  }
+  // jusqu'à la première phrase à trou, ratée exprès
+  while ((await hanko.run(H => H.ses.queue[H.ses.i].type)) !== 'part') await repond(hanko);
+  await expect(page.locator('.ptr')).not.toBeEmpty();
+  const c = await hanko.run(H => H.ses.queue[H.ses.i].c);
+  await repond(hanko, false);
+  expect(await hanko.run((H, c) => H.S.part[c].n, c)).toBe(1);
+  // la suite, juste, jusqu'aux résultats : la phrase ratée est à retravailler, à écouter
+  while (await hanko.run(H => H.view === 'quiz')) await repond(hanko);
+  await expect(page.locator('h1')).toHaveText('Entraînement terminé');
+  const plein = await hanko.run((H, c) => H.PHRASE[c].j.replace('_', H.PHRASE[c].p), c);
+  await expect(page.locator('.gmiss .mk.mkp')).toHaveCount(1);
+  await expect(page.locator('.gmiss .mk.mkp span')).toHaveText(plein);
+  await expect(page.locator('.gmiss .mk.mkp')).toHaveAttribute('data-act', 'say');
+  await expect(page.locator('.gacts [data-act="pstart"]')).toHaveText('Rejouer');
+  // la reprise juste après la correction ne compte pas : la phrase garde son poids et reviendra plus souvent
+  expect(await hanko.run((H, c) => H.S.part[c].n, c)).toBe(1);
+});

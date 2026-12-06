@@ -34,12 +34,20 @@ const parlee = ph =>
     .map(t => DITES[t] || t)
     .join('');
 
-/** Lectures de は : « ha » dans des mots, « wa » quand c'est la particule (i : indice du は à souligner). */
+/** Lectures de は : « ha » dans des mots, « wa » quand c'est la particule (i : indice du は à souligner ; src : la
+    phrase d'origine, pour ne pas la poser deux fois dans une file). */
 const LECTURES = [
-  ...['はな', 'はし', 'はっぱ', 'はなぢ'].map((j, k) => ({ id: `l-ha-${k + 1}`, j, i: 0, r: 'ha', f: WORD[j].f })),
+  ...['はな', 'はし', 'はっぱ', 'はなぢ'].map((j, k) => ({
+    id: `l-ha-${k + 1}`,
+    j,
+    i: 0,
+    r: 'ha',
+    f: WORD[j].f,
+    src: '',
+  })),
   ...PHRASES.filter(x => x.p === 'は').map(x => {
     const j = pleine(x);
-    return { id: `l-wa-${x.id}`, j, i: j.indexOf(' は ') + 1, r: 'wa', f: x.f };
+    return { id: `l-wa-${x.id}`, j, i: j.indexOf(' は ') + 1, r: 'wa', f: x.f, src: x.id };
   }),
 ];
 const LECTURE = Object.fromEntries(LECTURES.map(l => [l.id, l]));
@@ -81,7 +89,7 @@ function partQueue(id, rnd = Math.random) {
       rnd,
     ),
     wa = melange(
-      LECTURES.filter(l => l.r === 'wa'),
+      LECTURES.filter(l => l.r === 'wa' && !phr.some(x => x.id === l.src)),
       rnd,
     );
   // trois lectures glissées après la 3e, la 6e et la 8e phrase : un « ha », un « wa », puis l'un ou l'autre
@@ -107,7 +115,11 @@ function entQueue(S, n = 12, rnd = Math.random) {
     while (k < pool.length - 1 && (t -= pool[k].w) >= 0) k++;
     pris.push(pool.splice(k, 1)[0].x);
   }
-  return melange([...pris.map(x => trou(x, rnd)), ...melange(LECTURES, rnd).slice(0, nl).map(lecture)], rnd);
+  const lect = melange(
+    LECTURES.filter(l => !pris.some(x => x.id === l.src)),
+    rnd,
+  );
+  return melange([...pris.map(x => trou(x, rnd)), ...lect.slice(0, nl).map(lecture)], rnd);
 }
 
 /** Note une réponse : une erreur augmente le poids de la phrase, une réussite le baisse (jamais sous 0). */

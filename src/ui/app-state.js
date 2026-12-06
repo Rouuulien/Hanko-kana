@@ -4,7 +4,7 @@
 const ui = {
   view: 'home', // écran courant : home (les onglets), cards, quiz, res, set, rush, rushres, brush, brushres
   tab: 'home', // onglet ouvert quand view === 'home' : home, path, sheet, words, train (l'appli s'ouvre sur Accueil)
-  train: 'rush', // mode choisi dans l'onglet Entraîner : rush (Rafale), brush (Pinceau) ou duel (Duels)
+  train: 'rush', // mode choisi dans l'onglet Entraîner : rush (Rafale), brush (Pinceau), duel (Duels) ou part (Particules)
   scroll: {}, // position de défilement de chaque onglet, retrouvée au retour (non sauvegardée)
   aide: {}, // aides repliées ouvertes (Tableau : sheet, Mots : wlong), gardées aux réaffichages (non sauvegardé)
   goalAutre: false, // Réglages : champ « Autre » de l'objectif du jour ouvert

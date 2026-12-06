@@ -3,7 +3,17 @@ import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { fresh, replaceState, S } from '../../src/core/state.js';
 import { PHRASE, PLECONS } from '../../src/data/particules.js';
-import { LECTURES, choix, entQueue, notePart, parlee, partQueue, pleine, vues } from '../../src/core/particules.js';
+import {
+  LECTURE,
+  LECTURES,
+  choix,
+  entQueue,
+  notePart,
+  parlee,
+  partQueue,
+  pleine,
+  vues,
+} from '../../src/core/particules.js';
 import { hasard } from './_outils.js';
 
 beforeEach(() => replaceState(fresh()));
@@ -89,4 +99,15 @@ test('poids d’une phrase : monte sur une erreur, descend sur une réussite, ja
   notePart(S, 'ni-03', true);
   notePart(S, 'ni-03', true);
   assert.equal(S.part['ni-03'].n, 0);
+});
+
+test('une même phrase ne sort pas deux fois dans une file, en phrase à trou et en lecture de は', () => {
+  S.done['p-wa-ga'] = true;
+  const texte = q => (q.type === 'part' ? pleine(PHRASE[q.c]) : LECTURE[q.c].j);
+  for (let s = 1; s <= 300; s++) {
+    for (const q of [entQueue(S, 12, hasard(s)), partQueue('p-wa-ga', hasard(s))]) {
+      const t = q.map(texte);
+      assert.equal(new Set(t).size, t.length, `tirage ${s} : ${t.join(' / ')}`);
+    }
+  }
 });
