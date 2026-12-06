@@ -36,6 +36,7 @@ test('test d’unité échoué : tampon discret, Retenter seule action rouge', a
   await expect(page.locator('h1')).toHaveText('Encore un effort');
   await expect(page.locator('.stamp')).toHaveClass(/\boff\b/);
   await expect(page.locator('.stamp .seal')).toHaveCount(0); // test raté : le tampon 再, pas le sceau
+  expect(await page.locator('.stamp text').evaluate(e => getComputedStyle(e).fontFamily)).toMatch(/^"?Klee One/);
   const rouges = page.locator('.gres .btn.ac');
   await expect(rouges).toHaveCount(1);
   await expect(rouges).toHaveAttribute('data-act', 'test');

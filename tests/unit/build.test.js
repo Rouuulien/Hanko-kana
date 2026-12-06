@@ -35,11 +35,16 @@ test('seuls les fichiers du site sont publiés ; tous les modules, styles et don
     './data/kana-strokes.json',
     './manifest.webmanifest',
     './icons/icon-192.png',
+    './fonts/Inter.woff2',
     './fonts/NotoSansJP.woff2',
     './fonts/KleeOne-400.woff2',
     './audio/3042.mp3',
   ])
     assert.ok(tout.includes(f), f);
+  assert.deepEqual(
+    tout.filter(f => /ZenOldMincho/i.test(f)),
+    [],
+  );
   assert.ok(!tout.some(f => /\.(md|txt)$/.test(f)));
   assert.ok(existsSync(join(out, 'audio/README.md')), 'crédits des sons publiés');
   assert.ok(PUBLISHED.includes('audio'));

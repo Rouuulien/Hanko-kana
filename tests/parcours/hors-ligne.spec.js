@@ -72,11 +72,17 @@ test('les polices viennent de l’appli, même hors ligne', async ({ hanko, cont
   await installe(page);
   await context.setOffline(true);
   await page.reload();
+  // check() répond vrai pour une famille inconnue : on exige une police @font-face de l'appli, chargée.
   const ok = await page.evaluate(async () => {
-    await Promise.all([document.fonts.load('16px "Noto Sans JP"'), document.fonts.load('40px "Klee One"', 'あ')]);
-    return [document.fonts.check('16px "Noto Sans JP"'), document.fonts.check('40px "Klee One"', 'あ')];
+    await Promise.all([
+      document.fonts.load('16px "Inter"'),
+      document.fonts.load('16px "Noto Sans JP"', 'あ'),
+      document.fonts.load('40px "Klee One"', 'あ'),
+    ]);
+    const charge = nom => [...document.fonts].some(f => f.family.replace(/"/g, '') === nom && f.status === 'loaded');
+    return ['Inter', 'Noto Sans JP', 'Klee One'].map(charge);
   });
-  expect(ok).toEqual([true, true]);
+  expect(ok).toEqual([true, true, true]);
   expect(externes).toEqual([]);
   await context.setOffline(false);
 });

@@ -1,26 +1,21 @@
 /* VOICE: friendly dojo coach, short and warm, in French (no mascot speaking: Koï only swims in the background pond)
    IDEA: an eki stamp-rally trail: each lesson is a hanko to press
-   COLOUR and TYPE: Japanese lifestyle, calm and minimal: the background is Koï's pond (pale jade by day, night water),
-   cards float on it, Koï's red only as an accent, Sage for progress, matte Gold for rewards; Noto Sans JP for the interface, Zen Old Mincho for titles,
-   Klee One (handwritten forms) for large kana
+   COLOUR: Japanese lifestyle, calm and minimal: the background is Koï's pond (pale jade by day, night water),
+   cards float on it, Koï's red only for actions and accents, Sage for progress, matte Gold for rewards
+   TYPE: Inter for the interface (scale of tokens --t-*), Noto Sans JP for everyday Japanese,
+   Klee One (handwritten forms) only for the kana being learned
    LAYOUT: top bar, lesson of the day, figures, segmented nav; quiz in one calm column */
 /* Polices hébergées avec l'appli (fonts/README.md) */
 @font-face {
-  font-family: 'Noto Sans JP';
-  src: url('fonts/NotoSansJP.woff2') format('woff2');
+  font-family: 'Inter';
+  src: url('fonts/Inter.woff2') format('woff2');
   font-weight: 400 700;
   font-display: swap;
 }
 @font-face {
-  font-family: 'Zen Old Mincho';
-  src: url('fonts/ZenOldMincho-400.woff2') format('woff2');
-  font-weight: 400;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Zen Old Mincho';
-  src: url('fonts/ZenOldMincho-700.woff2') format('woff2');
-  font-weight: 700;
+  font-family: 'Noto Sans JP';
+  src: url('fonts/NotoSansJP.woff2') format('woff2');
+  font-weight: 400 700;
   font-display: swap;
 }
 @font-face {
@@ -72,8 +67,8 @@
   --pond-scale: light-dark(#28282414, #00000030);
   --pond-veil: light-dark(#d9e4dff2, #102220db);
   /* Polices (fonts/README.md) */
-  --f-ui: 'Noto Sans JP', system-ui, sans-serif;
-  --f-title: 'Zen Old Mincho', 'Hiragino Mincho ProN', serif;
+  --f-ui: 'Inter', 'Noto Sans JP', system-ui, sans-serif; /* les kana d'un texte prennent Noto Sans JP */
+  --f-jp: 'Noto Sans JP', system-ui, sans-serif; /* japonais courant ([lang='ja']) */
   --f-kana: 'Klee One', 'Hiragino Maru Gothic ProN', sans-serif;
   /* Rayons */
   --r-s: 12px;
@@ -100,13 +95,13 @@ body {
   overflow-x: clip;
 }
 [lang='ja'] {
-  font-family: var(--f-ui);
+  font-family: var(--f-jp);
 }
 h1,
 h2,
 h3 {
-  font-family: var(--f-title);
-  font-weight: 700;
+  font-family: var(--f-ui);
+  font-weight: 600;
   line-height: 1.15;
   margin: 0;
   text-wrap: balance;
@@ -196,7 +191,7 @@ button {
   display: flex;
   align-items: center;
   gap: 10px;
-  font: 700 26px var(--f-title);
+  font: 600 26px var(--f-ui);
   letter-spacing: 0.02em;
 }
 .tstats {
@@ -243,7 +238,7 @@ button {
 }
 .hero h1 {
   margin: 10px 0 0;
-  font: 700 30px/1.15 var(--f-title);
+  font: 600 30px/1.15 var(--f-ui);
 }
 .big-k {
   /* --n : nombre de caractères affichés ; la taille s'ajuste pour tenir sur une ligne */
@@ -286,7 +281,7 @@ button {
   color: var(--ac-ink);
   display: grid;
   place-items: center;
-  font: 700 18px var(--f-title);
+  font: 600 18px var(--f-ui);
   font-variant-numeric: tabular-nums;
 }
 .rev .btn {
@@ -452,7 +447,7 @@ button {
 }
 .fig1 b {
   display: block;
-  font: 700 28px/1.1 var(--f-title);
+  font: 600 28px/1.1 var(--f-ui);
   white-space: nowrap;
 }
 .fig1 span {
@@ -523,7 +518,7 @@ button {
   height: 24px;
 }
 .tabt {
-  font: 700 28px/1.2 var(--f-title);
+  font: 600 28px/1.2 var(--f-ui);
   margin: 8px 0 16px;
   width: fit-content; /* le voile suit le titre */
 }
@@ -1278,6 +1273,10 @@ button {
 }
 .stamp.off {
   color: var(--mut);
+}
+.stamp text {
+  font-family: var(--f-kana); /* le 再 du tampon, tracé à la main comme les kana */
+  font-weight: 600;
 }
 .stamp.on {
   animation: press 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both;
@@ -2074,7 +2073,7 @@ textarea {
   color: var(--bg);
 }
 .big-n {
-  font: 700 clamp(52px, 16vw, 64px)/1 var(--f-title);
+  font: 600 clamp(52px, 16vw, 64px)/1 var(--f-ui);
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
@@ -2118,7 +2117,7 @@ textarea {
 }
 .gres h1 {
   margin: -4px 0 0;
-  font: 700 28px/1.2 var(--f-title);
+  font: 600 28px/1.2 var(--f-ui);
   text-align: center;
 }
 .gres .rfigs {
