@@ -119,8 +119,11 @@ test('les couleurs du navigateur et de l’icône sont l’eau du bassin', () =>
   assert.match(lire('confidentialite.html'), new RegExp(`--bg:light-dark\\(${clair},${sombre}\\)`, 'i'));
   const svg = lire('icons/icon.svg');
   assert.match(svg, new RegExp(`<rect[^>]*fill="${clair}"`, 'i'), 'fond de l’icône');
-  assert.match(svg, new RegExp(`<circle[^>]*fill="${vars.ac[0]}"`, 'i'), 'rond du sceau');
-  assert.match(svg, /<g fill="#ffffff"/i, 'Koï blanche dans le sceau');
+  // logo « La plaque de nuit » (docs/logo/guide.md) : plaque d'eau de nuit, Koï blanche, taches kohaku
+  assert.match(svg, /<circle cx="128" cy="128" r="127" fill="#102220"\/>/i, 'plaque d’eau de nuit');
+  assert.match(svg, /<g fill="#ffffff"/i, 'Koï blanche sur la plaque');
+  assert.match(svg, /fill="#e0664a"/i, 'taches kohaku');
+  assert.ok(!/#c4412b/i.test(svg), 'plus de rond rouge dans l’icône');
 });
 
 test('plus de scène sombre : ni variables --st-*, ni zone de dessin .pad.dark', () => {
