@@ -1,10 +1,14 @@
 // Identité « Le bassin » (docs/superpowers/specs/2026-12-06-bassin-identite-design.md) : le fond est l'eau de Koï,
-// le sceau montre Koï en blanc sur le rouge, et le voile ne passe que sous les textes posés sur l'eau.
+// l'en-tête montre la plaque de nuit, et le voile ne passe que sous les textes posés sur l'eau.
 import { test, expect } from '../helpers/hanko.js';
 import { REAL, ouvrir } from './_commun.js';
 
-for (const scheme of ['light', 'dark'])
-  test(`le sceau de l’en-tête montre Koï en blanc sur le rouge (${scheme})`, async ({ hanko }) => {
+// Logo « La plaque de nuit » (docs/logo/guide.md) : la plaque prend l'eau de nuit en clair, la couleur des cartes en sombre.
+for (const [scheme, plaque] of [
+  ['light', 'rgb(16, 34, 32)'],
+  ['dark', 'rgb(23, 45, 42)'],
+])
+  test(`l’en-tête montre la plaque de nuit, Koï kohaku (${scheme})`, async ({ hanko }) => {
     await hanko.page.emulateMedia({ colorScheme: scheme });
     const page = (await hanko.open({ state: REAL })).page;
     const fill = sel =>
@@ -12,8 +16,11 @@ for (const scheme of ['light', 'dark'])
         .locator(`.top ${sel}`)
         .first()
         .evaluate(e => getComputedStyle(e).fill);
-    expect(await fill('.seal-k')).toBe('rgb(255, 255, 255)');
-    expect(await fill('.seal-c')).toBe('rgb(196, 65, 43)');
+    expect(await fill('.logo-d')).toBe(plaque);
+    expect(await fill('.logo-l')).toBe('rgb(255, 255, 255)');
+    expect(await fill('.logo-k')).toBe('rgb(255, 255, 255)');
+    expect(await fill('.logo-t')).toBe('rgb(224, 102, 74)');
+    await expect(page.locator('.top .seal')).toHaveCount(0); // le sceau Koï rouge est réservé au tampon de fin de leçon
   });
 
 /** Textes de l'onglet posés sur l'eau nue : aucun ancêtre opaque (alpha > 0,97) ni voilé (alpha ≥ 0,8) avant la colonne. */

@@ -34,6 +34,7 @@ import {
 } from './icons.js';
 import { hintBtn, padHTML, padTools } from './pad.js';
 import { koiSeal } from './koi.js';
+import { logoSeal } from './logo.js';
 import { muteBtn } from './sounds.js';
 import { canHear } from './voice.js';
 import { esc, pick } from '../util.js';
@@ -51,7 +52,7 @@ const streakText = () => {
 /** En-tête : « Hanko » et le sceau sur l'Accueil ; ailleurs, le titre de l'onglet (revue de design, lot 3). */
 const top = () => {
   const t = ui.tab !== 'home' && TABS.find(([id]) => id === ui.tab);
-  return `<header class="top">${t ? `<h1 class="tabt">${t[1]}</h1>` : `<div class="brand">${koiSeal(28)}<span>Hanko</span></div>`}
+  return `<header class="top">${t ? `<h1 class="tabt">${t[1]}</h1>` : `<div class="brand">${logoSeal(28)}<span>Hanko</span></div>`}
 <div class="tstats"><span class="streak">${streakText()}</span><button class="ic" data-act="settings" aria-label="Réglages">${GEAR}</button></div></header>`;
 };
 
