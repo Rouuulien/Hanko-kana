@@ -338,7 +338,7 @@ function resV() {
       : 'Pas grave : refais un tour des leçons de l’unité et retente le test.';
   if (allDone() && k === 'lesson' && !nl) talk = 'Tu as vu tous les kana. La cascade est remontée !';
   return `<div class="gres"><div class="gres-top"><button class="x" data-act="home" aria-label="Fermer">${CLOSE}</button></div>
-  <div class="stamp ${ui.ses.pass ? 'on' : 'off'}">${ui.ses.pass ? koiSeal(96) : `<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="currentColor" stroke-width="6"/><circle cx="60" cy="60" r="43" fill="none" stroke="currentColor" stroke-width="2"/><text x="60" y="78" text-anchor="middle" font-size="52" fill="currentColor" font-family="Zen Old Mincho, serif" font-weight="700">再</text></svg>`}</div>
+  <div class="stamp ${ui.ses.pass ? 'on' : 'off'}">${ui.ses.pass ? koiSeal(96) : `<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="currentColor" stroke-width="6"/><circle cx="60" cy="60" r="43" fill="none" stroke="currentColor" stroke-width="2"/><text x="60" y="78" text-anchor="middle" font-size="52" fill="currentColor">再</text></svg>`}</div>
   <h1>${title}</h1>${k === 'test' && !ui.ses.pass ? `<p class="gsub">${sub}</p>` : ''}
   <div class="rfigs"><div class="fig1"><b>${pc} %</b><span>du premier coup</span></div><div class="fig1"><b>×${ui.ses.best}</b><span>meilleure série</span></div><div class="fig1"><b>+${ui.ses.xp}</b><span>XP</span></div></div>
   ${miss.length ? `<div class="gmiss"><p>À retravailler</p><div class="mrow">${miss.map(c => `<button class="mk" data-act="say" data-t="${c}"><span lang="ja">${c}</span><small>${ITEMS[c] ? ITEMS[c].r : WORD[c].r}</small></button>`).join('')}</div></div>` : ''}

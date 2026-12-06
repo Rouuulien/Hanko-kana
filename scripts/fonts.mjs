@@ -1,4 +1,4 @@
-// Produit les polices hébergées avec l'appli (fonts/) : Noto Sans JP, Zen Old Mincho et Klee One, réduites aux
+// Produit les polices hébergées avec l'appli (fonts/) : Inter, Noto Sans JP et Klee One, réduites aux
 // caractères affichés par le jeu (latin, kana, ponctuation, et tout caractère présent dans le code et les pages).
 // Outil de développement, lancé à la main (`npm run fonts`) quand un caractère nouveau apparaît : le site, lui,
 // publie les fichiers woff2 produits, sans compilation. Sources : dépôt google/fonts (licence SIL OFL 1.1).
@@ -10,15 +10,15 @@ import { fileURLToPath } from 'node:url';
 const BASE = 'https://github.com/google/fonts/raw/main/ofl/';
 /** Polices publiées : fichier produit ← fichier source du dépôt google/fonts. */
 export const FONTS = [
+  // Inter : graisses 400 à 700 ; l'axe de taille optique (14 à 32) est gardé, les titres prennent le dessin « Display ».
+  { out: 'Inter.woff2', src: 'inter/Inter[opsz,wght].ttf', axes: { wght: { min: 400, max: 700 } } },
   { out: 'NotoSansJP.woff2', src: 'notosansjp/NotoSansJP[wght].ttf', axes: { wght: { min: 400, max: 700 } } },
-  { out: 'ZenOldMincho-400.woff2', src: 'zenoldmincho/ZenOldMincho-Regular.ttf' },
-  { out: 'ZenOldMincho-700.woff2', src: 'zenoldmincho/ZenOldMincho-Bold.ttf' },
   { out: 'KleeOne-400.woff2', src: 'kleeone/KleeOne-Regular.ttf' },
   { out: 'KleeOne-600.woff2', src: 'kleeone/KleeOne-SemiBold.ttf' },
 ];
 const LICENSES = [
+  ['Inter', 'inter/OFL.txt'],
   ['Noto Sans JP', 'notosansjp/OFL.txt'],
-  ['Zen Old Mincho', 'zenoldmincho/OFL.txt'],
   ['Klee One', 'kleeone/OFL.txt'],
 ];
 const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => String.fromCodePoint(a + i)).join('');
@@ -46,7 +46,7 @@ export function charset(root) {
 async function source(cache, path) {
   const f = join(cache, path.replace(/\//g, '__'));
   if (!existsSync(f)) {
-    const r = await fetch(BASE + path.replace('[', '%5B').replace(']', '%5D'));
+    const r = await fetch(BASE + path.replace('[', '%5B').replace(']', '%5D').replace(',', '%2C'));
     if (!r.ok) throw new Error(`${path} : HTTP ${r.status}`);
     writeFileSync(f, Buffer.from(await r.arrayBuffer()));
   }

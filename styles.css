@@ -1,26 +1,21 @@
 /* VOICE: friendly dojo coach, short and warm, in French (no mascot speaking: Koï only swims in the background pond)
    IDEA: an eki stamp-rally trail: each lesson is a hanko to press
-   COLOUR and TYPE: Japanese lifestyle, calm and minimal: the background is Koï's pond (pale jade by day, night water),
-   cards float on it, Koï's red only as an accent, Sage for progress, matte Gold for rewards; Noto Sans JP for the interface, Zen Old Mincho for titles,
-   Klee One (handwritten forms) for large kana
+   COLOUR: Japanese lifestyle, calm and minimal: the background is Koï's pond (pale jade by day, night water),
+   cards float on it, Koï's red only for actions and accents, Sage for progress, matte Gold for rewards
+   TYPE: Inter for the interface (scale of tokens --t-*), Noto Sans JP for everyday Japanese,
+   Klee One (handwritten forms) only for the kana being learned
    LAYOUT: top bar, lesson of the day, figures, segmented nav; quiz in one calm column */
 /* Polices hébergées avec l'appli (fonts/README.md) */
 @font-face {
-  font-family: 'Noto Sans JP';
-  src: url('fonts/NotoSansJP.woff2') format('woff2');
+  font-family: 'Inter';
+  src: url('fonts/Inter.woff2') format('woff2');
   font-weight: 400 700;
   font-display: swap;
 }
 @font-face {
-  font-family: 'Zen Old Mincho';
-  src: url('fonts/ZenOldMincho-400.woff2') format('woff2');
-  font-weight: 400;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Zen Old Mincho';
-  src: url('fonts/ZenOldMincho-700.woff2') format('woff2');
-  font-weight: 700;
+  font-family: 'Noto Sans JP';
+  src: url('fonts/NotoSansJP.woff2') format('woff2');
+  font-weight: 400 700;
   font-display: swap;
 }
 @font-face {
@@ -72,9 +67,23 @@
   --pond-scale: light-dark(#28282414, #00000030);
   --pond-veil: light-dark(#d9e4dff2, #102220db);
   /* Polices (fonts/README.md) */
-  --f-ui: 'Noto Sans JP', system-ui, sans-serif;
-  --f-title: 'Zen Old Mincho', 'Hiragino Mincho ProN', serif;
+  --f-ui: 'Inter', 'Noto Sans JP', system-ui, sans-serif; /* les kana d'un texte prennent Noto Sans JP */
+  --f-jp: 'Noto Sans JP', system-ui, sans-serif; /* japonais courant ([lang='ja']) */
   --f-kana: 'Klee One', 'Hiragino Maru Gothic ProN', sans-serif;
+  /* Échelle typographique (planche de Julien), en rem : 1rem = 16px */
+  --t-h1: 600 1.5rem/2rem var(--f-ui); /* titres d'onglet, grands titres */
+  --t-h2: 600 1.125rem/1.5rem var(--f-ui); /* sections, cartes */
+  --t-body: 400 1rem/1.5rem var(--f-ui); /* texte courant */
+  --t-label: 500 0.875rem/1.25rem var(--f-ui); /* libellés, boutons */
+  --t-sec: 400 0.875rem/1.25rem var(--f-ui); /* phrases secondaires : aides, notes, sous-titres */
+  --t-small: 400 0.75rem/1rem var(--f-ui); /* onglets, libellés de chiffres */
+  --t-jp: 400 1.5rem/2rem var(--f-jp); /* mot japonais mis en avant */
+  --t-brand: 600 1.25rem/1 var(--f-ui); /* « Hanko » */
+  /* Approche en em : −0,5 px sur les titres, +0,25 px sur les libellés et petits textes */
+  --ls-h1: -0.021em;
+  --ls-h2: -0.028em;
+  --ls-label: 0.018em;
+  --ls-small: 0.021em;
   /* Rayons */
   --r-s: 12px;
   --r-m: 14px;
@@ -96,29 +105,29 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font: 16px/1.6 var(--f-ui);
+  font: var(--t-body);
   overflow-x: clip;
 }
 [lang='ja'] {
-  font-family: var(--f-ui);
+  font-family: var(--f-jp);
 }
 h1,
 h2,
 h3 {
-  font-family: var(--f-title);
-  font-weight: 700;
-  line-height: 1.15;
   margin: 0;
   text-wrap: balance;
 }
 h1 {
-  font-size: clamp(30px, 5vw, 44px);
+  font: var(--t-h1);
+  letter-spacing: var(--ls-h1);
 }
 h2 {
-  font-size: 22px;
+  font: var(--t-h2);
+  letter-spacing: var(--ls-h2);
 }
 h3 {
-  font-size: 19px;
+  font: var(--t-h2);
+  letter-spacing: var(--ls-h2);
 }
 .band {
   padding: clamp(22px, 4vw, 52px) max(5vw, 16px);
@@ -150,8 +159,8 @@ button {
   border: 0;
   background: var(--ink);
   color: var(--bg);
-  font-weight: 500;
-  font-size: 16px;
+  font: var(--t-label);
+  letter-spacing: var(--ls-label);
   transition:
     transform 0.12s ease,
     opacity 0.12s ease;
@@ -196,8 +205,8 @@ button {
   display: flex;
   align-items: center;
   gap: 10px;
-  font: 700 26px var(--f-title);
-  letter-spacing: 0.02em;
+  font: var(--t-brand);
+  letter-spacing: var(--ls-h2);
 }
 .tstats {
   display: flex;
@@ -234,16 +243,19 @@ button {
   justify-content: space-between;
   align-items: baseline;
   gap: 12px;
-  font-size: 12px;
+  font: var(--t-small);
+  letter-spacing: var(--ls-small);
 }
 .kick {
   margin: 0;
-  font-size: 13px;
+  font: var(--t-label);
+  letter-spacing: var(--ls-label);
   color: var(--mut);
 }
 .hero h1 {
   margin: 10px 0 0;
-  font: 700 30px/1.15 var(--f-title);
+  font: var(--t-h1);
+  letter-spacing: var(--ls-h1);
 }
 .big-k {
   /* --n : nombre de caractères affichés ; la taille s'ajuste pour tenir sur une ligne */
@@ -271,11 +283,12 @@ button {
   gap: 2px;
 }
 .rev-t b {
-  font-size: 15px;
+  font: var(--t-body);
   font-weight: 500;
 }
 .rev-t span {
-  font-size: 13px;
+  font: var(--t-sec);
+  letter-spacing: var(--ls-label);
 }
 .rev-n {
   flex: none;
@@ -286,7 +299,7 @@ button {
   color: var(--ac-ink);
   display: grid;
   place-items: center;
-  font: 700 18px var(--f-title);
+  font: 600 18px var(--f-ui);
   font-variant-numeric: tabular-nums;
 }
 .rev .btn {
@@ -294,16 +307,13 @@ button {
   min-height: 44px;
   padding: 0 18px;
   border-radius: var(--r-s);
-  font-size: 14px;
 }
 .progress {
   display: grid;
   gap: 10px;
   padding: 4px 2px 0;
-  font-size: 13px;
-}
-.progress > .mut {
-  font-size: 13px;
+  font: var(--t-sec);
+  letter-spacing: var(--ls-label);
 }
 .prog {
   height: 4px;
@@ -340,10 +350,12 @@ button {
   font-variant-numeric: tabular-nums;
 }
 .figs .fig1 span {
-  font-size: 11.5px;
+  font: var(--t-small);
+  letter-spacing: var(--ls-small);
 }
 .streak {
-  font-size: 13px;
+  font: var(--t-sec);
+  letter-spacing: var(--ls-label);
   color: var(--mut);
   white-space: nowrap;
 }
@@ -432,7 +444,7 @@ button {
 
 .lead {
   color: var(--ink);
-  font-size: 16px;
+  font: var(--t-body);
   max-width: 46ch;
   margin: 0 0 22px;
 }
@@ -440,8 +452,7 @@ button {
   font-weight: 600;
 }
 .lead .w {
-  font-size: 22px;
-  font-weight: 700;
+  font: var(--t-jp);
 }
 /* chiffres (résultats de Rafale et de Pinceau) + sélecteur */
 .fig1 {
@@ -452,12 +463,13 @@ button {
 }
 .fig1 b {
   display: block;
-  font: 700 28px/1.1 var(--f-title);
+  font: 600 28px/1.1 var(--f-ui);
   white-space: nowrap;
 }
 .fig1 span {
   color: var(--mut);
-  font-size: 14px;
+  font: var(--t-small);
+  letter-spacing: var(--ls-small);
 }
 .seg {
   display: flex;
@@ -475,7 +487,8 @@ button {
   border-radius: var(--r-s);
   border: 0;
   background: none;
-  font-weight: 500;
+  font: var(--t-label);
+  letter-spacing: var(--ls-label);
   color: var(--ink);
 }
 .seg button[aria-pressed='true'] {
@@ -512,7 +525,8 @@ button {
   border: 0;
   background: none;
   color: var(--mut);
-  font: 400 11px/1.2 var(--f-ui);
+  font: var(--t-small);
+  letter-spacing: var(--ls-small);
 }
 .tabbar button[aria-current='page'] {
   color: var(--ac-ink);
@@ -523,7 +537,8 @@ button {
   height: 24px;
 }
 .tabt {
-  font: 700 28px/1.2 var(--f-title);
+  font: var(--t-h1);
+  letter-spacing: var(--ls-h1);
   margin: 8px 0 16px;
   width: fit-content; /* le voile suit le titre */
 }
@@ -645,10 +660,10 @@ button {
   color: var(--sumi);
 }
 .sl {
-  font-size: 14px;
+  font: var(--t-sec);
+  letter-spacing: var(--ls-label);
   color: var(--mut);
   text-align: center;
-  line-height: 1.2;
 }
 .stp.cur .sl {
   color: var(--ink);
@@ -659,8 +674,8 @@ button {
   top: -30px;
   background: var(--ink);
   color: var(--bg);
-  font-size: 13px;
-  font-weight: 700;
+  font: var(--t-label);
+  letter-spacing: var(--ls-label);
   padding: 4px 10px;
   border-radius: 8px;
   white-space: nowrap;
@@ -701,6 +716,8 @@ button {
   border: 0;
   background: none;
   color: var(--ink);
+  font: var(--t-sec);
+  letter-spacing: var(--ls-label);
 }
 .tabs button[aria-pressed='true'] {
   background: var(--card);
@@ -732,7 +749,8 @@ button {
   line-height: 1.1;
 }
 .cell small {
-  font-size: 13px;
+  font: var(--t-small);
+  letter-spacing: var(--ls-small);
   color: var(--mut);
 }
 /* romaji caché (kana bien su) : sa place reste, un toucher le montre 2 s */
@@ -795,7 +813,8 @@ button {
   color: var(--sumi);
 }
 .sub {
-  font-size: 14px;
+  font: var(--t-label);
+  letter-spacing: var(--ls-label);
   color: var(--mut);
   margin: 16px 0 8px;
 }
@@ -803,7 +822,8 @@ button {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
+  font: var(--t-small);
+  letter-spacing: var(--ls-small);
   color: var(--mut);
   margin-top: 14px;
 }
@@ -835,15 +855,15 @@ button {
   gap: 2px;
 }
 .wd .j {
-  font-size: 24px;
-  font-weight: 500;
+  font: var(--t-jp);
 }
 .wd .r {
   font-weight: 500;
 }
 .wd .f {
   color: var(--mut);
-  font-size: 14px;
+  font: var(--t-sec);
+  letter-spacing: var(--ls-label);
 }
 .wd.locked {
   opacity: 0.55;
@@ -862,7 +882,7 @@ button {
   padding: 10px 12px;
   border-radius: var(--r-m);
   background: color-mix(in srgb, var(--gold) 16%, var(--card));
-  font-size: 15px;
+  font: var(--t-body);
 }
 .lg .btn {
   justify-self: start;
@@ -872,7 +892,7 @@ button {
   width: 100%;
   min-height: 48px;
   padding: 10px 14px;
-  font: 400 16px/1.4 var(--f-ui);
+  font: var(--t-body);
   color: var(--ink);
   background: var(--bg);
   border: 1px solid var(--line);
@@ -891,7 +911,8 @@ button {
   grid-template-columns: auto 1fr;
   gap: 8px 14px;
   margin: 0;
-  font-size: 13px;
+  font: var(--t-small);
+  letter-spacing: var(--ls-small);
 }
 .src dt {
   color: var(--mut);
@@ -936,10 +957,10 @@ button {
   transition: width 0.3s;
 }
 .combo {
-  font-weight: 500;
+  font: var(--t-label);
+  letter-spacing: var(--ls-label);
   color: var(--gold-ink);
   white-space: nowrap;
-  font-size: 13px;
 }
 .qz {
   max-width: 640px;
@@ -955,7 +976,8 @@ button {
 .qcap {
   margin: 0;
   color: var(--mut);
-  font-size: 13px;
+  font: var(--t-sec);
+  letter-spacing: var(--ls-label);
   text-align: center;
 }
 .prompt {
@@ -1028,7 +1050,7 @@ button {
   border: 1px solid var(--line);
   background: var(--card);
   color: var(--ink);
-  font-size: 18px;
+  font: var(--t-h2);
   font-weight: 500;
   display: flex;
   align-items: center;
@@ -1046,7 +1068,8 @@ button {
   position: absolute;
   top: 6px;
   left: 10px;
-  font: 12px var(--f-ui);
+  font: var(--t-small);
+  letter-spacing: var(--ls-small);
   color: var(--mut);
 }
 .opt:not(:disabled):hover {
@@ -1139,7 +1162,7 @@ button {
   gap: 2px;
 }
 .fb b {
-  font-size: 16px;
+  font: var(--t-body);
   font-weight: 500;
 }
 .fb.ok b {
@@ -1149,7 +1172,8 @@ button {
   color: var(--bad);
 }
 .fb .note {
-  font-size: 13px;
+  font: var(--t-sec);
+  letter-spacing: var(--ls-label);
   color: var(--mut);
 }
 .fb .note .w {
@@ -1214,12 +1238,13 @@ button {
 .hint {
   margin: 4px 0 0;
   color: var(--mut);
-  font-size: 14px;
+  font: var(--t-sec);
+  letter-spacing: var(--ls-label);
   max-width: 44ch;
 }
 .lead.card-m {
   margin-bottom: 8px;
-  font-size: 15px;
+  font: var(--t-body);
 }
 .cnav {
   display: grid;
@@ -1279,6 +1304,10 @@ button {
 .stamp.off {
   color: var(--mut);
 }
+.stamp text {
+  font-family: var(--f-kana); /* le 再 du tampon, tracé à la main comme les kana */
+  font-weight: 600;
+}
 .stamp.on {
   animation: press 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both;
 }
@@ -1311,7 +1340,8 @@ button {
   font-size: 28px;
 }
 .mk small {
-  font-size: 13px;
+  font: var(--t-small);
+  letter-spacing: var(--ls-small);
   color: var(--mut);
 }
 .acts {
@@ -1336,7 +1366,8 @@ button {
 }
 .set h2 {
   margin: 0;
-  font-size: 18px;
+  font: var(--t-h2);
+  letter-spacing: var(--ls-h2);
 }
 .back {
   justify-self: start;
@@ -1368,7 +1399,8 @@ button {
 .tg small {
   display: block;
   color: var(--mut);
-  font-size: 13px;
+  font: var(--t-sec);
+  letter-spacing: var(--ls-label);
 }
 .tg input {
   appearance: none;
@@ -1430,9 +1462,8 @@ button {
 }
 textarea {
   width: 100%;
-  font:
-    14px/1.4 ui-monospace,
-    monospace;
+  font: var(--t-sec);
+  font-family: ui-monospace, monospace;
   padding: 12px;
   border-radius: var(--r-m);
   border: 1px solid var(--line);
@@ -1517,7 +1548,7 @@ textarea {
   justify-items: start;
 }
 .trace b {
-  font-size: 16px;
+  font: var(--t-body);
 }
 .pad {
   position: relative;
@@ -1567,7 +1598,6 @@ textarea {
 .btn.sm {
   min-height: 44px;
   padding: 0 16px;
-  font-size: 15px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1585,7 +1615,7 @@ textarea {
 .tmsg {
   text-align: center;
   margin: 8px 0 0;
-  font-size: 15px;
+  font: var(--t-body);
 }
 .tmsg.ok {
   color: var(--ok);
@@ -1629,7 +1659,8 @@ textarea {
   transform: translateY(-50%);
 }
 .bcount {
-  font-size: 12px;
+  font: var(--t-small);
+  letter-spacing: var(--ls-small);
   color: var(--mut);
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -1646,7 +1677,7 @@ textarea {
   max-width: 420px;
 }
 .bfb b {
-  font-size: 16px;
+  font: var(--t-body);
   font-weight: 500;
 }
 .bfb.ok b {
@@ -1657,7 +1688,8 @@ textarea {
 }
 .bfb span {
   color: var(--mut);
-  font-size: 13px;
+  font: var(--t-sec);
+  letter-spacing: var(--ls-label);
 }
 .bscore {
   font-size: 17px;
@@ -1687,7 +1719,8 @@ textarea {
   justify-self: start;
   min-height: 44px;
   padding: 0;
-  font-size: 13px;
+  font: var(--t-sec);
+  letter-spacing: var(--ls-label);
 }
 .bscore::after {
   display: none;
@@ -1774,7 +1807,8 @@ textarea {
   border-color: color-mix(in srgb, var(--gold) 70%, transparent) !important;
 }
 .lvl {
-  font-size: 14px;
+  font: var(--t-label);
+  letter-spacing: var(--ls-label);
   color: var(--mut);
   margin: -2px 0 0;
 }
@@ -1800,9 +1834,9 @@ textarea {
   gap: 6px;
 }
 .og > span {
-  font-size: 14px;
+  font: var(--t-label);
+  letter-spacing: var(--ls-label);
   color: var(--mut);
-  font-weight: 500;
 }
 .chips {
   display: flex;
@@ -1826,7 +1860,8 @@ textarea {
   justify-self: start;
 }
 .rbest {
-  font-size: 15px;
+  font: var(--t-sec);
+  letter-spacing: var(--ls-label);
   color: var(--mut);
   margin: 0;
 }
@@ -1889,7 +1924,8 @@ textarea {
 }
 .rz-tag {
   flex: 1;
-  font-size: 13px;
+  font: var(--t-label);
+  letter-spacing: var(--ls-label);
   color: var(--mut);
 }
 .stage {
@@ -1971,13 +2007,14 @@ textarea {
   left: 0;
   right: 0;
   text-align: center;
-  font-size: 15px;
+  font: var(--t-body);
   color: var(--mut);
 }
 .hintline {
   text-align: center;
   min-height: 22px;
-  font-size: 13px;
+  font: var(--t-sec);
+  letter-spacing: var(--ls-label);
   color: var(--mut);
   margin: 0 16px 4px;
 }
@@ -2002,7 +2039,8 @@ textarea {
   white-space: nowrap;
 }
 .rbar .c small {
-  font-size: 13px;
+  font: var(--t-small);
+  letter-spacing: var(--ls-small);
   color: var(--mut);
 }
 .typed {
@@ -2053,7 +2091,8 @@ textarea {
   background: var(--card) padding-box;
   box-shadow: inset 0 0 0 1px var(--line);
   color: var(--ink);
-  font: 500 17px var(--f-ui);
+  font: var(--t-h2);
+  font-weight: 500;
   touch-action: manipulation;
   user-select: none;
   -webkit-user-select: none;
@@ -2074,7 +2113,7 @@ textarea {
   color: var(--bg);
 }
 .big-n {
-  font: 700 clamp(52px, 16vw, 64px)/1 var(--f-title);
+  font: 600 clamp(52px, 16vw, 64px)/1 var(--f-ui);
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
@@ -2097,19 +2136,19 @@ textarea {
 .gcap,
 .gsub {
   margin: 0;
-  font-size: 13px;
+  font: var(--t-sec);
+  letter-spacing: var(--ls-label);
   color: var(--mut);
   text-align: center;
 }
 .gsub {
-  font-size: 14px;
   margin-top: -8px;
 }
 .grec {
   margin: 0;
-  font-size: 12px;
+  font: var(--t-small);
   font-weight: 500;
-  letter-spacing: 0.06em;
+  letter-spacing: var(--ls-small);
   text-transform: uppercase;
   color: var(--gold-ink);
   border: 1px solid currentColor;
@@ -2118,7 +2157,8 @@ textarea {
 }
 .gres h1 {
   margin: -4px 0 0;
-  font: 700 28px/1.2 var(--f-title);
+  font: var(--t-h1);
+  letter-spacing: var(--ls-h1);
   text-align: center;
 }
 .gres .rfigs {
@@ -2139,7 +2179,8 @@ textarea {
   font-variant-numeric: tabular-nums;
 }
 .gres .rfigs .fig1 span {
-  font-size: 12px;
+  font: var(--t-small);
+  letter-spacing: var(--ls-small);
 }
 .gmiss {
   align-self: stretch;
@@ -2148,7 +2189,8 @@ textarea {
 }
 .gmiss p {
   margin: 0;
-  font-size: 13px;
+  font: var(--t-label);
+  letter-spacing: var(--ls-label);
   color: var(--mut);
 }
 .gmiss .mrow {
@@ -2156,7 +2198,8 @@ textarea {
 }
 .gres .lead {
   align-self: stretch;
-  font-size: 14px;
+  font: var(--t-sec);
+  letter-spacing: var(--ls-label);
   margin-bottom: 8px;
 }
 .gacts {
@@ -2253,9 +2296,6 @@ textarea {
   .stp {
     transform: translateX(calc(var(--x) * 0.7));
   }
-  .lead {
-    font-size: 15px;
-  }
   .seg button {
     padding: 0 14px;
   }
@@ -2272,8 +2312,7 @@ textarea {
 }
 .card.notion .nx {
   margin: 4px 0 0;
-  font-size: 17px;
-  line-height: 1.55;
+  font: var(--t-body);
   text-align: left;
 }
 .nexs {
@@ -2296,15 +2335,15 @@ textarea {
   font: inherit;
 }
 .nex .j {
-  font-size: 22px;
-  font-weight: 500;
+  font: var(--t-jp);
 }
 .nex .r {
   font-weight: 500;
 }
 .nex .f {
   color: var(--mut);
-  font-size: 14px;
+  font: var(--t-sec);
+  letter-spacing: var(--ls-label);
 }
 /* question sur un mot : le mot entier tient sur une ligne */
 .pk.pkw {
@@ -2397,9 +2436,10 @@ textarea {
   touch-action: none;
 }
 .kc-top b {
-  font: 600 12px var(--f-ui);
+  font: var(--t-small);
+  font-weight: 600;
+  letter-spacing: var(--ls-small);
   color: var(--mut);
-  letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 .kc-pages {
@@ -2438,7 +2478,8 @@ textarea {
   border-radius: 999px;
   background: none;
   color: var(--mut);
-  font: 500 14px var(--f-ui);
+  font: var(--t-label);
+  letter-spacing: var(--ls-label);
   transition:
     background-color 0.2s,
     color 0.2s;
@@ -2463,16 +2504,16 @@ textarea {
   justify-items: start;
 }
 .kc-hd b {
-  font-size: 26px;
-  font-weight: 600;
-  line-height: 1.1;
+  font: var(--t-h1);
+  letter-spacing: var(--ls-h1);
 }
 .kc-hd .btn svg {
   width: 18px;
   height: 18px;
 }
 .kc-hd small {
-  font-size: 14px;
+  font: var(--t-sec);
+  letter-spacing: var(--ls-label);
   color: var(--mut);
   margin-bottom: 4px;
 }
@@ -2521,7 +2562,8 @@ textarea {
   gap: 8px;
 }
 .kc-ctl .n {
-  font-size: 13px;
+  font: var(--t-sec);
+  letter-spacing: var(--ls-label);
   color: var(--mut);
   margin-right: 6px;
 }
@@ -2535,8 +2577,8 @@ textarea {
 .kc-tips li {
   position: relative;
   padding-left: 14px;
-  font-size: 14px;
-  line-height: 1.45;
+  font: var(--t-sec);
+  letter-spacing: var(--ls-label);
 }
 .kc-tips li::before {
   content: '';
@@ -2568,7 +2610,7 @@ textarea {
   font-size: 60px;
 }
 .kc-mix small {
-  font-size: 16px;
+  font: var(--t-body);
   color: var(--mut);
 }
 .kc-mix i {
@@ -2581,8 +2623,8 @@ textarea {
   display: block;
   margin-bottom: 6px;
   color: var(--mut);
-  font-size: 12px;
-  letter-spacing: 0.04em;
+  font: var(--t-small);
+  letter-spacing: var(--ls-small);
   text-transform: uppercase;
 }
 .kc-mn {
@@ -2591,8 +2633,7 @@ textarea {
 }
 .kc-mn p {
   margin: 0;
-  font-size: 15px;
-  line-height: 1.55;
+  font: var(--t-body);
 }
 .kc-mn p + p {
   margin-top: 6px;
@@ -2608,7 +2649,7 @@ textarea {
   border: 1px solid var(--line);
   background: var(--bg);
   color: var(--ink);
-  font: 400 16px/1.5 var(--f-ui);
+  font: var(--t-body);
   resize: none;
 }
 .kc-row {
@@ -2623,12 +2664,14 @@ textarea {
 }
 .kc-row .n {
   margin-left: auto;
-  font-size: 13px;
+  font: var(--t-sec);
+  letter-spacing: var(--ls-label);
   color: var(--mut);
 }
 .kc-msg {
   margin: 0;
-  font-size: 14px;
+  font: var(--t-sec);
+  letter-spacing: var(--ls-label);
   color: var(--mut);
 }
 .kc-msg:empty {
@@ -2657,8 +2700,8 @@ textarea {
 }
 .kc-lk p {
   margin: 0;
-  font-size: 14px;
-  line-height: 1.45;
+  font: var(--t-sec);
+  letter-spacing: var(--ls-label);
 }
 @media (max-height: 600px) {
   .kc-k {

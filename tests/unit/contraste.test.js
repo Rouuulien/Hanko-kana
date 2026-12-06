@@ -91,7 +91,8 @@ test('plus aucune trace de l’ancienne charte', () => {
       e.isDirectory() ? walk(d + '/' + e.name) : e.name.endsWith('.js') ? [d + '/' + e.name] : [],
     );
   fichiers.push(...walk('src'));
-  const ANCIEN = /Zen Maru Gothic|Outfit|#e3402a|#1d1b20|#f2b33d|#fbfaf8|#f7f5ef|#1b1a17|#c64b3c/i;
+  const ANCIEN =
+    /Zen Maru Gothic|Outfit|#e3402a|#1d1b20|#f2b33d|#fbfaf8|#f7f5ef|#1b1a17|#c64b3c|Zen Old Mincho|f-title/i;
   const restes = fichiers.filter(f => ANCIEN.test(readFileSync(ROOT + f, 'utf8')));
   assert.deepEqual(restes, []);
 });

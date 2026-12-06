@@ -68,22 +68,44 @@ test('charset couvre tous les kana', () => {
 });
 
 test('chaque police publiée existe et pèse moins de 400 Ko', () => {
-  for (const f of [
-    'NotoSansJP.woff2',
-    'ZenOldMincho-400.woff2',
-    'ZenOldMincho-700.woff2',
-    'KleeOne-400.woff2',
-    'KleeOne-600.woff2',
-  ]) {
+  for (const f of ['Inter.woff2', 'NotoSansJP.woff2', 'KleeOne-400.woff2', 'KleeOne-600.woff2']) {
     const p = join(ROOT, 'fonts', f);
     assert.ok(existsSync(p), f);
     assert.ok(statSync(p).size < 400 * 1024, `${f} : ${statSync(p).size} octets`);
   }
 });
 
-test('Klee One est préchargée (grands kana dès le premier affichage)', () => {
+test('Inter et Klee One sont préchargées (interface et grands kana dès le premier affichage)', () => {
   const html = readFileSync(join(ROOT, 'index.html'), 'utf8');
-  assert.ok(
-    html.includes('<link rel="preload" href="fonts/KleeOne-400.woff2" as="font" type="font/woff2" crossorigin>'),
+  for (const f of ['Inter.woff2', 'KleeOne-400.woff2'])
+    assert.ok(html.includes(`<link rel="preload" href="fonts/${f}" as="font" type="font/woff2" crossorigin>`), f);
+});
+
+test('Inter contient chaque lettre et signe latin du jeu', async () => {
+  const inter = await glyphes('Inter.woff2');
+  const manque = [...texteDuJeu()].filter(c => c < '\u3000' && !SANS_GLYPHE.has(c) && !inter.has(c.codePointAt(0)));
+  assert.deepEqual(manque.join(''), '', 'caractères latins sans glyphe dans Inter');
+});
+
+test('Klee One SemiBold contient le 再 du tampon de fin de leçon', async () => {
+  assert.ok((await glyphes('KleeOne-600.woff2')).has(0x518d));
+});
+
+// Poids de fonts/*.woff2 sur main le 06/12/2026, avant la PR « Typographie » : il ne doit pas augmenter.
+const POIDS_AVANT = 886164;
+test('le poids total des polices n’augmente pas', () => {
+  const total = readdirSync(join(ROOT, 'fonts'))
+    .filter(f => f.endsWith('.woff2'))
+    .reduce((n, f) => n + statSync(join(ROOT, 'fonts', f)).size, 0);
+  assert.ok(total <= POIDS_AVANT, `${total} octets > ${POIDS_AVANT}`);
+});
+
+test('Zen Old Mincho n’est plus publiée', () => {
+  assert.deepEqual(
+    readdirSync(join(ROOT, 'fonts')).filter(f => /ZenOldMincho/i.test(f)),
+    [],
   );
+  const ofl = readFileSync(join(ROOT, 'fonts/OFL.txt'), 'utf8');
+  assert.ok(ofl.includes('=== Inter ==='));
+  assert.ok(!ofl.includes('Zen Old Mincho'));
 });
