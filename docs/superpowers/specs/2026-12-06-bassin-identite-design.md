@@ -15,7 +15,7 @@ L'identité part donc de Koï : le fond devient son eau, et on doit la voir nage
 - **Objectifs :**
   - le fond devient l'eau du bassin, en clair et en sombre ;
   - Koï se voit nettement sur iPhone, partout où il n'y a ni carte ni texte ;
-  - une typographie en deux familles, Inter et Noto Sans JP, sur l'échelle de la planche de Julien.
+  - une typographie sur l'échelle de la planche de Julien : Inter pour l'interface et Noto Sans JP pour le japonais courant ; Klee One reste, mais seulement pour les kana à apprendre.
 - **Non-objectifs :**
   - pas de nouvelle mise en page des écrans ;
   - pas de changement du dessin ni de la nage de Koï ;
@@ -35,8 +35,8 @@ L'identité part donc de Koï : le fond devient son eau, et on doit la voir nage
 
 Pour les kana, deux options :
 
-1. **Noto Sans JP partout (choisie par Julien) :** deux familles en tout. Conséquence acceptée : les kana s'affichent sous leur forme imprimée. Pour き, さ, そ, ふ ou り, elle diffère de la forme tracée dans Pinceau, dont le modèle de traits reste KanjiVG.
-2. **Klee One gardée pour les kana à apprendre :** non retenue.
+1. **Noto Sans JP partout :** deux familles en tout, mais les kana s'affichent sous leur forme imprimée. Pour き, さ, そ, ふ ou り, elle diffère de la forme tracée dans Pinceau. Non retenue.
+2. **Klee One gardée pour les kana à apprendre (choisie par Julien) :** l'apprenant voit la forme écrite à la main, la même que dans Pinceau. Les mots et le japonais courant sont en Noto Sans JP. On voit donc les deux formes, chacune à sa place. Cela fait une troisième famille, mais réservée à un seul usage.
 
 ## Conception
 
@@ -83,10 +83,11 @@ L'en-tête et la barre d'onglets restent opaques, couleur de l'eau. Koï passe d
 
 ### Typographie
 
-Il y a deux familles, hébergées dans `fonts/` pour le hors-ligne :
+Il y a trois familles, hébergées dans `fonts/` pour le hors-ligne :
 
 - **Inter :** interface, textes, boutons, marque « Hanko ».
-- **Noto Sans JP :** tout le japonais, kana à apprendre compris. Ce sont les cases du Tableau, les grands kana de la leçon, les étapes du Parcours, les quiz, la Rafale, les Duels et la carte d'un kana. Les tailles des grands kana ne changent pas, seule la police change.
+- **Noto Sans JP :** le japonais courant, c'est-à-dire les mots, les phrases et les kana cités dans un texte.
+- **Klee One :** seulement les kana à apprendre, là où elle sert déjà aujourd'hui (`--f-kana`). Ce sont les cases du Tableau, les grands kana de la leçon, les étapes du Parcours, les quiz, la Rafale, les Duels et la carte d'un kana. Rien n'y change, ni la police ni les tailles.
 
 **Échelle (planche de Julien), écrite en rem :**
 
@@ -103,18 +104,19 @@ Il y a deux familles, hébergées dans `fonts/` pour le hors-ligne :
 - **Marque :** « Hanko » en Inter SemiBold, 20 px, à côté du sceau.
 - **Jetons :**
   - `--f-ui` devient `'Inter', 'Noto Sans JP', system-ui, sans-serif`, ce qui fait passer les kana d'un texte en Noto Sans JP ;
-  - un jeton `--f-jp` (Noto Sans JP) sert à `[lang='ja']` et remplace `--f-kana` ;
+  - un jeton `--f-jp` (Noto Sans JP) sert à `[lang='ja']` ;
+  - `--f-kana` (Klee One) ne change pas ;
   - `--f-title` disparaît.
-- **Zen Old Mincho et Klee One sont retirées :**
-  - les fichiers de `fonts/` ;
-  - leur entrée dans `scripts/fonts.mjs` et dans `fonts/OFL.txt` ;
-  - le préchargement de `index.html`, qui passe à Inter ;
-  - le 再 en Zen Old Mincho du tampon de fin de leçon (`src/ui/views.js`), qui passe en Noto Sans JP.
+- **Zen Old Mincho est retirée :**
+  - ses fichiers dans `fonts/` ;
+  - son entrée dans `scripts/fonts.mjs` et dans `fonts/OFL.txt` ;
+  - le 再 en Zen Old Mincho du tampon de fin de leçon (`src/ui/views.js`), qui passe en Klee One.
+- **Préchargement :** `index.html` précharge aussi Inter, en plus de Klee One.
 - **Fichier Inter :** il vient de google/fonts (`ofl/inter/`, SIL OFL 1.1), réduit aux caractères de `charset.txt` comme les autres. On ne garde que les graisses 400 à 700.
 
 ### Documentation
 
-`CLAUDE.md` (section « Style et contenu ») décrit la nouvelle charte : eau jade et eau de nuit, rouge de Koï, Inter et Noto Sans JP, voile sous les textes seulement. `fonts/README.md` suit.
+`CLAUDE.md` (section « Style et contenu ») décrit la nouvelle charte : eau jade et eau de nuit, rouge de Koï, Inter, Noto Sans JP, Klee One pour les kana à apprendre, voile sous les textes seulement. `fonts/README.md` suit.
 
 ## Découpage
 
@@ -127,8 +129,8 @@ Il y a deux familles, hébergées dans `fonts/` pour le hors-ligne :
    Les polices ne changent pas.
 2. **PR 2 « Typographie » :**
    - Inter ;
-   - Noto Sans JP pour les kana ;
-   - retrait de Zen Old Mincho et de Klee One ;
+   - Noto Sans JP pour le japonais courant ;
+   - retrait de Zen Old Mincho ;
    - échelle en rem ;
    - documentation.
 
@@ -140,13 +142,13 @@ Chaque PR montre des captures avant et après, en iPhone clair et sombre, pour q
   - les couples existants avec les nouvelles valeurs ;
   - le texte sur le voile au-dessus de chaque couleur de Koï, en clair et en sombre ;
   - `--ink` sur `--card` et sur `--sand` ;
-  - l'ancienne charte (`#f7f5ef`, `#1b1a17`, `Zen Old Mincho`, `Klee One`) ajoutée à la liste des traces interdites, une fois chaque PR faite pour ce qui la concerne.
+  - l'ancienne charte (`#f7f5ef`, `#1b1a17`, `Zen Old Mincho`) ajoutée à la liste des traces interdites, une fois chaque PR faite pour ce qui la concerne.
 - **Parcours (Playwright) :**
   - sur iPhone, la colonne de contenu n'a plus de fond ;
   - les textes du relevé ci-dessus ont un voile.
 - **Polices :**
-  - `tests/unit/polices.test.js` et `tests/unit/build.test.js` connaissent Inter et ne connaissent plus Klee One ni Zen Old Mincho ;
-  - `tests/parcours/hors-ligne.spec.js` vérifie qu'Inter et Noto Sans JP se chargent hors ligne ;
+  - `tests/unit/polices.test.js` et `tests/unit/build.test.js` connaissent Inter et ne connaissent plus Zen Old Mincho ;
+  - `tests/parcours/hors-ligne.spec.js` vérifie qu'Inter, Noto Sans JP et Klee One se chargent hors ligne ;
   - poids total de `fonts/` relevé avant et après, sans hausse.
 - **Les références `tests/golden/` ne bougent pas :** aucun comportement ne change.
 
