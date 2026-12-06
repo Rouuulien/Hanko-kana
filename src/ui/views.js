@@ -111,7 +111,7 @@ function pathV() {
 /** Onglet Entraîner : Rafale, Pinceau ou Duels (choix dans `ui.train`, non sauvegardé). */
 function trainV() {
   const t = ui.train;
-  return `<section class="band"><div class="wrap"><nav class="seg" aria-label="Modes"><button data-act="page" data-id="rush" aria-pressed="${t === 'rush'}">Rafale</button><button data-act="page" data-id="brush" aria-pressed="${t === 'brush'}">Pinceau</button><button data-act="page" data-id="duel" aria-pressed="${t === 'duel'}">Duels</button></nav>
+  return `<section class="band"><div class="wrap launch-pad"><nav class="seg" aria-label="Modes"><button data-act="page" data-id="rush" aria-pressed="${t === 'rush'}">Rafale</button><button data-act="page" data-id="brush" aria-pressed="${t === 'brush'}">Pinceau</button><button data-act="page" data-id="duel" aria-pressed="${t === 'duel'}">Duels</button></nav>
   ${t === 'brush' ? brushSetupV() : t === 'duel' ? duelSetupV() : rushSetupV()}</div></section>`;
 }
 

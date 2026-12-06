@@ -181,6 +181,21 @@ button {
     transform 0.12s ease,
     opacity 0.12s ease;
 }
+/* bouton de lancement (Rafale, Pinceau, Duels) : fixé juste au-dessus de la barre d'onglets, centré comme elle */
+.launch {
+  position: fixed;
+  z-index: 19;
+  left: 0;
+  right: 0;
+  bottom: calc(66px + max(8px, env(safe-area-inset-bottom))); /* onglets : 6 + 48 + zone sûre, puis 12 px d'écart */
+  margin: 0 auto;
+  /* un bouton ne s'étire pas entre left et right : largeur explicite, 560 px au plus comme les onglets */
+  width: min(560px, calc(100% - 2 * max(16px, env(safe-area-inset-left), env(safe-area-inset-right))));
+  box-shadow: var(--sh);
+}
+.launch-pad {
+  padding-bottom: 88px; /* la dernière option ne reste pas sous le bouton */
+}
 .btn:active:not(:disabled) {
   transform: scale(0.98);
   opacity: 0.88;
@@ -1265,6 +1280,14 @@ button {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
+  /* toujours à l'écran, collée en bas, sur l'eau et sur toute la largeur (revue de design, lot 3) */
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  margin-inline: calc(-1 * max(5vw, 20px));
+  padding: 10px max(5vw, 20px) max(10px, env(safe-area-inset-bottom));
+  background: var(--bg);
+  border-top: 1px solid var(--line);
 }
 .cnav .btn {
   min-height: 52px;

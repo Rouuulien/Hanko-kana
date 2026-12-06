@@ -67,7 +67,7 @@ function brushSetupV() {
     10,
   )}
   <p class="rbest">${b ? `Ton record : <b>${fmtT(b.ms)}</b> pour ${b.n} kana, ${b.acc} % justes du premier coup` : 'Pas encore de record pour ces réglages.'}</p>
-  <button class="btn ac" data-act="bstart" ${ok ? '' : 'disabled'}>Prendre le pinceau</button></div>`;
+  <button class="btn ac launch" data-act="bstart" ${ok ? '' : 'disabled'}>Prendre le pinceau</button></div>`;
 }
 function startBrush() {
   const pool = brushPool(S.bsc || 'h');

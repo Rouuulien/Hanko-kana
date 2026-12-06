@@ -33,7 +33,7 @@ function duelSetupV() {
   }
   ${groups.length ? `<p class="mut">${conf.length ? 'Puis les paires classiques' : 'Les paires classiques'} parmi tes kana&nbsp;: ${groups.slice(0, 3).map(ja).join(', ')}${groups.length > 3 ? '…' : ''}</p>` : ''}
   ${ok ? '<p class="rbest">12 duels, environ 1 min</p>' : `<p class="mut">Apprends d’abord des kana qui se ressemblent, comme ${ja(ex[0])} et ${ja(ex[1])}, puis reviens.</p>`}
-  <button class="btn ac" data-act="dstart" ${ok ? '' : 'disabled'}>Lancer les duels</button></div>`;
+  <button class="btn ac launch" data-act="dstart" ${ok ? '' : 'disabled'}>Lancer les duels</button></div>`;
 }
 
 /** Lance une session de 12 duels (rien sans paire disponible). */
