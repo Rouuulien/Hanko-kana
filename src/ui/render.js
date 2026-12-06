@@ -1,5 +1,7 @@
 /* ---------- affichage de l'écran courant, montage de la zone de dessin, focus, voix ---------- */
 import { LES } from '../data/kana.js';
+import { sonQ } from '../core/particules.js';
+import { S } from '../core/state.js';
 import { KS, ksP, loadKS } from '../draw/strokes.js';
 import { modelSVG } from '../draw/svg.js';
 import { bClock, brushResV, brushV } from '../modes/brush.js';
@@ -97,6 +99,11 @@ function render() {
     if (ui.ses.ans) {
       const b = document.getElementById('nb');
       b && b.focus({ preventScroll: true });
+      // particules : la phrase entière est lue une fois après la réponse, si les sons sont activés
+      if ((Q.type === 'part' || Q.type === 'pread') && !ui.ses.ans.lu && S.snd !== false) {
+        ui.ses.ans.lu = true;
+        say(sonQ(Q));
+      }
     } else if (Q.type === 'type' || Q.type === 'wtype') {
       const i = document.getElementById('ti');
       i && i.focus({ preventScroll: true });

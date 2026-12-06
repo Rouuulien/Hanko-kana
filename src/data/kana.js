@@ -3,6 +3,7 @@
    Les identifiants d'unités (h1…k3) et de leçons (h-a, k-y0…) servent de clés dans la sauvegarde : ne jamais les renommer. */
 import { H2K } from '../util.js';
 import { NOTIONS } from './notions.js';
+import { PLECONS, TP } from './particules.js';
 const ROWS = [
   ['a', 'あいうえお', 'a i u e o'],
   ['ka', 'かきくけこ', 'ka ki ku ke ko'],
@@ -96,8 +97,15 @@ for (const s of /** @type {const} */ (['h', 'k'])) {
   ];
   /** Leçon de notion : aucun kana, ses fiches et ses mots sont dans NOTIONS. @param {string} id @returns {Lesson} */
   const notion = id => ({ id, t: NOTIONS[id].t, items: [], notion: true, g: NOTIONS[id].g });
-  if (s === 'h')
+  if (s === 'h') {
     us.push({ id: 'h4', t: 'Hiragana · lire des mots', lessons: ['h-sokuon', 'h-part', 'h-long'].map(notion) });
+    // particules : leur sens (fiches et phrases à trou, src/data/particules.js) ; identifiants gardés dans S.done
+    us.push({
+      id: 'hp',
+      t: TP.unite,
+      lessons: PLECONS.map(l => ({ id: l.id, t: TP.lecon(l.t), items: [], notion: true, part: true, g: l.g })),
+    });
+  }
   if (s === 'k')
     us.push({
       id: 'k4',

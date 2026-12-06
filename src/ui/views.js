@@ -10,12 +10,15 @@ import { S } from '../core/state.js';
 import { ITEMS, LES, TOTAL, UNITS, lineCue, unitItems } from '../data/kana.js';
 import { tipsFor } from '../data/notes.js';
 import { NOTIONS } from '../data/notions.js';
+import { PHRASE, PLECONS, TP } from '../data/particules.js';
+import { LECTURE, bonne, frQ, sonQ, texteQ } from '../core/particules.js';
 import { WORD, WORDS } from '../data/words.js';
 import { choiceReading, readingChoices } from '../core/wordquiz.js';
 import { KS, canDraw } from '../draw/strokes.js';
 import { modelSVG } from '../draw/svg.js';
 import { brushSetupV } from '../modes/brush.js';
 import { duelSetupV } from '../modes/duel.js';
+import { partSetupV } from '../modes/particules.js';
 import { cur, opts } from '../modes/quiz.js';
 import { rushSetupV } from '../modes/rush.js';
 import { cloud, cloudText } from '../sync/cloud.js';
@@ -141,11 +144,11 @@ function pathV() {
   const nx = nextLesson();
   return `<section class="band"><div class="wrap">${UNITS.map(u => unitV(u, nx)).join('')}</div></section>`;
 }
-/** Onglet Entraîner : Rafale, Pinceau ou Duels (choix dans `ui.train`, non sauvegardé). */
+/** Onglet Entraîner : Rafale, Pinceau, Duels ou Particules (choix dans `ui.train`, non sauvegardé). */
 function trainV() {
   const t = ui.train;
-  return `<section class="band"><div class="wrap launch-pad"><nav class="seg" aria-label="Modes"><button data-act="page" data-id="rush" aria-pressed="${t === 'rush'}">Rafale</button><button data-act="page" data-id="brush" aria-pressed="${t === 'brush'}">Pinceau</button><button data-act="page" data-id="duel" aria-pressed="${t === 'duel'}">Duels</button></nav>
-  ${t === 'brush' ? brushSetupV() : t === 'duel' ? duelSetupV() : rushSetupV()}</div></section>`;
+  return `<section class="band"><div class="wrap launch-pad"><nav class="seg" aria-label="Modes"><button data-act="page" data-id="rush" aria-pressed="${t === 'rush'}">Rafale</button><button data-act="page" data-id="brush" aria-pressed="${t === 'brush'}">Pinceau</button><button data-act="page" data-id="duel" aria-pressed="${t === 'duel'}">Duels</button><button data-act="page" data-id="part" aria-pressed="${t === 'part'}">${TP.mode}</button></nav>
+  ${t === 'brush' ? brushSetupV() : t === 'duel' ? duelSetupV() : t === 'part' ? partSetupV() : rushSetupV()}</div></section>`;
 }
 
 const XS = [0, 52, 72, 52, 0, -52, -72, -52];
@@ -217,6 +220,27 @@ function wordsV() {
 
 /** Bouton Quitter de la fiche et du quiz. */
 const quitBtn = () => `<button class="x" data-act="quit" aria-label="Quitter">${CLOSE}</button>`;
+/** Japonais d'un texte de données balisé pour la police japonaise. @param {string} s */
+const jaTxt = s => s.replace(/[\u3041-\u30ff]+(?: [\u3041-\u30ff]+)*/g, m => `<span lang="ja">${m}</span>`);
+/** Phrase d'exemple : la particule mise en valeur, la traduction dessous, à écouter. @param {string} id */
+function pexV(id) {
+  const ph = PHRASE[id],
+    [a, c] = ph.j.split('_');
+  return `<button class="nex nexp" data-act="say" data-t="${sonQ({ c: id, type: 'part' })}"><span class="j" lang="ja">${a}<b class="pt">${ph.p}</b>${c}</span><span class="f">${ph.f}</span></button>`;
+}
+/** Fiches d'une leçon de particules : la particule en grand, son rôle, deux phrases en exemple. */
+function partCardsV(L) {
+  const P = /** @type {(typeof PLECONS)[number]} */ (PLECONS.find(x => x.id === L.id)),
+    n = P.cards.length,
+    k = P.cards[ui.ses.ci],
+    last = ui.ses.ci === n - 1;
+  return `<div class="qtop">${quitBtn()}<div class="bar"><i style="width:${Math.round(((ui.ses.ci + 1) / n) * 30)}%"></i></div></div>
+  <div class="qz"><p class="qcap">${L.t}</p><div class="card notion">
+  <div class="pk" lang="ja">${PHRASE[k.ex[0]].p}</div><p class="nx">${k.x}</p><div class="nexs nexs1">${k.ex.map(pexV).join('')}</div></div>
+  <div class="dots">${P.cards.map((_, i) => `<i class="${i <= ui.ses.ci ? 'on' : ''}"></i>`).join('')}</div>
+  <div class="cnav"><button class="btn gh" data-act="prev" ${ui.ses.ci ? '' : 'disabled'}>Précédent</button><button class="btn ac" data-act="${last ? 'go' : 'cnext'}">${last ? 'Passer au quiz' : 'Suivant'}</button></div>
+  ${!last ? `<p class="skip"><button class="link" data-act="go">Tu connais déjà ? Passe au quiz</button></p>` : ''}</div>`;
+}
 /** Fiches d'une leçon de notion : glyphe, explication, deux mots en exemple. */
 function notionV(L) {
   const N = NOTIONS[L.id],
@@ -233,6 +257,7 @@ function notionV(L) {
   ${!last ? `<p class="skip"><button class="link" data-act="go">Tu connais déjà ? Passe au quiz</button></p>` : ''}</div>`;
 }
 function cardsV() {
+  if (LES[ui.ses.id].part) return partCardsV(LES[ui.ses.id]);
   if (LES[ui.ses.id].notion) return notionV(LES[ui.ses.id]);
   const L = LES[ui.ses.id],
     n = L.items.length,
@@ -267,7 +292,38 @@ function cardsV() {
   ${!last ? `<p class="skip"><button class="link" data-act="go">Tu connais déjà ? Passe au quiz</button></p>` : ''}</div>`;
 }
 
+/** Question de particules : phrase à trou (trois choix) ou lecture de は (ha / wa), traduction visible avant la réponse. */
+function partQV(Q) {
+  const A = ui.ses.ans,
+    lect = Q.type === 'pread',
+    bon = bonne(Q),
+    base = ui.ses.kind === 'lesson' ? 30 : 0,
+    pct = base + Math.round(((ui.ses.i + (A ? 1 : 0)) / ui.ses.queue.length) * (100 - base));
+  let phrase;
+  if (lect) {
+    const L = LECTURE[Q.c];
+    phrase = `${L.j.slice(0, L.i)}<u>は</u>${L.j.slice(L.i + 1)}`;
+  } else {
+    const [a, c] = PHRASE[Q.c].j.split('_');
+    phrase = `${a}<span class="trou" role="img" aria-label="trou"></span>${c}`;
+  }
+  const choix = Q.o
+    .map((o, i) => {
+      const cls = A ? (o === bon ? 'ok' : i === A.i ? 'bad' : '') : '';
+      return `<button class="opt ${lect ? 'ro' : 'ka'} ${cls}" data-act="opt" data-i="${i}" ${A ? 'disabled' : ''}><kbd>${i + 1}</kbd>${lect ? o : `<span lang="ja">${o}</span>`}${cls === 'ok' ? CHECK : ''}</button>`;
+    })
+    .join('');
+  const ecoute = canHear
+    ? `<button class="btn gh sm ecoute" data-act="say" data-t="${sonQ(Q)}">${SPK}<span lang="ja">${texteQ(Q)}</span></button>`
+    : '';
+  const fb = A
+    ? `<div class="fb ${A.ok ? 'ok' : 'bad'}"><div class="fb-in"><div class="fb-m"><div class="msg"><b>${A.msg}</b>${A.tip ? `<span class="note">${jaTxt(A.tip)}</span>` : ''}${ecoute}</div></div><button class="btn ${A.ok ? 'ac' : 'gh'}" data-act="next" id="nb">Continuer</button></div></div>`
+    : '';
+  return `<div class="qtop">${quitBtn()}<div class="bar"><i style="width:${pct}%"></i></div>${ui.ses.combo >= 2 ? `<span class="combo">×${ui.ses.combo}</span>` : ''}${muteBtn()}</div>
+  <div class="qz${A ? ' ans' : ''}"><p class="qcap"><span class="ask">${lect ? TP.askLecture : TP.ask}</span></p><div class="prompt pphr"><p class="psent" lang="ja">${phrase}</p><p class="ptr">${frQ(Q)}</p></div><div class="opts${lect ? '' : ' p3'}">${choix}</div>${fb}</div>`;
+}
 function quizV() {
+  if (cur().type === 'part' || cur().type === 'pread') return partQV(cur());
   const Q = cur(),
     w = Q.type === 'w2r' || Q.type === 'wtype' ? WORD[Q.c] : null, // question sur un mot
     it = w ? { c: w.j, r: /** @type {string} */ (w.r), al: [] } : ITEMS[Q.c],
@@ -330,6 +386,13 @@ function quizV() {
   <div class="qz${A ? ' ans' : ''}${draw ? ' draw' : ''}"><p class="qcap"><span class="ask">${ask}</span></p><div class="prompt${draw ? ' short' : ''}">${pr}${listen}</div>${body}${fb}</div>`;
 }
 
+/** Un élément « à retravailler » : kana ou mot, ou phrase de particules (lecture de は comprise). @param {string} c */
+function missV(c) {
+  const q = PHRASE[c] ? { c, type: 'part' } : LECTURE[c] ? { c, type: 'pread' } : null;
+  if (q)
+    return `<button class="mk mkp" data-act="say" data-t="${sonQ(q)}"><span lang="ja">${texteQ(q)}</span><small>${frQ(q)}</small></button>`;
+  return `<button class="mk" data-act="say" data-t="${c}"><span lang="ja">${c}</span><small>${ITEMS[c] ? ITEMS[c].r : WORD[c].r}</small></button>`;
+}
 function resV() {
   const pc = Math.round(ui.ses.score * 100),
     k = ui.ses.kind,
@@ -355,6 +418,8 @@ function resV() {
   let talk;
   if (nw.length)
     talk = `Nouveau ! Tu peux maintenant lire :<br>${nw.slice(0, 4).map(wordHTML).join('<br>')}${nw.length > 4 ? `<br>…et ${nw.length - 4} autres dans l’onglet Mots.` : ''}`;
+  else if (k === 'lesson' && LES[ui.ses.id].part) talk = TP.finLecon(miss.length > 0);
+  else if (k === 'part') talk = TP.finPartie(miss.length > 0);
   else if (k === 'lesson' && LES[ui.ses.id].notion)
     talk = miss.length
       ? 'Relis les mots ci-dessus à voix haute : la lecture se fixe en la répétant.'
@@ -377,9 +442,9 @@ function resV() {
   <div class="stamp ${ui.ses.pass ? 'on' : 'off'}">${ui.ses.pass ? koiSeal(96) : `<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="currentColor" stroke-width="6"/><circle cx="60" cy="60" r="43" fill="none" stroke="currentColor" stroke-width="2"/><text x="60" y="78" text-anchor="middle" font-size="52" fill="currentColor">再</text></svg>`}</div>
   <h1>${title}</h1>${k === 'test' && !ui.ses.pass ? `<p class="gsub">${sub}</p>` : ''}
   <div class="rfigs"><div class="fig1"><b>${pc} %</b><span>du premier coup</span></div><div class="fig1"><b>×${ui.ses.best}</b><span>meilleure série</span></div><div class="fig1"><b>+${ui.ses.xp}</b><span>XP</span></div></div>
-  ${miss.length ? `<div class="gmiss"><p>À retravailler</p><div class="mrow">${miss.map(c => `<button class="mk" data-act="say" data-t="${c}"><span lang="ja">${c}</span><small>${ITEMS[c] ? ITEMS[c].r : WORD[c].r}</small></button>`).join('')}</div></div>` : ''}
+  ${miss.length ? `<div class="gmiss"><p>À retravailler</p><div class="mrow">${[...new Set(miss.map(missV))].join('')}</div></div>` : ''}
   <p class="lead">${talk}</p>
-  <div class="gacts">${nl ? `<button class="btn ac" data-act="lesson" data-id="${nl.id}">Leçon suivante</button>` : ''}${k === 'test' && !ui.ses.pass ? `<button class="btn ac" data-act="test" data-id="${ui.ses.id}">Retenter</button>` : ''}${k === 'duel' ? '<button class="btn ac" data-act="dstart">Rejouer</button>' : ''}<button class="btn gh" data-act="home">Retour</button></div></div>`;
+  <div class="gacts">${nl ? `<button class="btn ac" data-act="lesson" data-id="${nl.id}">Leçon suivante</button>` : ''}${k === 'test' && !ui.ses.pass ? `<button class="btn ac" data-act="test" data-id="${ui.ses.id}">Retenter</button>` : ''}${k === 'duel' ? '<button class="btn ac" data-act="dstart">Rejouer</button>' : ''}${k === 'part' ? '<button class="btn ac" data-act="pstart">Rejouer</button>' : ''}<button class="btn gh" data-act="home">Retour</button></div></div>`;
 }
 
 /** Section « Objectif du jour » des Réglages : choix, « Autre » (champ en minutes), « Aucun ». */

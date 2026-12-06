@@ -33,6 +33,7 @@ const MODES = [
   ['rush', 'rstart'],
   ['brush', 'bstart'],
   ['duel', 'dstart'],
+  ['part', 'pstart'],
 ];
 async function mode(page, id) {
   await ouvrir(page, 'train');

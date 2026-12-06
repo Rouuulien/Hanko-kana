@@ -2604,6 +2604,73 @@ textarea {
   font: var(--t-sec);
   letter-spacing: var(--ls-label);
 }
+/* particules : phrase à trou, traduction, trois choix ; exemples des fiches sur une colonne */
+.nexs.nexs1 {
+  grid-template-columns: 1fr;
+}
+.nexp .j,
+.mk.mkp span {
+  font: var(--t-h2);
+  font-family: var(--f-jp);
+  font-weight: 400;
+  word-break: keep-all;
+}
+.pt {
+  color: var(--ac-ink);
+  font-weight: 600;
+}
+.prompt.pphr {
+  min-height: 150px;
+  padding: 16px 20px;
+  display: grid;
+  place-content: center;
+  gap: 4px;
+}
+.psent {
+  margin: 0;
+  font: var(--t-jp);
+  letter-spacing: 0.02em;
+  text-align: center;
+  word-break: keep-all;
+  overflow-wrap: normal;
+}
+.psent u {
+  text-decoration-color: var(--ac);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 7px;
+}
+.trou {
+  display: inline-block;
+  min-width: 1.3em;
+  height: 1.1em;
+  margin: 0 0.12em;
+  border-bottom: 3px solid var(--ac);
+  vertical-align: -0.1em;
+}
+.ptr {
+  margin: 6px 0 0;
+  text-align: center;
+  font: var(--t-sec);
+  letter-spacing: var(--ls-label);
+  color: var(--mut);
+}
+.opts.p3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.ecoute {
+  margin-top: 8px;
+  justify-self: start;
+  text-align: left;
+}
+.ecoute svg {
+  width: 18px;
+  height: 18px;
+}
+.mk.mkp {
+  flex: 1 1 100%;
+  text-align: left;
+  padding: 8px 12px;
+}
 /* question sur un mot : le mot entier tient sur une ligne */
 .pk.pkw {
   font-size: clamp(44px, 13vw, 72px);

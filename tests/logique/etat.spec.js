@@ -31,6 +31,7 @@ const FRESH = {
   goal: null,
   days: {},
   stamps: {},
+  part: {},
 };
 
 test('la clé de stockage ne change jamais', async ({ hanko }) => {
@@ -106,6 +107,7 @@ test('ancien format n°1 (avant le dessin) : champs manquants complétés, rien 
     goal: null,
     days: {},
     stamps: {},
+    part: {},
   });
 });
 
@@ -120,6 +122,7 @@ test('ancien format n°2 (avant les niveaux du Pinceau) : bl ajouté à 2, mix v
     goal: null,
     days: {},
     stamps: {},
+    part: {},
   });
 });
 

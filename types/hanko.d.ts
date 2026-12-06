@@ -67,6 +67,8 @@ export interface State {
   days: Record<string, number>;
   /** Jours où l'objectif a été atteint (figés une fois gagnés). */
   stamps: Record<string, boolean>;
+  /** Poids des phrases de particules ratées, par identifiant de phrase (src/core/particules.js). */
+  part: Record<string, { n: number; at: number }>;
   /** Horodatage de la dernière sauvegarde (absent sur un appareil qui n'a jamais rien enregistré). */
   at?: number;
   /** Champs d'une version plus récente du jeu : conservés tels quels. */
@@ -91,6 +93,8 @@ export interface Lesson {
   items: string[];
   /** Leçon de notion (petit っ, particules…) : pas de kana à apprendre, des fiches puis un quiz de mots. */
   notion?: boolean;
+  /** Leçon de particules (unité « Les particules ») : fiches et phrases à trou de src/data/particules.js. */
+  part?: boolean;
   /** Glyphe affiché pour une leçon de notion (っ, は…). */
   g?: string;
   u?: Unit;

@@ -7,6 +7,8 @@ import { S } from '../core/state.js';
 import { ITEMS, LES, UN, unitItems } from '../data/kana.js';
 import { NOTE_P, NOTE_S } from '../data/notes.js';
 import { NOTIONS } from '../data/notions.js';
+import { PHRASE, TP } from '../data/particules.js';
+import { bonne, notePart, partQueue } from '../core/particules.js';
 import { WORD, WORDS } from '../data/words.js';
 import { choiceReading, readingOk } from '../core/wordquiz.js';
 import { KS, canDraw, drawOK } from '../draw/strokes.js';
@@ -93,6 +95,7 @@ function notionQueue(id) {
   ];
 }
 function lessonQueue() {
+  if (LES[ui.ses.id].part) return partQueue(ui.ses.id);
   if (LES[ui.ses.id].notion) return notionQueue(ui.ses.id);
   const N = ui.ses.items,
     s = ITEMS[N[0]].s,
@@ -172,6 +175,14 @@ function settle(ok, extra) {
         return w.length ? `Retiens-le avec ${wordHTML(pick(w), true)}` : ''; // correction : le romaji reste
       })();
   }
+  const part = Q.type === 'part' || Q.type === 'pread';
+  // particules : la ligne « pourquoi », juste ou faux ; en Entraîner, le poids de la phrase (pas à la reprise :
+  // la correction vient d'être lue, une reprise juste effacerait l'erreur)
+  if (part) tip = Q.type === 'part' ? PHRASE[Q.c].why : TP.lecture[bonne(Q)];
+  if (Q.type === 'part' && ui.ses.kind === 'part' && !Q.retry) {
+    notePart(S, Q.c, ok);
+    save();
+  }
   if (ui.ses.kind === 'duel') {
     // duel : victoire ou erreur sur la paire ; en cas d'erreur, l'aide de la paire
     noteMix(Q.c, Q.foe, ok);
@@ -210,14 +221,17 @@ function settle(ok, extra) {
   const again = { type: 'k2r', wtype: 'w2r' }[Q.type] || Q.type; // une question tapée revient en choix
   if (!ok)
     ui.ses.queue.push(
-      Q.foe ? { c: Q.c, foe: Q.foe, type: Q.type, o: [...Q.o], retry: true } : { c: Q.c, type: again, retry: true },
+      Q.foe || part
+        ? { c: Q.c, foe: Q.foe, type: Q.type, o: [...Q.o], retry: true }
+        : { c: Q.c, type: again, retry: true },
     );
   render();
 }
 function answer(i) {
   if (ui.ses.ans) return;
   const Q = cur();
-  settle(Q.o[i] === (Q.type === 'w2r' ? choiceReading(WORD[Q.c]) : Q.c), { i });
+  const bon = Q.type === 'part' || Q.type === 'pread' ? bonne(Q) : Q.type === 'w2r' ? choiceReading(WORD[Q.c]) : Q.c;
+  settle(Q.o[i] === bon, { i });
 }
 function answerTyped(v) {
   if (ui.ses.ans) return;

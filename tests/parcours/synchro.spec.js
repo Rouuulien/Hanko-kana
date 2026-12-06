@@ -11,10 +11,10 @@ test.describe('Supabase', () => {
     const page = (await hanko.open({ supabase: { session: SESSION, remote: REAL } })).page;
     await synced(hanko);
     expect(sortKeys(await hanko.run(H => H.S))).toEqual(
-      sortKeys({ ...REAL, mix: {}, romaji: false, memo: {}, goal: null, days: {}, stamps: {} }),
+      sortKeys({ ...REAL, mix: {}, romaji: false, memo: {}, goal: null, days: {}, stamps: {}, part: {} }),
     );
     expect(sortKeys(await hanko.stored())).toEqual(
-      sortKeys({ ...REAL, mix: {}, romaji: false, memo: {}, goal: null, days: {}, stamps: {} }),
+      sortKeys({ ...REAL, mix: {}, romaji: false, memo: {}, goal: null, days: {}, stamps: {}, part: {} }),
     );
     await page.locator('header [data-act="settings"]').click();
     await expect(page.locator('.set [data-cloud]')).toContainText('Sauvegardée sur ton compte (joueur@example.test)');
@@ -177,7 +177,7 @@ test.describe('compte Claude (version claude.ai)', () => {
     const page = (await hanko.open({ claude: { remote: REAL } })).page;
     await synced(hanko);
     expect(sortKeys(await hanko.run(H => H.S))).toEqual(
-      sortKeys({ ...REAL, mix: {}, romaji: false, memo: {}, goal: null, days: {}, stamps: {} }),
+      sortKeys({ ...REAL, mix: {}, romaji: false, memo: {}, goal: null, days: {}, stamps: {}, part: {} }),
     );
     await page.locator('header [data-act="settings"]').click();
     await expect(page.locator('.set [data-cloud]')).toContainText('Sauvegardée automatiquement sur ton compte Claude');

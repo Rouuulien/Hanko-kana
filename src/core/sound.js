@@ -6,6 +6,11 @@ import { ITEMS } from '../data/kana.js';
 import { WORD, WORDS } from '../data/words.js';
 import { wordTokens } from './romaji.js';
 import { K2H } from '../util.js';
+import { PHRASES } from '../data/particules.js';
+import { parlee, pleine } from './particules.js';
+/** Clé du son d'une phrase de particules : la phrase pleine, sans espaces. @param {import('../data/particules.js').Phrase} ph */
+const phraseKey = ph => pleine(ph).replace(/ /g, '');
+const PHRASE_SON = new Set(PHRASES.map(phraseKey));
 
 /**
  * Clé du son d'un texte : un kana prend sa forme hiragana, un mot reste tel quel ; null pour tout autre texte.
@@ -16,6 +21,7 @@ function soundKey(t) {
   if (typeof t !== 'string') return null;
   if (ITEMS[t]) return K2H(t);
   if (WORD[t]) return t;
+  if (PHRASE_SON.has(t)) return t; // phrase de particules (src/data/particules.js)
   return null;
 }
 
@@ -48,12 +54,12 @@ function spokenText(w) {
 
 /**
  * Tous les sons à produire, une entrée par clé. `base` : hiragana simples (enregistrés par une même voix) ; `kana` :
- * combinaisons, katakana étendus, ゔ ; `word` : mots. `text` : texte d'origine (recherche chez Lingua Libre) ;
+ * combinaisons, katakana étendus, ゔ ; `word` : mots ; `phrase` : phrases de particules (synthèse Kokoro). `text` : texte d'origine (recherche chez Lingua Libre) ;
  * `spoken` : texte à faire dire à la synthèse.
- * @returns {{ key: string, file: string, kind: 'base' | 'kana' | 'word', spoken: string, text: string }[]}
+ * @returns {{ key: string, file: string, kind: 'base' | 'kana' | 'word' | 'phrase', spoken: string, text: string }[]}
  */
 function soundList() {
-  /** @type {Map<string, { key: string, file: string, kind: 'base' | 'kana' | 'word', spoken: string, text: string }>} */
+  /** @type {Map<string, { key: string, file: string, kind: 'base' | 'kana' | 'word' | 'phrase', spoken: string, text: string }>} */
   const m = new Map();
   for (const c in ITEMS) {
     const key = K2H(c);
@@ -63,7 +69,11 @@ function soundList() {
   }
   for (const w of WORDS)
     if (!m.has(w.j)) m.set(w.j, { key: w.j, file: fileOf(w.j), kind: 'word', spoken: spokenText(w), text: w.j });
+  for (const ph of PHRASES) {
+    const key = phraseKey(ph);
+    if (!m.has(key)) m.set(key, { key, file: fileOf(key), kind: 'phrase', spoken: parlee(ph), text: key });
+  }
   return [...m.values()];
 }
 
-export { soundKey, soundPath, spokenText, soundList };
+export { phraseKey, soundKey, soundPath, spokenText, soundList };

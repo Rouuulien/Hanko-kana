@@ -1,6 +1,7 @@
 // Sons : à chaque kana et à chaque mot son fichier audio (src/core/sound.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { ITEMS } from '../../src/data/kana.js';
 import { WORD, WORDS } from '../../src/data/words.js';
 import { soundKey, soundPath, spokenText, soundList } from '../../src/core/sound.js';
@@ -60,4 +61,30 @@ test('sons décodés gardés en mémoire : au plus N, le moins récemment demand
   assert.deepEqual([...m.keys()], ['c', 'a', 'd']);
   assert.equal(get('b'), '5:b');
   assert.equal(m.size, 3);
+});
+
+test('phrases de particules : un son par phrase, clé sans espaces, texte dit avec は, へ, を lus わ, え, お', async () => {
+  const { soundList, soundKey, soundPath, phraseKey } = await import('../../src/core/sound.js');
+  const { PHRASE, PHRASES } = await import('../../src/data/particules.js');
+  const ph = PHRASE['e-01'];
+  assert.equal(phraseKey(ph), 'えきへいきます。');
+  assert.equal(soundKey('えきへいきます。'), 'えきへいきます。');
+  assert.match(soundPath('えきへいきます。'), /^audio\/[0-9a-f-]+\.mp3$/);
+  const phr = soundList().filter(x => x.kind === 'phrase');
+  // une même phrase pleine peut servir deux fois (trou à deux places) : un seul son
+  assert.equal(phr.length, new Set(PHRASES.map(phraseKey)).size);
+  assert.ok(phr.length >= 90);
+  assert.equal(phr.find(x => x.key === 'えきへいきます。').spoken, 'えきえいきます。');
+});
+
+test('phrases de particules : chaque son a sa version pour la voix (kanji pour les bonnes coupures), sans espaces', () => {
+  const VOIX = JSON.parse(readFileSync(new URL('../../scripts/audio/voix-particules.json', import.meta.url), 'utf8'));
+  const cles = soundList()
+    .filter(x => x.kind === 'phrase')
+    .map(x => x.key);
+  assert.deepEqual(Object.keys(VOIX).sort(), [...cles].sort());
+  for (const [k, v] of Object.entries(VOIX)) {
+    assert.ok(v && !/[\s_]/.test(v), k);
+    assert.equal(v.at(-1), k.at(-1), `${k} : même ponctuation finale`);
+  }
 });

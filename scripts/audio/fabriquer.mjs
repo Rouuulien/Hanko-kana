@@ -16,6 +16,9 @@ const CACHE = process.env.HANKO_AUDIO_CACHE || join(tmpdir(), 'hanko-audio');
 const PY = process.env.HANKO_KOKORO_PYTHON;
 const VOICE = 'Fukujinzuke';
 const KOKORO = { src: 'kokoro', author: 'Kokoro-82M (hexgrad)', licence: 'Apache 2.0', voice: 'jf_alpha' };
+// Phrases de particules : la voix lit une version avec kanji (bonnes coupures de mots et bon accent), vérifiée par
+// scripts/audio/verifie-voix.mjs (mêmes phonèmes que la phrase en kana). Le japonais affiché reste en hiragana.
+const VOIX = JSON.parse(readFileSync(join(ROOT, 'scripts/audio/voix-particules.json'), 'utf8'));
 
 const arg = process.argv.indexOf('--seulement');
 const only = arg > 0 ? new Set(process.argv[arg + 1].split(',')) : null;
@@ -59,7 +62,9 @@ for (const x of list) {
     }
   }
   const kk = join(CACHE, 'kk', x.file.replace('.mp3', '.wav'));
-  if (!existsSync(kk)) synth.push({ key: x.key, spoken: x.spoken, out: kk });
+  if (x.kind === 'phrase' && !VOIX[x.key])
+    throw new Error(`Phrase sans version pour la voix (voix-particules.json) : ${x.key}`);
+  if (!existsSync(kk)) synth.push({ key: x.key, spoken: x.kind === 'phrase' ? VOIX[x.key] : x.spoken, out: kk });
   raw.set(x.key, kk);
 }
 if (synth.length) {
