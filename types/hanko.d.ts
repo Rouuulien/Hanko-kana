@@ -93,6 +93,8 @@ export interface Lesson {
   items: string[];
   /** Leçon de notion (petit っ, particules…) : pas de kana à apprendre, des fiches puis un quiz de mots. */
   notion?: boolean;
+  /** Leçon de particules (unité « Les particules ») : fiches et phrases à trou de src/data/particules.js. */
+  part?: boolean;
   /** Glyphe affiché pour une leçon de notion (っ, は…). */
   g?: string;
   u?: Unit;

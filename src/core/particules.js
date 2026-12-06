@@ -1,7 +1,7 @@
 // @ts-check
 /* ---------- particules : particules vues, choix, files de questions, poids des phrases, lecture de は ----------
    Voir docs/superpowers/specs/2026-12-06-particules-design.md. Contenu : src/data/particules.js. */
-import { PHRASES, PLECONS } from '../data/particules.js';
+import { PHRASE, PHRASES, PLECONS } from '../data/particules.js';
 import { WORD } from '../data/words.js';
 
 /** @typedef {import('../data/particules.js').Phrase} Phrase */
@@ -120,4 +120,13 @@ function notePart(
   S.part[id] = { n: Math.max(0, n + (ok ? -1 : 1)), at: Date.now() };
 }
 
-export { LECTURE, LECTURES, choix, entQueue, notePart, parlee, partQueue, pleine, vues };
+/** Bonne réponse d'une question de particules : la particule, ou la lecture de は. @param {{ c: string, type: string }} q */
+const bonne = q => (q.type === 'part' ? PHRASE[q.c].p : LECTURE[q.c].r);
+/** Clé du son d'une question (phrase pleine ou mot, sans espaces : voir phraseKey de sound.js). @param {{ c: string, type: string }} q */
+const sonQ = q => (q.type === 'part' ? pleine(PHRASE[q.c]) : LECTURE[q.c].j).replace(/ /g, '');
+/** Texte affiché d'une question : la phrase ou le mot, avec les espaces. @param {{ c: string, type: string }} q */
+const texteQ = q => (q.type === 'part' ? pleine(PHRASE[q.c]) : LECTURE[q.c].j);
+/** Traduction d'une question. @param {{ c: string, type: string }} q */
+const frQ = q => (q.type === 'part' ? PHRASE[q.c].f : LECTURE[q.c].f);
+
+export { LECTURE, LECTURES, bonne, choix, entQueue, frQ, notePart, parlee, partQueue, pleine, sonQ, texteQ, vues };

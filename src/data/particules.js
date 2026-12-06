@@ -555,4 +555,28 @@ const PLECONS = [
   },
 ];
 
-export { PARTICULES, PHRASES, PHRASE, PLECONS };
+/** Textes des écrans de particules (Parcours et Entraîner). */
+const TP = {
+  unite: 'Les particules',
+  lecon: (/** @type {string} */ t) => `Particules · ${t}`,
+  ask: 'Choisis la particule',
+  askLecture: 'Comment se lit le は souligné ?',
+  lecture: /** @type {Record<string, string>} */ ({
+    ha: 'Dans un mot, は se lit « ha ».',
+    wa: 'Quand は est la particule du thème, il se lit « wa ».',
+  }),
+  finLecon: (/** @type {boolean} */ rate) =>
+    rate
+      ? 'Les phrases ratées reviendront plus souvent dans Entraîner, mode Particules.'
+      : 'Sans faute : ces particules n’ont plus de secret pour toi.',
+  finPartie: (/** @type {boolean} */ rate) =>
+    rate ? 'Ces phrases reviendront plus souvent dans tes prochaines parties.' : 'Sans faute, bravo !',
+  mode: 'Particules',
+  lead: 'Une phrase, un trou : choisis la bonne particule.',
+  vues: 'Particules vues :',
+  duree: '12 phrases, environ 2 min',
+  lancer: 'Lancer les particules',
+  ferme: 'Termine la première leçon de l’unité Les particules pour t’entraîner.',
+};
+
+export { PARTICULES, PHRASES, PHRASE, PLECONS, TP };
