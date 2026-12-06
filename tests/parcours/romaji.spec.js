@@ -17,9 +17,14 @@ test('Tableau : romaji caché pour か, visible pour き', async ({ hanko }) => 
   const ka = page.locator('.cell[data-t="か"]');
   await expect(ka.locator('small')).toHaveClass(/\brh\b/);
   await expect(ka.locator('small')).toBeHidden();
-  await expect(ka).toHaveAttribute('aria-label', 'ka');
+  await expect(ka).toHaveAttribute('aria-label', 'ka, niveau 3 sur 6'); // lecteur d'écran : lecture et niveau
   await expect(page.locator('.cell[data-t="き"] small')).toBeVisible();
   await expect(page.locator('.sheet > p.mut')).toContainText('Le romaji s’efface quand tu le connais bien');
+});
+
+test('Tableau : un kana jamais vu se lit « pas encore appris »', async ({ hanko }) => {
+  const page = await onglet(hanko, 'sheet');
+  await expect(page.locator('.cell[data-t="ん"]')).toHaveAttribute('aria-label', /^n, pas encore appris$/);
 });
 
 test('toucher : la lecture apparaît 2 s après le dernier toucher, puis se cache', async ({ hanko }) => {

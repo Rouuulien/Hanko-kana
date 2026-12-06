@@ -153,7 +153,7 @@ function sheetV() {
     const L = S.learned[c],
       b = L ? L.box : 0,
       out = ui.card && ui.card.c === c && ui.card.state !== 'ready' ? ' out' : ''; // carte sortie de sa case
-    return `<button class="cell b${b}${out}" data-act="say" data-t="${c}" aria-label="${ITEMS[c].r}"><span lang="ja">${c}</span><small${hideRomaji([c]) ? ' class="rh"' : ''}>${ITEMS[c].r}</small></button>`;
+    return `<button class="cell b${b}${out}" data-act="say" data-t="${c}" aria-label="${ITEMS[c].r}, ${TXT.level(b)}"><span lang="ja">${c}</span><small${hideRomaji([c]) ? ' class="rh"' : ''}>${ITEMS[c].r}</small></button>`;
   };
   const base = us[0].lessons.flatMap(l => {
     const it = l.items;
