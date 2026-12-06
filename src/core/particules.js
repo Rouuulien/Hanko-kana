@@ -34,17 +34,22 @@ const parlee = ph =>
     .map(t => DITES[t] || t)
     .join('');
 
-/** Lectures de は : « ha » dans des mots, « wa » quand c'est la particule (i : indice du は à souligner ; src : la
+/** Lectures de は : « ha » dans un mot, « wa » quand c'est la particule (i : indice du は à souligner ; src : la
     phrase d'origine, pour ne pas la poser deux fois dans une file). */
 const LECTURES = [
-  ...['はな', 'はし', 'はっぱ', 'はなぢ'].map((j, k) => ({
-    id: `l-ha-${k + 1}`,
-    j,
-    i: 0,
-    r: 'ha',
-    f: WORD[j].f,
-    src: '',
-  })),
+  // « ha » : des mots qui commencent par は (sons vérifiés ; pas はっぱ, dont le son de synthèse est douteux)…
+  ...['はな', 'はし', 'はなぢ'].map(j => ({ id: `l-ha-${j}`, j, i: 0, r: 'ha', f: WORD[j].f, src: '' })),
+  // …et un は au milieu d'un mot, dans une phrase : le piège du débutant
+  ...[
+    ['de-05', 'ごはん'],
+    ['de-10', 'はたらいて'],
+    ['to-03', 'はなします'],
+    ['to-09', 'はは'],
+  ].map(([id, mot]) => {
+    const x = PHRASE[id],
+      j = pleine(x);
+    return { id: `l-ha-${id}`, j, i: j.indexOf(mot) + mot.indexOf('は'), r: 'ha', f: x.f, src: id };
+  }),
   ...PHRASES.filter(x => x.p === 'は').map(x => {
     const j = pleine(x);
     return { id: `l-wa-${x.id}`, j, i: j.indexOf(' は ') + 1, r: 'wa', f: x.f, src: x.id };

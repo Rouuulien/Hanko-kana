@@ -1,12 +1,12 @@
 # Sons de Hanko
 
-Un fichier MP3 par kana et par mot. Un katakana partage le fichier de son hiragana (même prononciation). Les noms de fichiers sont les points de code de la clé (`3042.mp3` pour あ, `304d-3083.mp3` pour きゃ) ; `sources.json` donne, pour chaque clé, le fichier, la source, l'auteur et la licence.
+Un fichier MP3 par kana, par mot et par phrase de particules. Un katakana partage le fichier de son hiragana (même prononciation). Les noms de fichiers sont les points de code de la clé (`3042.mp3` pour あ, `304d-3083.mp3` pour きゃ) ; `sources.json` donne, pour chaque clé, le fichier, la source, l'auteur et la licence.
 
 ## Sources et licences
 
 - **Lingua Libre** ([lingualibre.org](https://lingualibre.org), fichiers sur Wikimedia Commons). Kana simples : voix de Fukujinzuke, licence **CC BY 4.0**. Mots : Fukujinzuke quand ces mots font partie de ses enregistrements, sinon un autre locuteur ; la licence de chaque fichier (CC BY 4.0, CC BY-SA 4.0 ou CC0) est dans `sources.json`, avec sa page Commons.
   **Modifications** : fichiers recoupés (blancs du début et de la fin retirés), volume harmonisé (crête à −1 dBFS), convertis en MP3 mono 24 kHz. Chaque fichier modifié garde la licence de son original.
-- **Kokoro-82M** ([hexgrad/Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M)), licence **Apache 2.0**, voix `jf_alpha` : combinaisons (きゃ…), katakana étendus (ファ…) et mots absents de Lingua Libre. Les particules sont données à la synthèse comme elles se prononcent (こんにちは → こんにちわ).
+- **Kokoro-82M** ([hexgrad/Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M)), licence **Apache 2.0**, voix `jf_alpha` : combinaisons (きゃ…), katakana étendus (ファ…) et mots absents de Lingua Libre. Les particules sont données à la synthèse comme elles se prononcent (こんにちは → こんにちわ). Les phrases de particules sont toutes dites par Kokoro, à partir d'une version avec kanji (`scripts/audio/voix-particules.json`) : écrites tout en hiragana, leurs mots étaient mal découpés (« はは とか いも… » pour はは と かいもの), d'où un accent et des pauses faux. Le japonais affiché reste en hiragana.
 
 Pour remplacer un son (par exemple par un vrai enregistrement) : remplacer le fichier et sa ligne dans `sources.json`, puis compléter les crédits (`src/data/credits.js`).
 
@@ -17,6 +17,8 @@ Outils : Node 22, ffmpeg (avec libmp3lame), et un environnement Python pour Koko
 ```sh
 python3 -m venv ~/kokoro-venv
 ~/kokoro-venv/bin/pip install kokoro 'misaki[ja]' pyopenjtalk-plus fugashi unidic-lite jaconv mojimoji soundfile
+# sans compilateur C : torch CPU (--index-url https://download.pytorch.org/whl/cpu), puis kokoro, puis
+# pyopenjtalk-plus fugashi unidic-lite jaconv mojimoji soundfile (pas l'extra misaki[ja], qui compile pyopenjtalk)
 HANKO_KOKORO_PYTHON=~/kokoro-venv/bin/python node scripts/audio/fabriquer.mjs
 ```
 
@@ -25,3 +27,10 @@ HANKO_KOKORO_PYTHON=~/kokoro-venv/bin/python node scripts/audio/fabriquer.mjs
 - Téléchargements et synthèses sont gardés dans un dossier de cache (`HANKO_AUDIO_CACHE`, par défaut `hanko-audio` dans le dossier temporaire) : supprimer un fichier du cache pour le refaire.
 - Le script s'arrête si un kana simple n'a pas d'enregistrement de Fukujinzuke.
 - Les tests (`tests/unit/son-fichiers.test.js`) vérifient que chaque kana et chaque mot a son fichier et sa source.
+- **Phrases de particules :** une phrase nouvelle ou modifiée a besoin de sa version pour la voix dans `voix-particules.json` (clé : la phrase pleine sans espaces ; le script s'arrête sinon, et `tests/unit/son.test.js` le vérifie). Des kanji seulement quand leur lecture est sûre : 私 se lit わたくし, 日本 にっぽん, 明日 あす, 七時 ななじ, 日曜日 にちようひ, お母さん おははさん… Puis vérifier que chaque version se prononce exactement comme la phrase en kana (mêmes phonèmes, は, へ, を lus わ, え, お) :
+
+  ```sh
+  HANKO_KOKORO_PYTHON=~/kokoro-venv/bin/python node scripts/audio/verifie-voix.mjs
+  ```
+
+  Le 06/12/2026, les 96 sons de phrases ont aussi été retranscrits par reconnaissance vocale (Whisper small puis medium, en local) : tous disent la phrase attendue.

@@ -83,13 +83,19 @@ Le rapport de recherche (`reports/`) recommande trois étapes pour la grammaire 
   - le piège.
 - **Langue :** les phrases sont en hiragana, sans kanji, à la forme polie (です, ます), avec les mots séparés par des espaces, comme dans les manuels pour débutants (le trou s'écrit « _ »). Le vocabulaire est pris le plus possible dans `words.js`. Un mot nouveau reste possible, puisque la traduction est donnée.
 - **Une seule bonne réponse par phrase.** Les phrases où deux particules seraient justes (へ et に pour une destination, は et が selon le contexte) sont écartées, ou bien le piège n'est pas la particule acceptable.
+- **Des mauvais choix faux à coup sûr** (revue du 2026-12-06, Julien découvrant lui-même les particules) : un mauvais choix doit donner une phrase fautive, pas seulement une autre phrase correcte que la traduction exclurait. Règles tirées de la revue :
+  - pas de で devant un adjectif ou です : で est aussi la forme de liaison de です (せんせい で にほんじん です, « il est professeur et japonais »), et で あります, で います sont corrects ;
+  - pas de が quand il fait de l'objet un sujet possible (せんせい が てがみ を かきます, « le professeur écrit ») ;
+  - pas de を devant un verbe de mouvement vers un lieu traversable (やま を いく, « parcourir la montagne ») ;
+  - attention aux homophones en hiragana (うち を かえります, « je change de maison ») ;
+  - pas de で après une heure (ろくじ で かえります, « je pars à six heures, c'est la fin »).
 - **Relecture :** Julien relit les phrases et les fiches avant la mise en ligne, comme les aides des Duels. La PR fournit la liste à relire.
 
 ## Sons
 
 - **Phrases complètes :** chaque phrase entière, avec sa particule, a son fichier dans `audio/`.
 - **Fabrication :** les fichiers sont produits par `scripts/audio/fabriquer.mjs`, avec la voix Kokoro (le modèle est déjà sur la machine, l'environnement Python est à recréer selon `audio/README.md`). Les crédits suivent.
-- **Lecture des particules :** la synthèse reçoit le texte prononcé (は → わ, へ → え, を → お), comme les expressions de la leçon de lecture, pour ne pas lire « ha ».
+- **Lecture des particules :** la synthèse reçoit une version avec kanji de chaque phrase (`scripts/audio/voix-particules.json`), pour de bonnes coupures de mots et un bon accent. Chaque version est vérifiée : mêmes phonèmes que la phrase en kana, は, へ, を lus わ, え, お (`scripts/audio/verifie-voix.mjs`).
 - **Repli :** si la synthèse est impossible, la voix de l'appareil prend le relais (`voice.js` le fait déjà).
 
 ## Sauvegarde (ajouts seulement)

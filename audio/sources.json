@@ -34,15 +34,15 @@
   "licence": "CC BY 4.0",
   "url": "https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%82%E3%81%95.wav"
  },
- "あさのごはんをたべます。": {
-  "file": "3042-3055-306e-3054-306f-3093-3092-305f-3079-307e-3059-3002.mp3",
+ "あしたきますか。": {
+  "file": "3042-3057-305f-304d-307e-3059-304b-3002.mp3",
   "src": "kokoro",
   "author": "Kokoro-82M (hexgrad)",
   "licence": "Apache 2.0",
   "voice": "jf_alpha"
  },
- "あしたきますか。": {
-  "file": "3042-3057-305f-304d-307e-3059-304b-3002.mp3",
+ "あしたはちちのたんじょうびです。": {
+  "file": "3042-3057-305f-306f-3061-3061-306e-305f-3093-3058-3087-3046-3073-3067-3059-3002.mp3",
   "src": "kokoro",
   "author": "Kokoro-82M (hexgrad)",
   "licence": "Apache 2.0",
@@ -251,8 +251,8 @@
   "licence": "CC BY 4.0",
   "url": "https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%88%E3%82%93%E3%81%B4%E3%81%A4.wav"
  },
- "えんぴつでかきます。": {
-  "file": "3048-3093-3074-3064-3067-304b-304d-307e-3059-3002.mp3",
+ "えんぴつでなまえをかきます。": {
+  "file": "3048-3093-3074-3064-3067-306a-307e-3048-3092-304b-304d-307e-3059-3002.mp3",
   "src": "kokoro",
   "author": "Kokoro-82M (hexgrad)",
   "licence": "Apache 2.0",
@@ -636,8 +636,8 @@
   "licence": "CC BY 4.0",
   "url": "https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%8F%E3%82%8B%E3%81%BE.wav"
  },
- "くるまできます。": {
-  "file": "304f-308b-307e-3067-304d-307e-3059-3002.mp3",
+ "くるまでがっこうにきます。": {
+  "file": "304f-308b-307e-3067-304c-3063-3053-3046-306b-304d-307e-3059-3002.mp3",
   "src": "kokoro",
   "author": "Kokoro-82M (hexgrad)",
   "licence": "Apache 2.0",
@@ -1336,8 +1336,8 @@
   "licence": "Apache 2.0",
   "voice": "jf_alpha"
  },
- "でんしゃでいきます。": {
-  "file": "3067-3093-3057-3083-3067-3044-304d-307e-3059-3002.mp3",
+ "でんしゃでかいしゃにいきます。": {
+  "file": "3067-3093-3057-3083-3067-304b-3044-3057-3083-306b-3044-304d-307e-3059-3002.mp3",
   "src": "kokoro",
   "author": "Kokoro-82M (hexgrad)",
   "licence": "Apache 2.0",
@@ -1380,6 +1380,13 @@
  },
  "としょかんでべんきょうします。": {
   "file": "3068-3057-3087-304b-3093-3067-3079-3093-304d-3087-3046-3057-307e-3059-3002.mp3",
+  "src": "kokoro",
+  "author": "Kokoro-82M (hexgrad)",
+  "licence": "Apache 2.0",
+  "voice": "jf_alpha"
+ },
+ "としょかんへいきます。": {
+  "file": "3068-3057-3087-304b-3093-3078-3044-304d-307e-3059-3002.mp3",
   "src": "kokoro",
   "author": "Kokoro-82M (hexgrad)",
   "licence": "Apache 2.0",
@@ -1945,6 +1952,13 @@
   "licence": "CC BY 4.0",
   "url": "https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%BB%E3%81%97.wav"
  },
+ "ほんやへいきます。": {
+  "file": "307b-3093-3084-3078-3044-304d-307e-3059-3002.mp3",
+  "src": "kokoro",
+  "author": "Kokoro-82M (hexgrad)",
+  "licence": "Apache 2.0",
+  "voice": "jf_alpha"
+ },
  "ほんをよみます。": {
   "file": "307b-3093-3092-3088-307f-307e-3059-3002.mp3",
   "src": "kokoro",
@@ -1994,13 +2008,6 @@
   "licence": "CC BY 4.0",
   "url": "https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%BE%E3%81%A1.wav"
  },
- "まちへでかけます。": {
-  "file": "307e-3061-3078-3067-304b-3051-307e-3059-3002.mp3",
-  "src": "kokoro",
-  "author": "Kokoro-82M (hexgrad)",
-  "licence": "Apache 2.0",
-  "voice": "jf_alpha"
- },
  "まっすぐ": {
   "file": "307e-3063-3059-3050.mp3",
   "src": "kokoro",
@@ -2028,13 +2035,6 @@
   "author": "Fukujinzuke",
   "licence": "CC BY 4.0",
   "url": "https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%BF.wav"
- },
- "みぎへまがってください。": {
-  "file": "307f-304e-3078-307e-304c-3063-3066-304f-3060-3055-3044-3002.mp3",
-  "src": "kokoro",
-  "author": "Kokoro-82M (hexgrad)",
-  "licence": "Apache 2.0",
-  "voice": "jf_alpha"
  },
  "みず": {
   "file": "307f-305a.mp3",

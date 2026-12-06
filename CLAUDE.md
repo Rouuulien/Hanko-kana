@@ -16,7 +16,7 @@ Projet personnel de Julien, en français, tutoiement. En ligne : https://rouuuli
 - Tests : `npm test` (unitaires Node puis Playwright, voir `tests/README.md`), lancés en CI à chaque PR. Ils doivent rester verts à chaque étape ; les références `tests/golden/` ne se régénèrent (`npm run golden`) que pour un changement de comportement voulu.
 - `sw.js` : service worker (hors ligne). `manifest.webmanifest`, `icons/` : appli installable.
 - `data/kana-strokes.json` : tracés des kana dérivés de KanjiVG (CC BY-SA 3.0, voir `data/README.md`). Garder l'attribution.
-- `audio/` : un MP3 par kana et par mot (enregistrements Lingua Libre CC BY, synthèse Kokoro pour le reste), fabriqués par `scripts/audio/fabriquer.mjs` ; source et licence de chaque fichier dans `audio/sources.json` et `audio/README.md`. Garder les crédits (`src/data/credits.js`).
+- `audio/` : un MP3 par kana, par mot et par phrase de particules (version lue par la voix : `scripts/audio/voix-particules.json`, vérifiée par `scripts/audio/verifie-voix.mjs`) (enregistrements Lingua Libre CC BY, synthèse Kokoro pour le reste), fabriqués par `scripts/audio/fabriquer.mjs` ; source et licence de chaque fichier dans `audio/sources.json` et `audio/README.md`. Garder les crédits (`src/data/credits.js`).
 - `supabase/schema.sql` : table `progress` + règles RLS + fonction `delete_user()`.
 - `confidentialite.html` : politique de confidentialité (RGPD).
 - Déploiement : tout push sur `main` lance `.github/workflows/deploy.yml` (tests complets, puis `scripts/build.mjs` construit `dist/`, puis publication GitHub Pages). Si un test échoue, rien n'est publié. Seuls les fichiers listés dans `PUBLISHED` (`scripts/build.mjs`) sont publiés.

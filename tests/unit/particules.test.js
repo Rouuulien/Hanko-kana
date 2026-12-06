@@ -111,3 +111,13 @@ test('une même phrase ne sort pas deux fois dans une file, en phrase à trou et
     }
   }
 });
+
+test('lectures « ha » : aussi un は au milieu d’un mot dans une phrase (ごはん, はたらいて…), avec le son de la phrase', () => {
+  const dansPhrase = LECTURES.filter(l => l.r === 'ha' && l.src);
+  assert.ok(dansPhrase.length >= 3, `${dansPhrase.length}`);
+  for (const l of dansPhrase) {
+    assert.equal(l.j, pleine(PHRASE[l.src]));
+    assert.notEqual(l.j.slice(l.i - 1, l.i + 2), ' は ', `${l.id} : le は souligné n’est pas la particule`);
+  }
+  assert.ok(!LECTURES.some(l => l.j === 'はっぱ'), 'はっぱ : son de synthèse douteux');
+});
