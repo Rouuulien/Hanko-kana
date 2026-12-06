@@ -31,7 +31,7 @@ function accountV() {
   return `<h2>Compte</h2><p class="mut" style="margin:0">Crée un compte gratuit pour sauvegarder ta progression en ligne et la retrouver sur tous tes appareils.</p>
     <div class="chips" role="tablist"><button data-act="atab" data-id="pw" aria-pressed="${tab === 'pw'}">E-mail et mot de passe</button><button data-act="atab" data-id="code" aria-pressed="${tab === 'code'}">Lien par e-mail</button></div>
     <form id="login" class="lg">${body}${msg}</form>
-    <p class="mut" style="margin:0;font-size:14px">En créant un compte, tu acceptes la <a href="confidentialite.html">politique de confidentialité</a>.</p>`;
+    <p class="mut" style="margin:0;font:var(--t-sec)">En créant un compte, tu acceptes la <a href="confidentialite.html">politique de confidentialité</a>.</p>`;
 }
 
 export { accountV, deleteLabel };
