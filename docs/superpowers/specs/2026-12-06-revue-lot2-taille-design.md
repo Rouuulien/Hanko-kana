@@ -31,7 +31,7 @@ Depuis la PR « Typographie » (#57), toutes les tailles de texte passent par le
    - `--u: min(calc(1rem * var(--k)), 32px)` plafonne à 200 %.
 
    Tous les jetons `--t-*` s'écrivent en `--u` (`--t-body` : `var(--u)` / `calc(var(--u) * 1.5)`…), avec les mêmes proportions qu'aujourd'hui. Hors iPhone, `--u` suit la taille de police choisie dans le navigateur.
-3. **Ce qui ne grandit pas :** les libellés de la barre d'onglets (12/16) et la marque « Hanko » (20 px) restent fixes (`--t-tab`, `--t-brand` en px). Les onglets d'Apple font de même : leurs libellés ne suivent pas la taille du texte. À 200 %, « Entraîner » ne tiendrait plus dans un cinquième de l'écran.
+3. **Ce qui ne grandit pas :** les libellés de la barre d'onglets (12/16), la marque « Hanko » (20 px) et la série de jours de l'en-tête (14/20) restent fixes (`--t-tab`, `--t-brand`, `--t-top`, en px). *Ajouté après le passage sur WebKit : à 200 %, la série grandissait à côté de la marque fixe et l'en-tête débordait.* Les onglets d'Apple font de même : leurs libellés ne suivent pas la taille du texte. À 200 %, « Entraîner » ne tiendrait plus dans un cinquième de l'écran.
 4. **Les chiffres qui accompagnent un texte suivent `--u` :** chiffres de « Ta progression », nombre de kana à réviser (et sa case), chiffres des résultats. Aux tailles normales, rien ne change (19, 18, 28 et 20 px). *Mon choix, fait après les captures :* à 200 %, ces chiffres seraient restés plus petits que leurs libellés.
 5. **Les grilles qui s'adaptent :**
    - les cartes de Mots ont une largeur minimale de `calc(var(--u) * 9.375)`, soit 150 px comme aujourd'hui à la taille normale ;

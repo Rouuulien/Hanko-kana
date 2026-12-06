@@ -59,6 +59,7 @@ test('les jetons de l’échelle suivent la planche', () => {
     '--t-jp': '400 calc(var(--u) * 1.5)/calc(var(--u) * 2) var(--f-jp)',
     '--t-tab': '400 12px/16px var(--f-ui)',
     '--t-brand': '600 20px/1 var(--f-ui)',
+    '--t-top': '400 14px/20px var(--f-ui)',
     '--ls-h1': '-0.021em',
     '--ls-h2': '-0.028em',
     '--ls-label': '0.018em',

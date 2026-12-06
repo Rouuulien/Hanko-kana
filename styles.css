@@ -81,9 +81,10 @@
   --t-sec: 400 calc(var(--u) * 0.875)/calc(var(--u) * 1.25) var(--f-ui); /* phrases secondaires : aides, notes */
   --t-small: 400 calc(var(--u) * 0.75)/var(--u) var(--f-ui); /* libellés de chiffres, légendes */
   --t-jp: 400 calc(var(--u) * 1.5)/calc(var(--u) * 2) var(--f-jp); /* mot japonais mis en avant */
-  /* fixes, comme les onglets d'Apple : la marque et les libellés de la barre d'onglets ne suivent pas la taille */
+  /* fixes, comme les barres d'Apple : l'en-tête et les libellés de la barre d'onglets ne suivent pas la taille */
   --t-tab: 400 12px/16px var(--f-ui);
   --t-brand: 600 20px/1 var(--f-ui); /* « Hanko » */
+  --t-top: 400 14px/20px var(--f-ui); /* texte de l'en-tête (série de jours) : il partage la ligne de la marque */
   /* Approche en em : −0,5 px sur les titres, +0,25 px sur les libellés et petits textes */
   --ls-h1: -0.021em;
   --ls-h2: -0.028em;
@@ -369,7 +370,7 @@ button {
   letter-spacing: var(--ls-small);
 }
 .streak {
-  font: var(--t-sec);
+  font: var(--t-top);
   letter-spacing: var(--ls-label);
   color: var(--mut);
   white-space: nowrap;

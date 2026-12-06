@@ -17,7 +17,7 @@ const taille = (page, sel) =>
     .first()
     .evaluate(e => getComputedStyle(e).fontSize);
 
-test('le texte suit la taille choisie, plafonnée à 200 % ; onglets et marque ne bougent pas', async ({ hanko }) => {
+test('le texte suit la taille choisie, plafonnée à 200 % ; onglets et en-tête ne bougent pas', async ({ hanko }) => {
   let page = await aTaille(hanko, 24);
   expect(await taille(page, 'body')).toBe('24px');
   // les chiffres de l'Accueil grandissent avec leurs libellés (19 et 18 px à la taille normale)
@@ -25,12 +25,14 @@ test('le texte suit la taille choisie, plafonnée à 200 % ; onglets et marque n
   expect(await taille(page, '.rev-n')).toBe('27px');
   expect(await taille(page, '.tabbar button')).toBe('12px');
   expect(await taille(page, '.brand')).toBe('20px');
+  expect(await taille(page, '.top .streak')).toBe('14px'); // en-tête : fixe, comme la marque et les onglets
   await ouvrir(page, 'path');
   expect(await taille(page, '.tabt')).toBe('36px');
   page = await aTaille(hanko, 48);
   expect(await taille(page, 'body')).toBe('32px');
   expect(await taille(page, '.tabbar button')).toBe('12px');
   expect(await taille(page, '.brand')).toBe('20px');
+  expect(await taille(page, '.top .streak')).toBe('14px'); // en-tête : fixe, comme la marque et les onglets
 });
 
 test('à 200 %, rien ne déborde et aucune page ne défile de côté', async ({ hanko }) => {
