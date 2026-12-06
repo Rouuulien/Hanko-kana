@@ -66,6 +66,9 @@
   --pond-shadow: light-dark(#1d282638, #00000090);
   --pond-scale: light-dark(#28282414, #00000030);
   --pond-veil: light-dark(#d9e4dff2, #102220db);
+  /* Logo « La plaque de nuit » (docs/logo/guide.md) : plaque d'eau de nuit, couleur des cartes en sombre pour se détacher */
+  --logo-plaque: light-dark(#102220, #172d2a);
+  --logo-tache: #e0664a;
   /* Polices (fonts/README.md) */
   --f-ui: 'Inter', 'Noto Sans JP', system-ui, sans-serif; /* les kana d'un texte prennent Noto Sans JP */
   --f-jp: 'Noto Sans JP', system-ui, sans-serif; /* japonais courant ([lang='ja']) */
@@ -1328,6 +1331,21 @@ button {
   height: 96px;
   color: var(--ac-ink);
   transform: rotate(-8deg);
+}
+/* Sceau de l'en-tête : la plaque de nuit en petit (src/ui/logo.js) */
+.logo {
+  flex: none;
+  display: block;
+}
+.logo-d {
+  fill: var(--logo-plaque);
+}
+.logo-l,
+.logo-k {
+  fill: #ffffff;
+}
+.logo-t {
+  fill: var(--logo-tache);
 }
 /* Sceau Koï (src/ui/koi.js) : la carpe est gravée en réserve, blanche sur le rond rouge, dans les deux thèmes. */
 .seal {

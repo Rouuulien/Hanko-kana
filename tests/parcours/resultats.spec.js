@@ -12,6 +12,7 @@ test('leçon terminée : plein cadre, trois chiffres, Retour', async ({ hanko })
   await finirQuiz(hanko);
   await expect(page.locator('h1')).toHaveText('Leçon terminée');
   await expect(page.locator('.stamp.on .seal')).toBeVisible(); // leçon réussie : le sceau Koï
+  expect(await page.locator('.stamp.on .seal-c').evaluate(e => getComputedStyle(e).fill)).toBe('rgb(196, 65, 43)'); // le tampon reste rouge
   await expect(page.locator('.tabbar')).toHaveCount(0);
   await expect(page.locator('header.top')).toHaveCount(0);
   await expect(page.locator('.gres .rfigs .fig1')).toHaveCount(3);
