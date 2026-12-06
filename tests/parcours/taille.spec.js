@@ -26,13 +26,16 @@ test('le texte suit la taille choisie, plafonnée à 200 % ; onglets et en-tête
   expect(await taille(page, '.tabbar button')).toBe('12px');
   expect(await taille(page, '.brand')).toBe('20px');
   expect(await taille(page, '.top .streak')).toBe('14px'); // en-tête : fixe, comme la marque et les onglets
+  expect(await taille(page, '.hero h1')).toBe('36px'); // un titre du contenu grandit
   await ouvrir(page, 'path');
-  expect(await taille(page, '.tabt')).toBe('36px');
+  expect(await taille(page, '.top .tabt')).toBe('24px'); // le titre de l'onglet est dans l'en-tête : fixe
   page = await aTaille(hanko, 48);
   expect(await taille(page, 'body')).toBe('32px');
   expect(await taille(page, '.tabbar button')).toBe('12px');
   expect(await taille(page, '.brand')).toBe('20px');
   expect(await taille(page, '.top .streak')).toBe('14px'); // en-tête : fixe, comme la marque et les onglets
+  await ouvrir(page, 'train');
+  expect(await taille(page, '.top .tabt')).toBe('24px');
 });
 
 test('à 200 %, rien ne déborde et aucune page ne défile de côté', async ({ hanko }) => {

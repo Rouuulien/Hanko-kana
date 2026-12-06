@@ -85,6 +85,7 @@
   --t-tab: 400 12px/16px var(--f-ui);
   --t-brand: 600 20px/1 var(--f-ui); /* « Hanko » */
   --t-top: 400 14px/20px var(--f-ui); /* texte de l'en-tête (série de jours) : il partage la ligne de la marque */
+  --t-title: 600 24px/32px var(--f-ui); /* titre de l'onglet, dans l'en-tête : H1 de la planche, fixe */
   /* Approche en em : −0,5 px sur les titres, +0,25 px sur les libellés et petits textes */
   --ls-h1: -0.021em;
   --ls-h2: -0.028em;
@@ -567,8 +568,8 @@ button {
   height: 24px;
 }
 .tabt {
-  /* titre de l'onglet, dans l'en-tête (opaque) à la place de « Hanko » */
-  font: var(--t-h1);
+  /* titre de l'onglet, dans l'en-tête (opaque) à la place de « Hanko » ; fixe comme le reste de l'en-tête */
+  font: var(--t-title);
   letter-spacing: var(--ls-h1);
   margin: 0;
 }

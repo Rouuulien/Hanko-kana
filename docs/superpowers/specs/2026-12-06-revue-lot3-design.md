@@ -16,6 +16,7 @@ Lot 3 de la revue de design du 2026-12-05 : points 4, 5 et 6, plus le repère vi
    - sur les autres onglets, le titre de l'onglet (`<h1 class="tabt">`) prend leur place dans l'en-tête, à côté de la série de jours et de la roue des Réglages ;
    - le titre disparaît du contenu de l'onglet ;
    - il reste un seul `h1` par écran.
+   - le titre garde 24/32 SemiBold à toutes les tailles de texte (`--t-title`), comme le reste de l'en-tête depuis le lot 2. *Ajouté à la mise à jour sur le lot 2 : à 200 %, un titre de 48 px ne tenait plus à côté de la série de jours.*
 2. **Boutons de lancement :**
    - « Lancer la rafale », « Prendre le pinceau » et « Lancer les duels » sont fixés juste au-dessus de la barre d'onglets, sur toute la largeur, centrés comme les onglets sur grand écran ;
    - le contenu d'Entraîner garde assez de marge en bas pour que la dernière option ne reste pas cachée ;
