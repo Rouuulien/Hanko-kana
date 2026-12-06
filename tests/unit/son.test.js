@@ -61,3 +61,17 @@ test('sons décodés gardés en mémoire : au plus N, le moins récemment demand
   assert.equal(get('b'), '5:b');
   assert.equal(m.size, 3);
 });
+
+test('phrases de particules : un son par phrase, clé sans espaces, texte dit avec は, へ, を lus わ, え, お', async () => {
+  const { soundList, soundKey, soundPath, phraseKey } = await import('../../src/core/sound.js');
+  const { PHRASE, PHRASES } = await import('../../src/data/particules.js');
+  const ph = PHRASE['e-01'];
+  assert.equal(phraseKey(ph), 'えきへいきます。');
+  assert.equal(soundKey('えきへいきます。'), 'えきへいきます。');
+  assert.match(soundPath('えきへいきます。'), /^audio\/[0-9a-f-]+\.mp3$/);
+  const phr = soundList().filter(x => x.kind === 'phrase');
+  // une même phrase pleine peut servir deux fois (trou à deux places) : un seul son
+  assert.equal(phr.length, new Set(PHRASES.map(phraseKey)).size);
+  assert.ok(phr.length >= 90);
+  assert.equal(phr.find(x => x.key === 'えきへいきます。').spoken, 'えきえいきます。');
+});
