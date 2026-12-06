@@ -125,3 +125,16 @@ test('à 320 px, onglets, chiffres, étapes et cases du Tableau ne débordent pa
   vus.tableau = await debords();
   for (const [k, v] of Object.entries(vus)) expect(v, k).toEqual([]);
 });
+
+test('à 375 px (iPhone SE et mini), les chiffres de « Ta progression » tiennent dans leur colonne', async ({
+  hanko,
+}) => {
+  const page = (await hanko.open({ state: REAL })).page;
+  await page.setViewportSize({ width: 375, height: 667 });
+  const debords = await page.evaluate(() =>
+    [...document.querySelectorAll('.figs .fig1')]
+      .filter(e => e.scrollWidth > e.clientWidth)
+      .map(e => `« ${e.querySelector('b').textContent} » ${e.scrollWidth}>${e.clientWidth}`),
+  );
+  expect(debords).toEqual([]);
+});
