@@ -2437,6 +2437,9 @@ textarea {
   gap: 8px;
   padding: 12px 12px 4px 18px;
   touch-action: none;
+  /* poignée à glisser : ni sélection du texte (WebKit la commençait à la place du glissement), ni loupe */
+  -webkit-user-select: none;
+  user-select: none;
 }
 .kc-top b {
   font: var(--t-small);

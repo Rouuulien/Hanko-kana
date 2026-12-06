@@ -76,6 +76,8 @@ test('glisser la barre du haut : un peu, la carte revient ; assez, elle se ferme
   await page.mouse.move(t.x + 5, t.y + 5);
   await page.mouse.down();
   await page.mouse.move(t.x + 5, t.y + 45, { steps: 5 });
+  // la carte suit vraiment le doigt (WebKit sélectionnait le texte de la barre au lieu de glisser)
+  expect(await carte(page).evaluate(e => e.style.transform)).toMatch(/translateY\((3\d|4\d)(\.\d+)?px\)/);
   await page.mouse.up();
   await finir(page);
   await expect(carte(page)).toBeVisible();
