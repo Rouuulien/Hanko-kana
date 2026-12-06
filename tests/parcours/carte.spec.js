@@ -32,6 +32,13 @@ test('appui long : la carte sort de la case, deux pages, « Le kana » d’abord
   await expect(carte(page).locator('.kc-top b')).toContainText(/niveau 3 sur 6/i);
 });
 
+test('le grand modèle de la carte garde les numéros des traits', async ({ hanko }) => {
+  const page = await tableau(hanko);
+  await appuiLong(page, 'か');
+  await finir(page);
+  await expect(carte(page).locator('.model text').first()).toBeVisible();
+});
+
 test('relâcher après l’ouverture : ni son ni lecture montrée sur la case', async ({ hanko }) => {
   const page = await tableau(hanko);
   await appuiLong(page, 'か');

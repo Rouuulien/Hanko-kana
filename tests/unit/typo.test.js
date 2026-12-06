@@ -88,3 +88,10 @@ test('aucun style en ligne n’écrit une taille de texte en px', () => {
   const fautifs = walk(join(ROOT, 'src')).filter(f => /font-size:\s*\d+(\.\d+)?px/.test(readFileSync(f, 'utf8')));
   assert.deepEqual(fautifs, []);
 });
+
+test('plus de capitales espacées : on écrit comme « Leçon du jour »', () => {
+  const hors = CSS.filter(r => r.decls.some(([p, v]) => p === 'text-transform' && v === 'uppercase')).map(r =>
+    r.sel.join(', '),
+  );
+  assert.deepEqual(hors, []);
+});
