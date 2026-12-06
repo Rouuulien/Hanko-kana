@@ -65,7 +65,7 @@ function rushSetupV() {
           [120, '2 min'],
         ])
   }
-  <p class="rbest">${best}</p><button class="btn ac" data-act="rstart" ${ok ? '' : 'disabled'}>Lancer la rafale</button></div>`;
+  <p class="rbest">${best}</p><button class="btn ac launch" data-act="rstart" ${ok ? '' : 'disabled'}>Lancer la rafale</button></div>`;
 }
 function rFill() {
   while (ui.rs.q.length < ui.rs.u + 10) {

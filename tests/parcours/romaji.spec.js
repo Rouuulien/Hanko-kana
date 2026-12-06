@@ -19,7 +19,7 @@ test('Tableau : romaji caché pour か, visible pour き', async ({ hanko }) => 
   await expect(ka.locator('small')).toBeHidden();
   await expect(ka).toHaveAttribute('aria-label', 'ka, niveau 3 sur 6'); // lecteur d'écran : lecture et niveau
   await expect(page.locator('.cell[data-t="き"] small')).toBeVisible();
-  await expect(page.locator('.sheet > p.mut')).toContainText('Le romaji s’efface quand tu le connais bien');
+  await expect(page.locator('.sheet details.aide')).toContainText('Le romaji s’efface quand tu le connais bien');
 });
 
 test('Tableau : un kana jamais vu se lit « pas encore appris »', async ({ hanko }) => {

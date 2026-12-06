@@ -159,9 +159,9 @@ test('réduire les animations : la carte apparaît en fondu, sans vol ni retourn
   await expect(carte(page)).toBeVisible();
 });
 
-test('phrase du Tableau : le geste est expliqué', async ({ hanko }) => {
+test('aide du Tableau : le geste est expliqué sous « Comment ça marche ? »', async ({ hanko }) => {
   const page = await tableau(hanko);
-  const p = page.locator('.sheet > p.mut');
+  const p = page.locator('.sheet details.aide');
   await expect(p).toContainText('Le romaji s’efface quand tu le connais bien');
   await expect(p).toContainText('Appuie longuement sur un kana pour ouvrir sa carte.');
 });

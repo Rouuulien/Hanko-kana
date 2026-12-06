@@ -85,6 +85,7 @@
   --t-tab: 400 12px/16px var(--f-ui);
   --t-brand: 600 20px/1 var(--f-ui); /* « Hanko » */
   --t-top: 400 14px/20px var(--f-ui); /* texte de l'en-tête (série de jours) : il partage la ligne de la marque */
+  --t-title: 600 24px/32px var(--f-ui); /* titre de l'onglet, dans l'en-tête : H1 de la planche, fixe */
   /* Approche en em : −0,5 px sur les titres, +0,25 px sur les libellés et petits textes */
   --ls-h1: -0.021em;
   --ls-h2: -0.028em;
@@ -180,6 +181,21 @@ button {
   transition:
     transform 0.12s ease,
     opacity 0.12s ease;
+}
+/* bouton de lancement (Rafale, Pinceau, Duels) : fixé juste au-dessus de la barre d'onglets, centré comme elle */
+.launch {
+  position: fixed;
+  z-index: 19;
+  left: 0;
+  right: 0;
+  bottom: calc(66px + max(8px, env(safe-area-inset-bottom))); /* onglets : 6 + 48 + zone sûre, puis 12 px d'écart */
+  margin: 0 auto;
+  /* un bouton ne s'étire pas entre left et right : largeur explicite, 560 px au plus comme les onglets */
+  width: min(560px, calc(100% - 2 * max(16px, env(safe-area-inset-left), env(safe-area-inset-right))));
+  box-shadow: var(--sh);
+}
+.launch-pad {
+  padding-bottom: 88px; /* la dernière option ne reste pas sous le bouton */
 }
 .btn:active:not(:disabled) {
   transform: scale(0.98);
@@ -405,11 +421,10 @@ button {
 }
 /* Voile sous les textes posés sur l'eau (relevé : tests/parcours/bassin.spec.js). Couleur de l'eau, bords fondus par
    l'ombre : invisible tant que Koï n'est pas dessous, il ne l'estompe que sous le texte. Partout ailleurs, Koï se voit. */
-.tabt,
 .progress,
 .sl,
 .words > .lead,
-.wlong {
+.words > .aide {
   background: var(--pond-veil);
   box-shadow: 0 0 12px 8px var(--pond-veil);
   border-radius: var(--r-s);
@@ -553,10 +568,10 @@ button {
   height: 24px;
 }
 .tabt {
-  font: var(--t-h1);
+  /* titre de l'onglet, dans l'en-tête (opaque) à la place de « Hanko » ; fixe comme le reste de l'en-tête */
+  font: var(--t-title);
   letter-spacing: var(--ls-h1);
-  margin: 8px 0 16px;
-  width: fit-content; /* le voile suit le titre */
+  margin: 0;
 }
 /* trail */
 .unit {
@@ -1266,6 +1281,14 @@ button {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
+  /* toujours à l'écran, collée en bas, sur l'eau et sur toute la largeur (revue de design, lot 3) */
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  margin-inline: calc(-1 * max(5vw, 20px));
+  padding: 10px max(5vw, 20px) max(10px, env(safe-area-inset-bottom));
+  background: var(--bg);
+  border-top: 1px solid var(--line);
 }
 .cnav .btn {
   min-height: 52px;
@@ -2321,6 +2344,60 @@ textarea {
 }
 /* mots japonais dans une phrase d'explication : jamais coupés en fin de ligne */
 .hint [lang='ja'],
+/* aides repliées (Tableau, Mots) : une ligne visible, le reste sous un titre qu'on touche */
+.aide {
+  margin: 4px 0 0;
+  color: var(--mut);
+  font: var(--t-sec);
+  letter-spacing: var(--ls-label);
+}
+.aide summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  min-height: 44px;
+  color: var(--ac-ink);
+  font: var(--t-label);
+  letter-spacing: var(--ls-label);
+  cursor: pointer;
+  list-style: none;
+}
+.aide summary::-webkit-details-marker {
+  display: none;
+}
+.aide summary::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+  transition: transform 0.15s ease;
+}
+.aide[open] summary::before {
+  transform: rotate(45deg);
+}
+.aide p {
+  margin: 0 0 8px;
+}
+/* niveau d'un kana appris : six points, autant de pleins que sa boîte (le libellé lu le dit aussi) */
+.cell .lv {
+  display: flex;
+  justify-content: center;
+  gap: 3px;
+  height: 4px;
+  margin-top: 3px;
+}
+.cell .lv b {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--mut) 30%, transparent);
+}
+.cell .lv b.on {
+  background: var(--ink);
+}
 .wlong [lang='ja'],
 .nx [lang='ja'] {
   white-space: nowrap;
