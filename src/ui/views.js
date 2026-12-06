@@ -47,9 +47,12 @@ const streakText = () => {
   const n = streak();
   return n ? `${n} jour${n > 1 ? 's' : ''} de suite` : '';
 };
-const top = () =>
-  `<header class="top"><div class="brand">${koiSeal(28)}<span>Hanko</span></div>
+/** En-tête : « Hanko » et le sceau sur l'Accueil ; ailleurs, le titre de l'onglet (revue de design, lot 3). */
+const top = () => {
+  const t = ui.tab !== 'home' && TABS.find(([id]) => id === ui.tab);
+  return `<header class="top">${t ? `<h1 class="tabt">${t[1]}</h1>` : `<div class="brand">${koiSeal(28)}<span>Hanko</span></div>`}
 <div class="tstats"><span class="streak">${streakText()}</span><button class="ic" data-act="settings" aria-label="Réglages">${GEAR}</button></div></header>`;
+};
 
 /** Grands kana du bandeau d'accueil : un élément par kana, `--n` (nombre de caractères) règle la taille pour tenir sur une ligne. */
 function bigK(items) {
@@ -73,9 +76,9 @@ function homeV() {
     ui.tab === 'path'
       ? pathV()
       : ui.tab === 'sheet'
-        ? band(`<h1 class="tabt">Tableau</h1>${sheetV()}`)
+        ? band(sheetV())
         : ui.tab === 'words'
-          ? band(`<h1 class="tabt">Mots</h1>${wordsV()}`)
+          ? band(wordsV())
           : ui.tab === 'train'
             ? trainV()
             : todayV();
@@ -103,12 +106,12 @@ function todayV() {
 /** Onglet Parcours : les unités et leurs leçons. */
 function pathV() {
   const nx = nextLesson();
-  return `<section class="band"><div class="wrap"><h1 class="tabt">Parcours</h1>${UNITS.map(u => unitV(u, nx)).join('')}</div></section>`;
+  return `<section class="band"><div class="wrap">${UNITS.map(u => unitV(u, nx)).join('')}</div></section>`;
 }
 /** Onglet Entraîner : Rafale, Pinceau ou Duels (choix dans `ui.train`, non sauvegardé). */
 function trainV() {
   const t = ui.train;
-  return `<section class="band"><div class="wrap"><h1 class="tabt">Entraîner</h1><nav class="seg" aria-label="Modes"><button data-act="page" data-id="rush" aria-pressed="${t === 'rush'}">Rafale</button><button data-act="page" data-id="brush" aria-pressed="${t === 'brush'}">Pinceau</button><button data-act="page" data-id="duel" aria-pressed="${t === 'duel'}">Duels</button></nav>
+  return `<section class="band"><div class="wrap"><nav class="seg" aria-label="Modes"><button data-act="page" data-id="rush" aria-pressed="${t === 'rush'}">Rafale</button><button data-act="page" data-id="brush" aria-pressed="${t === 'brush'}">Pinceau</button><button data-act="page" data-id="duel" aria-pressed="${t === 'duel'}">Duels</button></nav>
   ${t === 'brush' ? brushSetupV() : t === 'duel' ? duelSetupV() : rushSetupV()}</div></section>`;
 }
 

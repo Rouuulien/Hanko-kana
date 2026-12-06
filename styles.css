@@ -405,7 +405,6 @@ button {
 }
 /* Voile sous les textes posés sur l'eau (relevé : tests/parcours/bassin.spec.js). Couleur de l'eau, bords fondus par
    l'ombre : invisible tant que Koï n'est pas dessous, il ne l'estompe que sous le texte. Partout ailleurs, Koï se voit. */
-.tabt,
 .progress,
 .sl,
 .words > .lead,
@@ -553,10 +552,10 @@ button {
   height: 24px;
 }
 .tabt {
+  /* titre de l'onglet, dans l'en-tête (opaque) à la place de « Hanko » */
   font: var(--t-h1);
   letter-spacing: var(--ls-h1);
-  margin: 8px 0 16px;
-  width: fit-content; /* le voile suit le titre */
+  margin: 0;
 }
 /* trail */
 .unit {
