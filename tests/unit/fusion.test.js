@@ -213,3 +213,47 @@ test('confusions : vieil appareil sans mix, entrée abîmée ignorée', () => {
   assert.deepEqual(merge(a, { learned: {}, at: T0 + HOUR }).mix, { 'シ|ツ': { n: 1, w: 0, at: T0 } });
   assert.deepEqual(merge({ learned: {}, mix: { 'ソ|ン': { n: 1, w: 0 } } }, a).mix['ソ|ン'], { n: 1, w: 0 });
 });
+
+test('objectif du jour : temps par jour au maximum (jamais la somme), sceaux réunis, objectif de la version récente', () => {
+  const a = {
+    learned: {},
+    goal: 10,
+    days: { '2026-12-05': 600, '2026-12-06': 120 },
+    stamps: { '2026-12-05': true },
+    at: T0,
+  };
+  const b = {
+    learned: {},
+    goal: 0,
+    days: { '2026-12-06': 300, '2026-12-04': 90 },
+    stamps: { '2026-12-04': true },
+    at: T0 + HOUR,
+  };
+  for (const r of [merge(a, b), merge(b, a)]) {
+    assert.deepEqual(r.days, { '2026-12-04': 90, '2026-12-05': 600, '2026-12-06': 300 });
+    assert.deepEqual(r.stamps, { '2026-12-04': true, '2026-12-05': true });
+    assert.equal(r.goal, 0, 'réglage : la version la plus récente, « pas d’objectif » compris');
+  }
+});
+
+test('objectif du jour : vieil appareil sans ces champs, valeurs abîmées ignorées', () => {
+  const vieux = { learned: {}, xp: 5, at: T0 + HOUR };
+  const neuf = {
+    learned: {},
+    goal: 15,
+    days: { '2026-12-06': 200, x: 'abc' },
+    stamps: { '2026-12-06': true, y: 1 },
+    at: T0,
+  };
+  const r = merge(vieux, neuf);
+  assert.deepEqual(r.days, { '2026-12-06': 200 });
+  assert.deepEqual(r.stamps, { '2026-12-06': true });
+  assert.equal(r.goal, 15, 'le vieil appareil n’a pas d’objectif : celui de l’autre reste');
+});
+
+test('objectif du jour : « jamais choisi » (null) sur l’appareil récent n’efface pas l’objectif choisi ailleurs', () => {
+  const ailleurs = { learned: {}, goal: 10, at: T0 };
+  const neuf = { learned: {}, goal: null, at: T0 + HOUR }; // appareil neuf qui a joué avant de se connecter
+  assert.equal(merge(ailleurs, neuf).goal, 10);
+  assert.equal(merge(neuf, ailleurs).goal, 10);
+});

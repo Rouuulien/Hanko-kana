@@ -61,6 +61,12 @@ export interface State {
   romaji: boolean;
   /** Phrases du joueur pour retenir les kana, par kana (carte du Tableau). */
   memo: Record<string, Memo>;
+  /** Objectif du jour en minutes : null jamais choisi, 0 pas d'objectif. */
+  goal: number | null;
+  /** Secondes actives par jour « AAAA-MM-JJ » (60 derniers jours). */
+  days: Record<string, number>;
+  /** Jours où l'objectif a été atteint (figés une fois gagnés). */
+  stamps: Record<string, boolean>;
   /** Horodatage de la dernière sauvegarde (absent sur un appareil qui n'a jamais rien enregistré). */
   at?: number;
   /** Champs d'une version plus récente du jeu : conservés tels quels. */

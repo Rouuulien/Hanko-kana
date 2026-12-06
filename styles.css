@@ -1332,6 +1332,151 @@ button {
   color: var(--ac-ink);
   transform: rotate(-8deg);
 }
+/* Objectif du jour (src/ui/views.js, goalV / goalSetV) : carte sous les révisions, semaine de sceaux */
+.goal {
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--r-l);
+  padding: 18px 20px;
+  display: grid;
+  gap: 14px;
+}
+.goal-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.goal-ring,
+.goal-stamp {
+  flex: none;
+  width: 52px;
+  height: 52px;
+}
+.goal-ring-f,
+.goal-ring-p {
+  fill: none;
+  stroke-width: 6;
+}
+.goal-ring-f {
+  stroke: color-mix(in srgb, var(--mut) 25%, transparent);
+}
+.goal-ring-p {
+  stroke: var(--sage);
+  stroke-linecap: round;
+}
+.goal-stamp {
+  transform: rotate(-8deg);
+}
+.goal-stamp.neuf {
+  animation: press 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.goal-t {
+  display: grid;
+  gap: 2px;
+}
+.goal-t b {
+  font: var(--t-body);
+  font-weight: 500;
+}
+.goal-t span {
+  font: var(--t-sec);
+  letter-spacing: var(--ls-label);
+  color: var(--mut);
+}
+.goal-w {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  justify-items: center;
+}
+.goal-w .d {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  font: var(--t-small);
+  letter-spacing: var(--ls-small);
+  color: var(--mut);
+}
+.goal-w .d i {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 2px solid color-mix(in srgb, var(--mut) 35%, transparent);
+}
+.goal-w .d.fut i {
+  border-style: dashed;
+  opacity: 0.6;
+}
+.goal-w .d.auj {
+  color: var(--ink);
+  font-weight: 600;
+}
+.goal-w .d.auj i {
+  border-color: var(--ink);
+}
+.goal-w .d.ok i {
+  border: 0;
+}
+.goal-w .d.ok .seal {
+  width: 26px;
+  height: 26px;
+  transform: rotate(-8deg);
+}
+.goal-c {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.goal-c button {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--r-s);
+  border: 1px solid var(--line);
+  background: var(--sand);
+  color: var(--ink);
+  font: var(--t-label);
+  letter-spacing: var(--ls-label);
+}
+.goal-c button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+}
+.goal-non {
+  justify-self: start;
+}
+.goal-autre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px;
+  margin-top: 12px;
+}
+.goal-autre label {
+  display: grid;
+  gap: 4px;
+  font: var(--t-label);
+  letter-spacing: var(--ls-label);
+}
+.goal-autre input {
+  width: 7em;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--r-s);
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  font: var(--t-body);
+}
+.goal-n {
+  margin: 12px 0 0;
+  font: var(--t-sec);
+  letter-spacing: var(--ls-label);
+  color: var(--mut);
+}
 /* Sceau de l'en-tête : la plaque de nuit en petit (src/ui/logo.js) */
 .logo {
   flex: none;

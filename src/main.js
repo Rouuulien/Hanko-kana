@@ -4,6 +4,7 @@ import { loadLocal } from './core/state.js';
 import { loadKS } from './draw/strokes.js';
 import { commitGrade } from './modes/quiz.js';
 import { bindUI, cloudFlush, cloudInit } from './sync/cloud.js';
+import { startActif } from './ui/actif.js';
 import { ui } from './ui/app-state.js';
 import { bindCard } from './ui/kanacard.js';
 import { render } from './ui/render.js';
@@ -20,6 +21,7 @@ bindUI({
 });
 render();
 bindCard(document.getElementById('app'));
+startActif(); // temps actif de l'objectif du jour
 cloudInit();
 loadKS()
   .then(() => {

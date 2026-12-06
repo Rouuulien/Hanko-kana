@@ -28,6 +28,9 @@ const FRESH = {
   mix: {},
   romaji: false,
   memo: {},
+  goal: null,
+  days: {},
+  stamps: {},
 };
 
 test('la clé de stockage ne change jamais', async ({ hanko }) => {
@@ -91,12 +94,33 @@ const GEN2 = { ...GEN1, draw: false, bsc: 'k', bn: 20 };
 test('ancien format n°1 (avant le dessin) : champs manquants complétés, rien d’écrasé', async ({ hanko }) => {
   await hanko.open({ state: GEN1 });
   const S = await hanko.run(H => H.S);
-  expect(S).toEqual({ ...GEN1, draw: true, bsc: 'h', bn: 10, bl: 2, mix: {}, romaji: false, memo: {} });
+  expect(S).toEqual({
+    ...GEN1,
+    draw: true,
+    bsc: 'h',
+    bn: 10,
+    bl: 2,
+    mix: {},
+    romaji: false,
+    memo: {},
+    goal: null,
+    days: {},
+    stamps: {},
+  });
 });
 
 test('ancien format n°2 (avant les niveaux du Pinceau) : bl ajouté à 2, mix vide', async ({ hanko }) => {
   await hanko.open({ state: GEN2 });
-  expect(await hanko.run(H => H.S)).toEqual({ ...GEN2, bl: 2, mix: {}, romaji: false, memo: {} });
+  expect(await hanko.run(H => H.S)).toEqual({
+    ...GEN2,
+    bl: 2,
+    mix: {},
+    romaji: false,
+    memo: {},
+    goal: null,
+    days: {},
+    stamps: {},
+  });
 });
 
 test('champs inconnus (sauvegarde d’une version plus récente) : conservés', async ({ hanko }) => {
@@ -158,7 +182,7 @@ for (const [label, raw] of [
       expect(typeof S[k] === 'object' && S[k] !== null && !Array.isArray(S[k]), k).toBe(true);
     if (raw.done) expect(S.done).toEqual({ 'h-a': true });
     if (raw.learned && !Array.isArray(raw.learned)) expect(S.learned).toEqual(raw.learned);
-    await expect(hanko.page.locator('.figs .fig1 b').last()).toHaveText('120');
+    await expect(hanko.page.locator('.figs .fig1')).toHaveCount(3); // accueil affiché (l'XP n'y est plus, elle reste dans S)
     expect(errors).toEqual([]);
   });
 }
