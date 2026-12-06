@@ -360,10 +360,6 @@ button {
 .pond-off .pond {
   opacity: 0;
 }
-/* Voile sur le contenu des onglets : la carpe passe franchement dans les marges, discrètement sous les textes. */
-.tabv .wrap {
-  background: var(--pond-veil);
-}
 .pond-k {
   position: absolute;
   top: 0;
@@ -378,6 +374,17 @@ button {
   top: 0;
   left: 0;
   overflow: visible;
+}
+/* Voile sous les textes posés sur l'eau (relevé : tests/parcours/bassin.spec.js). Couleur de l'eau, bords fondus par
+   l'ombre : invisible tant que Koï n'est pas dessous, il ne l'estompe que sous le texte. Partout ailleurs, Koï se voit. */
+.tabt,
+.progress,
+.sl,
+.words > .lead,
+.wlong {
+  background: var(--pond-veil);
+  box-shadow: 0 0 12px 8px var(--pond-veil);
+  border-radius: var(--r-s);
 }
 /* Ombre au fond du bassin, décalée et pâlie selon la profondeur (pond.js) : disques au dégradé radial, sans filtre
    CSS (sur iPhone, un flou sur un SVG redessiné à chaque image sort en basse résolution et coupé net à son cadre). */
@@ -518,6 +525,7 @@ button {
 .tabt {
   font: 700 28px/1.2 var(--f-title);
   margin: 8px 0 16px;
+  width: fit-content; /* le voile suit le titre */
 }
 /* trail */
 .unit {
@@ -600,9 +608,10 @@ button {
   cursor: default;
 }
 .stp.lock .sk {
-  border: 3px dashed var(--line);
+  /* sur l'eau : voile sous le kana, pointillés assez marqués pour se voir sur le jade */
+  border: 3px dashed color-mix(in srgb, var(--mut) 45%, transparent);
   color: var(--mut);
-  background: transparent;
+  background: var(--pond-veil);
   box-shadow: none;
 }
 .stp.cur .sk {
