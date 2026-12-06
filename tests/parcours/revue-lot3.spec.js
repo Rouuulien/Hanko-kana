@@ -74,3 +74,37 @@ test('fiche de leçon : Suivant est à l’écran sans défilement', async ({ ha
   expect(b.top).toBeGreaterThanOrEqual(0);
   expect(b.bottom).toBeLessThanOrEqual(664);
 });
+
+test('Tableau : une phrase d’aide, le reste sous « Comment ça marche ? », qui reste ouvert', async ({ hanko }) => {
+  const page = (await hanko.open({ state: REAL })).page;
+  await ouvrir(page, 'sheet');
+  const aide = page.locator('.sheet details.aide');
+  await expect(aide).not.toHaveAttribute('open');
+  await expect(aide.locator('summary')).toHaveText('Comment ça marche ?');
+  const phrase = page.locator('.sheet > p.mut').first();
+  await expect(phrase).toContainText('mieux tu maîtrises le kana');
+  await expect(phrase).not.toContainText('romaji');
+  await aide.locator('summary').click();
+  await expect(aide).toHaveAttribute('open');
+  await page.locator('.tabs [data-id="k"]').click(); // réaffichage complet du Tableau
+  await expect(page.locator('.sheet details.aide')).toHaveAttribute('open');
+});
+
+test('Mots : les voyelles longues sous « Lire les voyelles longues »', async ({ hanko }) => {
+  const page = (await hanko.open({ state: REAL })).page;
+  await ouvrir(page, 'words');
+  const aide = page.locator('.words details.aide');
+  await expect(aide).not.toHaveAttribute('open');
+  await expect(aide.locator('summary')).toHaveText('Lire les voyelles longues');
+  await expect(aide.locator('.wlong')).toHaveCount(1);
+});
+
+test('Tableau : six points sous un kana appris, autant de pleins que son niveau', async ({ hanko }) => {
+  const page = (await hanko.open({ state: REAL })).page;
+  await ouvrir(page, 'sheet');
+  const ka = page.locator('.cell[data-t="か"] .lv');
+  await expect(ka).toHaveAttribute('aria-hidden', 'true');
+  await expect(ka.locator('b')).toHaveCount(6);
+  await expect(ka.locator('b.on')).toHaveCount(3);
+  await expect(page.locator('.cell[data-t="ん"] .lv')).toHaveCount(0);
+});

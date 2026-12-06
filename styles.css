@@ -423,7 +423,7 @@ button {
 .progress,
 .sl,
 .words > .lead,
-.wlong {
+.words > .aide {
   background: var(--pond-veil);
   box-shadow: 0 0 12px 8px var(--pond-veil);
   border-radius: var(--r-s);
@@ -2343,6 +2343,60 @@ textarea {
 }
 /* mots japonais dans une phrase d'explication : jamais coupés en fin de ligne */
 .hint [lang='ja'],
+/* aides repliées (Tableau, Mots) : une ligne visible, le reste sous un titre qu'on touche */
+.aide {
+  margin: 4px 0 0;
+  color: var(--mut);
+  font: var(--t-sec);
+  letter-spacing: var(--ls-label);
+}
+.aide summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  min-height: 44px;
+  color: var(--ac-ink);
+  font: var(--t-label);
+  letter-spacing: var(--ls-label);
+  cursor: pointer;
+  list-style: none;
+}
+.aide summary::-webkit-details-marker {
+  display: none;
+}
+.aide summary::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+  transition: transform 0.15s ease;
+}
+.aide[open] summary::before {
+  transform: rotate(45deg);
+}
+.aide p {
+  margin: 0 0 8px;
+}
+/* niveau d'un kana appris : six points, autant de pleins que sa boîte (le libellé lu le dit aussi) */
+.cell .lv {
+  display: flex;
+  justify-content: center;
+  gap: 3px;
+  height: 4px;
+  margin-top: 3px;
+}
+.cell .lv b {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--mut) 30%, transparent);
+}
+.cell .lv b.on {
+  background: var(--ink);
+}
 .wlong [lang='ja'],
 .nx [lang='ja'] {
   white-space: nowrap;

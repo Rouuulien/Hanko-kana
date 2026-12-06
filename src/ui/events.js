@@ -369,6 +369,16 @@ app.addEventListener('click', e => {
       break;
   }
 });
+// Aide repliée ouverte ou fermée (details[data-aide]) : retenue pour qu'un réaffichage ne la referme pas.
+// « toggle » ne remonte pas : écoute en capture.
+app.addEventListener(
+  'toggle',
+  e => {
+    const d = e.target;
+    if (d instanceof HTMLDetailsElement && d.dataset.aide) ui.aide[d.dataset.aide] = d.open;
+  },
+  true,
+);
 app.addEventListener('submit', e => {
   e.preventDefault();
   if (e.target.id === 'login') return sbLogin(e.target, e.submitter && e.submitter.dataset.sub);

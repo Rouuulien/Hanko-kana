@@ -1,6 +1,7 @@
 /* ---------- écrans : accueil, parcours, tableau, mots, fiches, quiz, résultats, réglages ---------- */
 import { allDone, nextLesson, streak, testOpen, unlocked } from '../core/progress.js';
 import { canRead, hideRomaji, wordsWith } from '../core/reading.js';
+import { AIDE } from '../data/aide.js';
 import { TXT } from '../data/carte.js';
 import { dueList, nextDue } from '../core/srs.js';
 import { S } from '../core/state.js';
@@ -156,7 +157,7 @@ function sheetV() {
     const L = S.learned[c],
       b = L ? L.box : 0,
       out = ui.card && ui.card.c === c && ui.card.state !== 'ready' ? ' out' : ''; // carte sortie de sa case
-    return `<button class="cell b${b}${out}" data-act="say" data-t="${c}" aria-label="${ITEMS[c].r}, ${TXT.level(b)}"><span lang="ja">${c}</span><small${hideRomaji([c]) ? ' class="rh"' : ''}>${ITEMS[c].r}</small></button>`;
+    return `<button class="cell b${b}${out}" data-act="say" data-t="${c}" aria-label="${ITEMS[c].r}, ${TXT.level(b)}"><span lang="ja">${c}</span><small${hideRomaji([c]) ? ' class="rh"' : ''}>${ITEMS[c].r}</small>${b ? `<i class="lv" aria-hidden="true">${[1, 2, 3, 4, 5, 6].map(k => `<b${k <= b ? ' class="on"' : ''}></b>`).join('')}</i>` : ''}</button>`;
   };
   const base = us[0].lessons.flatMap(l => {
     const it = l.items;
@@ -164,7 +165,7 @@ function sheetV() {
     if (l.id.endsWith('-wa')) return [it[0], null, null, null, it[1], it[2], null, null, null, null];
     return it;
   });
-  return `<div class="sheet"><p class="mut" style="margin:4px 0 0">Plus la case est verte, mieux tu maîtrises le kana. Le romaji s’efface quand tu le connais bien : touche-le pour l’entendre${canHear ? '' : ' (son indisponible ici)'} et revoir sa lecture. ${TXT.hint}</p>
+  return `<div class="sheet"><p class="mut" style="margin:4px 0 0">Plus la case est verte, mieux tu maîtrises le kana.</p><details class="aide" data-aide="sheet"${ui.aide.sheet ? ' open' : ''}><summary>${AIDE.comment}</summary><p>Le romaji s’efface quand tu le connais bien : touche-le pour l’entendre${canHear ? '' : ' (son indisponible ici)'} et revoir sa lecture. ${TXT.hint}</p></details>
   <div class="tabs"><button data-act="tab" data-id="h" aria-pressed="${s === 'h'}">Hiragana</button><button data-act="tab" data-id="k" aria-pressed="${s === 'k'}">Katakana</button></div>
   <div class="g5">${base.map(cell).join('')}</div><p class="sub">Sons voisés</p><div class="g5">${unitItems(us[1]).map(cell).join('')}</div>
   <p class="sub">Combinaisons</p><div class="g3">${unitItems(us[2]).map(cell).join('')}</div>
@@ -178,7 +179,7 @@ function wordsV() {
   const card = (w, ok) =>
     `<button class="wd ${ok ? '' : 'locked'}" data-act="say" data-t="${w.j}" aria-label="${w.j}, ${w.r}, ${w.f}"><span class="j" lang="ja">${w.j}</span><span class="r${hideRomaji(w.t) ? ' rh' : ''}">${w.r}</span><span class="f">${w.f}</span></button>`;
   return `<div class="words"><p class="lead">${r.length ? `Tu peux lire <b>${r.length} mots</b>. Les autres se dévoileront au fil des leçons.` : `Aucun mot lisible pour l’instant. Après les voyelles, tu liras déjà <span class="w" lang="ja">あい</span> !`}</p>
-  <p class="mut wlong">Voyelles longues : un «&nbsp;ou&nbsp;» après un son en «&nbsp;o&nbsp;», ou le trait <span lang="ja">ー</span>, allonge la voyelle. <span lang="ja">ぎんこう</span> (ginkou) se dit «&nbsp;ginkō&nbsp;», <span lang="ja">コーヒー</span> «&nbsp;kōhī&nbsp;».</p>
+  <details class="aide" data-aide="wlong"${ui.aide.wlong ? ' open' : ''}><summary>${AIDE.longues}</summary><p class="mut wlong">Un «&nbsp;ou&nbsp;» après un son en «&nbsp;o&nbsp;», ou le trait <span lang="ja">ー</span>, allonge la voyelle. <span lang="ja">ぎんこう</span> (ginkou) se dit «&nbsp;ginkō&nbsp;», <span lang="ja">コーヒー</span> «&nbsp;kōhī&nbsp;».</p></details>
   <div class="wgrid">${r.map(w => card(w, true)).join('')}${l.map(w => card(w, false)).join('')}</div></div>`;
 }
 
