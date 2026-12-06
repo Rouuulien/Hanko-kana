@@ -1,7 +1,9 @@
 /* ---------- écrans : accueil, parcours, tableau, mots, fiches, quiz, résultats, réglages ---------- */
-import { allDone, nextLesson, streak, testOpen, unlocked } from '../core/progress.js';
+import { allDone, ld, nextLesson, streak, testOpen, unlocked } from '../core/progress.js';
 import { canRead, hideRomaji, wordsWith } from '../core/reading.js';
 import { AIDE } from '../data/aide.js';
+import { OBJ } from '../data/objectif.js';
+import { minutes, semaine } from '../core/objectif.js';
 import { TXT } from '../data/carte.js';
 import { dueList, nextDue } from '../core/srs.js';
 import { S } from '../core/state.js';
@@ -101,9 +103,38 @@ function todayV() {
   ${nx ? `<button class="btn ac" data-act="lesson" data-id="${nx.id}">Commencer la leçon</button>` : ''}</article>
   <div class="rev"><span class="rev-n">${due}</span><div class="rev-t"><b>${due ? 'kana à réviser' : 'Révisions à jour'}</b><span>${due ? 'Le bon moment pour ta mémoire.' : nextDue()}</span></div>
   ${due ? `<button class="btn gh" data-act="review">Réviser</button>` : nl ? `<button class="btn gh" data-act="practice">Entraînement libre</button>` : ''}</div>
+  ${goalV()}
   <div class="progress"><span class="mut">Ta progression</span><div class="prog"><i style="width:${Math.round((nl / TOTAL) * 100)}%"></i></div>
-  <div class="figs">${fig(`${nl} / ${TOTAL}`, 'kana vus')}${fig(ms, 'maîtrisés')}${fig(`${rw} / ${WORDS.length}`, 'mots lisibles')}${fig(S.xp, 'XP')}</div></div>
+  <div class="figs">${fig(`${nl} / ${TOTAL}`, 'kana vus')}${fig(ms, 'maîtrisés')}${fig(`${rw} / ${WORDS.length}`, 'mots lisibles')}</div></div>
   </div></section>`;
+}
+/** Anneau de progression de l'objectif du jour (part `p` de 0 à 1). @param {number} p */
+const anneau = p =>
+  `<svg class="goal-ring" viewBox="0 0 52 52" aria-hidden="true"><circle class="goal-ring-f" cx="26" cy="26" r="22"/><circle class="goal-ring-p" cx="26" cy="26" r="22" stroke-dasharray="${(2 * Math.PI * 22 * p).toFixed(1)} 999" transform="rotate(-90 26 26)"/></svg>`;
+/** Carte « Objectif du jour » de l'Accueil (src/core/objectif.js) : invitation, en cours ou atteint, et la semaine. */
+function goalV() {
+  const g = S.goal;
+  if (g === 0) return '';
+  if (g == null)
+    return `<div class="goal"><div class="goal-t"><b>${OBJ.invite}</b><span>${OBJ.conseil}</span></div>
+  <div class="goal-c">${OBJ.choix.map(n => `<button data-act="goal" data-n="${n}">${OBJ.min(n)}</button>`).join('')}<button data-act="goalautre">${OBJ.autre}</button></div>
+  <button class="link goal-non" data-act="goal" data-n="0">${OBJ.pasDObjectif}</button></div>`;
+  const j = ld(),
+    m = minutes(S, j),
+    ok = S.stamps[j] === true,
+    neuf = ok && ui.sceauNeuf;
+  ui.sceauNeuf = false; // le sceau n'est pressé qu'une fois
+  const tete = ok
+    ? `<span class="goal-stamp${neuf ? ' neuf' : ''}">${koiSeal(52)}</span>`
+    : anneau(Math.min(1, (S.days[j] || 0) / (g * 60)));
+  const jours = semaine(S, j)
+    .map(
+      d =>
+        `<span class="d${d.sceau ? ' ok' : ''}${d.auj ? ' auj' : ''}${d.futur ? ' fut' : ''}" role="listitem" aria-label="${OBJ.jour(d.nom, d.sceau)}"><i>${d.sceau ? koiSeal(26) : ''}</i><span aria-hidden="true">${d.lettre}</span></span>`,
+    )
+    .join('');
+  return `<div class="goal"><div class="goal-top">${tete}<div class="goal-t"><b>${ok ? OBJ.atteint : OBJ.titre}</b><span>${ok ? OBJ.fait(m) : OBJ.enCours(m, g)}</span></div></div>
+  <div class="goal-w" role="list" aria-label="${OBJ.semaine}">${jours}</div></div>`;
 }
 /** Onglet Parcours : les unités et leurs leçons. */
 function pathV() {
@@ -351,9 +382,21 @@ function resV() {
   <div class="gacts">${nl ? `<button class="btn ac" data-act="lesson" data-id="${nl.id}">Leçon suivante</button>` : ''}${k === 'test' && !ui.ses.pass ? `<button class="btn ac" data-act="test" data-id="${ui.ses.id}">Retenter</button>` : ''}${k === 'duel' ? '<button class="btn ac" data-act="dstart">Rejouer</button>' : ''}<button class="btn gh" data-act="home">Retour</button></div></div>`;
 }
 
+/** Section « Objectif du jour » des Réglages : choix, « Autre » (champ en minutes), « Aucun ». */
+function goalSetV() {
+  const g = S.goal,
+    autre = ui.goalAutre || (g != null && g > 0 && !OBJ.choix.includes(g));
+  const choix = OBJ.choix
+    .map(n => `<button data-act="goal" data-n="${n}" aria-pressed="${!autre && g === n}">${OBJ.min(n)}</button>`)
+    .join('');
+  return `<section class="scard"><h2>${OBJ.titre}</h2><div class="goal-c">${choix}<button data-act="goalautre" aria-pressed="${autre}">${OBJ.autre}</button><button data-act="goal" data-n="0" aria-pressed="${!autre && g === 0}">${OBJ.aucun}</button></div>
+  ${autre ? `<form id="goalf" class="goal-autre"><label>${OBJ.minutesParJour}<input name="m" type="number" min="1" max="120" inputmode="numeric" value="${g && g > 0 ? g : ''}"></label><button class="btn gh sm">${OBJ.valider}</button></form>` : ''}
+  <p class="goal-n">${OBJ.explique}</p></section>`;
+}
 function setV() {
   const acc = accountV();
   return `<section class="band"><div class="wrap narrow set"><header class="sethead"><button class="back" data-act="home">← Retour</button><h1>Réglages</h1></header>
+  ${goalSetV()}
   <div class="sgroup">
   <label class="tg"><span>Tout débloquer<small>Accède à n’importe quelle leçon, sans suivre l’ordre.</small></span><input type="checkbox" data-act="tog" data-k="unlock" ${S.unlock ? 'checked' : ''}></label>
   <label class="tg"><span>Exercices d’écoute<small>${canHear ? 'Voix enregistrées, aussi hors ligne.' : 'Aucun son possible sur cet appareil.'}</small></span><input type="checkbox" data-act="tog" data-k="ear" ${S.ear !== false ? 'checked' : ''} ${canHear ? '' : 'disabled'}></label>

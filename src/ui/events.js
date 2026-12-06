@@ -337,6 +337,18 @@ app.addEventListener('click', e => {
       ui.view = 'set';
       render();
       break;
+    case 'goal': // objectif du jour (src/core/objectif.js) : minutes par jour, 0 = pas d'objectif
+      S.goal = Number(b.dataset.n);
+      ui.goalAutre = false;
+      save();
+      render();
+      break;
+    case 'goalautre': // « Autre » : le champ en minutes, dans les Réglages
+      ui.goalAutre = true;
+      ui.view = 'set';
+      render();
+      document.querySelector('#goalf input')?.focus();
+      break;
     case 'tog':
       S[b.dataset.k] = b.checked;
       save();
@@ -384,6 +396,14 @@ app.addEventListener('submit', e => {
   if (e.target.id === 'login') return sbLogin(e.target, e.submitter && e.submitter.dataset.sub);
   if (e.target.id === 'setpw') return sbSetPw(e.target);
   if (e.target.id === 'tf') answerTyped(document.getElementById('ti').value);
+  if (e.target.id === 'goalf') {
+    const n = Math.round(Number(new FormData(e.target).get('m')));
+    if (n >= 1 && n <= 120) {
+      S.goal = n;
+      save();
+      render();
+    }
+  }
   if (e.target.id === 'imp') {
     const m = document.getElementById('impm');
     try {
