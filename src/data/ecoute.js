@@ -10,6 +10,13 @@ const ja = (/** @type {string} */ s) => `<span lang="ja">${s}</span>`;
 /** Une paire de mots : `k[0]` le mot court, `k[1]` le long (un temps de plus), `f` leurs sens. */
 /** @typedef {{ k: [string, string], f: [string, string], sorte: Sorte, l: LeconE }} Paire */
 
+/** Le r japonais, battu, s'entend presque comme un d. @param {string} r @param {string} d */
+const battu = (r, d) =>
+  `${ja(r)} : la langue tape une fois derrière les dents, presque un d léger. ${ja(d)} appuie franchement.`;
+/** Le h, qui n'existe pas en français, se perd facilement. @param {string} h @param {string} v */
+const souffle = (h, v) =>
+  `${ja(h)} commence par un souffle, comme quand tu embues une vitre. ${ja(v)} attaque directement la voyelle.`;
+
 /** Kana qui sonnent proche sans se ressembler, avec ce qui les distingue à l'oreille. @type {{ k: [string, string], hint: string }[]} */
 const SONS = [
   {
@@ -17,14 +24,16 @@ const SONS = [
     hint: `${ja('つ')} commence par un petit t : « tsu », comme dans « tsar ». ${ja('す')} est un simple s.`,
   },
   { k: ['し', 'ち'], hint: `${ja('ち')} claque : « tchi », comme dans « tchèque ». ${ja('し')} reste doux, sans t.` },
-  {
-    k: ['ら', 'だ'],
-    hint: `${ja('ら')} : la langue tape une fois derrière les dents, presque un d léger. ${ja('だ')} appuie franchement.`,
-  },
+  { k: ['ら', 'だ'], hint: battu('ら', 'だ') },
+  { k: ['れ', 'で'], hint: battu('れ', 'で') },
+  { k: ['ろ', 'ど'], hint: battu('ろ', 'ど') },
   {
     k: ['ふ', 'ほ'],
     hint: `${ja('ふ')} : on souffle entre les lèvres presque fermées. ${ja('ほ')} : un h ouvert, puis o.`,
   },
+  { k: ['は', 'あ'], hint: souffle('は', 'あ') },
+  { k: ['へ', 'え'], hint: souffle('へ', 'え') },
+  { k: ['ほ', 'お'], hint: souffle('ほ', 'お') },
   {
     k: ['し', 'ひ'],
     hint: `${ja('ひ')} : un h soufflé, la langue haute près du palais. ${ja('し')} : un « ch » doux, comme dans « chips ».`,

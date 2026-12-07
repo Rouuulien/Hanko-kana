@@ -35,6 +35,21 @@ test('sosiesSon : groupes de SONS, aussi en katakana', () => {
   assert.deepEqual(sosiesSon('か'), []);
 });
 
+test('sosiesSon : le r battu (ら/だ, れ/で, ろ/ど) et le h soufflé (は/あ, へ/え, ほ/お), aussi en katakana', () => {
+  assert.deepEqual(sosiesSon('れ'), ['で']);
+  assert.deepEqual(sosiesSon('ド'), ['ロ']);
+  assert.deepEqual(sosiesSon('あ'), ['は']);
+  assert.deepEqual(sosiesSon('エ'), ['ヘ']);
+  assert.deepEqual(sosiesSon('ほ').sort(), ['お', 'ふ'].sort());
+});
+
+test("earPairs : tous les kana appris, les Duels à l'oreille varient sur au moins 16 sons", () => {
+  apprends(Object.keys(ITEMS));
+  const sons = new Set(earPairs().flat());
+  const hira = [...sons].filter(c => ITEMS[c].s === 'h');
+  assert.ok(hira.length >= 16, `${hira.length} sons seulement : ${hira.join(' ')}`);
+});
+
 test('earOpts : 4 kana de la même écriture, jamais deux de même lecture', () => {
   const rnd = hasard(7);
   for (const c of Object.keys(ITEMS).filter(c => c.length === 1))

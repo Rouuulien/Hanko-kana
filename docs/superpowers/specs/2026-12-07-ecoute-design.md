@@ -191,3 +191,11 @@ Aujourd'hui, « Quel kana entends-tu ? » a deux défauts :
 - **Critère de transcription.** Whisper préfère les mots fréquents, même sur une voix native (ビル entendu ビール, スキー entendu 好き). Comparer sa transcription au mot attendu écarterait de bons enregistrements. Le critère retenu : Whisper transcrit les deux mots d'une paire différemment. Le seuil de durée devient « le long ne dure pas moins que le court » (un enregistrement plus lent que l'autre fausse le rapport : いしょう/いっしょう 1,02, bien distingués par Whisper).
 - **Paires retenues** (`src/data/ecoute.js`) : っ : おと/おっと, あか/あっか, いしょう/いっしょう, いたい/いったい ; voyelles longues : おばさん/おばあさん, ゆき/ゆうき, とり/とおり, いえ/いいえ, ふくろ/ふくろう, おかし/おかしい ; petit ゃ ゅ ょ : じゅう/じゆう ; ー : かれ/カレー, さっか/サッカー, かど/カード, うる/ウール. Écartées faute d'enregistrement ou de distinction : きて/きって, さか/さっか, ねこ/ねっこ, かこ/かっこ, へや/へいや, くき/くうき, びょういん/びよういん, きょう/きよう, ビル/ビール, ハト/ハート, いか/いっか, りゅう/りゆう, et おじさん/おじいさん (sur les fichiers finaux, Whisper entend « おじいさん » deux fois).
 
+
+## Révision du 07/12 (après la mise en ligne)
+
+- **Les Duels à l'oreille tournaient sur les mêmes kana.** Avec cinq groupes, les questions de kana revenaient toujours aux neuf mêmes sons (す つ し ち ら だ ふ ほ ひ), et seulement à ceux-là pour qui n'a pas fait les leçons de notion. Cinq groupes de plus, sur deux difficultés connues des francophones, tous enregistrés par Fukujinzuke comme les premiers :
+  - le r battu, proche d'un d : れ/で, ろ/ど (avec ら/だ) ;
+  - le h, absent du français et facile à ne pas entendre : は/あ, へ/え, ほ/お.
+
+  Soit 18 sons au lieu de 9 (20 paires de kana avec les katakana). Ils servent aussi de piège à « Quel kana entends-tu ? ». Un test vérifie que les deux sons d'un groupe sont de la même voix.

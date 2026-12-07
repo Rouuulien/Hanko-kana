@@ -1,6 +1,7 @@
 // Contenu de l'écoute (docs/superpowers/specs/2026-12-07-ecoute-design.md) : kana qui sonnent proche, paires de mots
 // qui ne diffèrent qu'à l'oreille (petit っ, voyelles longues, petit ゃ ゅ ょ, trait ー), fiche « À l'oreille ».
 import { test } from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { ITEMS, LES } from '../../src/data/kana.js';
 import { CARTE, MOT_E, PAIRES, SONS, SORTE, TE } from '../../src/data/ecoute.js';
@@ -21,6 +22,17 @@ test('groupes de kana : deux hiragana, lectures différentes, aide non vide', ()
     assert.notEqual(ITEMS[a].r, ITEMS[b].r);
     for (const r of lectures(a)) assert.ok(!lectures(b).includes(r), `${a}/${b} partagent « ${r} »`);
     assert.ok(hint.length > 10, `aide trop courte pour ${a}/${b}`);
+  }
+});
+
+test("groupes de kana : les deux sons d'un groupe sont d'une même voix (sinon la voix trahit la réponse)", () => {
+  const src = JSON.parse(readFileSync(new URL('../../audio/sources.json', import.meta.url), 'utf8'));
+  const voix = (/** @type {string} */ c) => src[c] && [src[c].src, src[c].author, src[c].voice].join(' · ');
+  for (const {
+    k: [a, b],
+  } of SONS) {
+    assert.ok(voix(a) && voix(b), `${a} ou ${b} sans son`);
+    assert.equal(voix(a), voix(b), `${a}/${b}`);
   }
 });
 
