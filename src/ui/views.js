@@ -329,7 +329,7 @@ function quizV() {
     it = w ? { c: w.j, r: /** @type {string} */ (w.r), al: [] } : ITEMS[Q.c],
     A = ui.ses.ans;
   if (Q.type === 'w2r' && !Q.o) Q.o = readingChoices(/** @type {any} */ (w), WORDS);
-  else if (!w && Q.type !== 'type' && Q.type !== 'draw' && !Q.o) Q.o = opts(Q.c);
+  else if (!w && Q.type !== 'type' && Q.type !== 'draw' && !Q.o) Q.o = opts(Q.c, Q.type);
   const base = ui.ses.kind === 'lesson' ? 30 : 0,
     pct = base + Math.round(((ui.ses.i + (A ? 1 : 0)) / ui.ses.queue.length) * (100 - base));
   const duel = ui.ses.kind === 'duel';

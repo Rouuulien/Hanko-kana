@@ -55,6 +55,33 @@ test('écoute : une erreur sur un sosie n’est pas notée', async ({ hanko }) =
   expect(await hanko.run(H => H.S.mix)).toEqual({});
 });
 
+test('écoute d’un kana : un sosie à l’oreille, jamais お avec を', async ({ hanko }) => {
+  const page = await ouvrirQuiz(hanko);
+  await hanko.run(H => ['す', 'つ', 'お', 'を'].forEach(c => (H.S.learned[c] = { box: 2, due: 0 })));
+  expect(await hanko.run(H => H.ecoute.sosiesSon('す'))).toEqual(['つ']);
+  await poser(hanko, { c: 'す', type: 'ear' });
+  await expect(page.locator('.opt')).toHaveCount(4);
+  await expect(page.locator('.opt', { hasText: 'つ' })).toHaveCount(1);
+  const tirages = await hanko.run(H => Array.from({ length: 20 }, () => H.opts('お', 'ear')));
+  for (const o of tirages) {
+    expect(o).toHaveLength(4);
+    expect(o).toContain('お');
+    expect(o).not.toContain('を');
+  }
+});
+
+test('écoute d’un kana : choisir le sosie à l’oreille le range dans earMix, pas dans mix', async ({ hanko }) => {
+  const page = await ouvrirQuiz(hanko);
+  await hanko.run(H => ['す', 'つ'].forEach(c => (H.S.learned[c] = { box: 2, due: 0 })));
+  await poser(hanko, { c: 'す', type: 'ear', o: ['す', 'つ', 'か', 'ほ'] });
+  await page.locator('.opt[data-i="1"]').click();
+  await expect(page.locator('.fb .note')).toContainText(
+    'Tu l’as confondu à l’oreille avec つ : ils iront dans tes duels à l’oreille.',
+  );
+  expect(await hanko.run(H => H.S.earMix['す|つ'].n)).toBe(1);
+  expect(await hanko.run(H => H.S.mix)).toEqual({});
+});
+
 /** Ouvre Entraîner → Duels. */
 async function ouvrirDuels(hanko, state) {
   const page = (await hanko.open({ state })).page;

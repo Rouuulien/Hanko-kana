@@ -2,6 +2,8 @@
 import { ld } from '../core/progress.js';
 import { canRead, wordsWith } from '../core/reading.js';
 import { lookalikes, noteMix, pairHint } from '../core/duels.js';
+import { earOpts, noteEar, sosiesSon } from '../core/ecoute.js';
+import { TE } from '../data/ecoute.js';
 import { IV, dueList, grade } from '../core/srs.js';
 import { S } from '../core/state.js';
 import { ITEMS, LES, UN, unitItems } from '../data/kana.js';
@@ -42,10 +44,12 @@ function pickType(box, c) {
   return r < 0.45 ? 'k2r' : r < 0.85 ? 'r2k' : e;
 }
 /** Quatre réponses : la bonne, un sosie s'il y en a un (piège : src/data/lookalike.js), et des kana au hasard. */
-function opts(c) {
+function opts(c, type) {
   const it = ITEMS[c],
-    known = x => ui.ses.set.has(x) || S.learned[x],
-    P = Object.values(ITEMS).filter(x => x.s === it.s && x.c !== c && x.r !== it.r);
+    known = x => ui.ses.set.has(x) || S.learned[x];
+  // écoute : le piège est un kana qui sonne proche, jamais un kana de même lecture (お/を)
+  if (type === 'ear') return earOpts(c, known);
+  const P = Object.values(ITEMS).filter(x => x.s === it.s && x.c !== c && x.r !== it.r);
   const look = shuffle(lookalikes(c)),
     trap = look.find(known) || look[0];
   const pref = P.filter(x => known(x.c));
@@ -201,6 +205,18 @@ function settle(ok, extra) {
     noteMix(Q.c, chosen, false);
     save();
     tip = `Tu l’as confondu avec <span lang="ja">${chosen}</span> : ils iront dans tes duels.${tip ? '<br>' + tip : ''}`;
+  }
+  // piège à l'oreille : le kana choisi sonne proche du bon → la confusion va dans les duels à l'oreille
+  const heard = !ok && extra && extra.i != null && Q.type === 'ear' ? Q.o[extra.i] : null;
+  if (
+    heard &&
+    ui.ses.kind !== 'duel' &&
+    sosiesSon(Q.c).includes(heard) &&
+    (S.learned[heard] || ui.ses.set.has(heard))
+  ) {
+    noteEar(Q.c, heard, false);
+    save();
+    tip = TE.confondu(heard) + (tip ? '<br>' + tip : '');
   }
   ui.ses.ans = Object.assign({ ok, msg, tip }, extra);
   sfx(!ok ? 'bad' : ui.ses.combo >= 3 && ui.ses.combo % 3 === 0 ? 'combo' : 'ok');
