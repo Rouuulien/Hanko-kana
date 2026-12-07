@@ -2,10 +2,12 @@
 // questions « Quel mot entends-tu ? » des leçons et des révisions.
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { hasard } from './_outils.js';
 import { ITEMS } from '../../src/data/kana.js';
-import { MOT_E, PAIRES, SONS } from '../../src/data/ecoute.js';
+import { ENREGISTRES, MOT_E, PAIRES, SONS } from '../../src/data/ecoute.js';
 import { S, fresh, replaceState } from '../../src/core/state.js';
+import { K2H } from '../../src/util.js';
 import { pairKey } from '../../src/core/duels.js';
 import {
   memeLecture,
@@ -16,6 +18,7 @@ import {
   earConfusions,
   earPairs,
   earDuelQueue,
+  adversaires,
   wearQueue,
   wearRevue,
 } from '../../src/core/ecoute.js';
@@ -35,19 +38,81 @@ test('sosiesSon : groupes de SONS, aussi en katakana', () => {
   assert.deepEqual(sosiesSon('か'), []);
 });
 
-test('sosiesSon : le r battu (ら/だ, れ/で, ろ/ど) et le h soufflé (は/あ, へ/え, ほ/お), aussi en katakana', () => {
+test('sosiesSon : le r battu (ら/だ, れ/で, ろ/ど) et le h soufflé (は/あ, へ/え, ほ/お, ほ/を), aussi en katakana', () => {
   assert.deepEqual(sosiesSon('れ'), ['で']);
   assert.deepEqual(sosiesSon('ド'), ['ロ']);
   assert.deepEqual(sosiesSon('あ'), ['は']);
   assert.deepEqual(sosiesSon('エ'), ['ヘ']);
-  assert.deepEqual(sosiesSon('ほ').sort(), ['お', 'ふ'].sort());
+  assert.deepEqual(sosiesSon('ほ').sort(), ['お', 'ふ', 'を'].sort());
 });
 
-test("earPairs : tous les kana appris, les Duels à l'oreille varient sur au moins 16 sons", () => {
+test('ENREGISTRES : exactement les sons enregistrés par une personne (audio/sources.json)', () => {
+  const src = JSON.parse(readFileSync(new URL('../../audio/sources.json', import.meta.url), 'utf8'));
+  for (const c of Object.keys(ITEMS)) {
+    const h = K2H(c);
+    assert.equal(ENREGISTRES.has(h), src[h]?.src === 'lingualibre', h);
+  }
+});
+
+test('adversaires : chaque kana en a au moins un, de la même écriture, d’une autre lecture et de la même voix', () => {
+  const src = JSON.parse(readFileSync(new URL('../../audio/sources.json', import.meta.url), 'utf8'));
+  const voix = (/** @type {string} */ c) => [src[K2H(c)].src, src[K2H(c)].author, src[K2H(c)].voice].join(' · ');
+  for (const c of Object.keys(ITEMS)) {
+    const xs = adversaires(c);
+    assert.ok(xs.length > 0, `${c} sans adversaire`);
+    for (const x of xs) {
+      assert.equal(ITEMS[x].s, ITEMS[c].s, `${c}/${x}`);
+      assert.ok(!memeLecture(c, x), `${c}/${x}`);
+      assert.equal(voix(x), voix(c), `${c}/${x}`);
+    }
+  }
+});
+
+test('adversaires : piège, gorge qui vibre, voyelle voisine, consonne voisine ; ちゃ et フォ en dernier recours', () => {
+  const a = (/** @type {string} */ c, /** @type {string[]} */ xs) =>
+    xs.forEach(x => assert.ok(adversaires(c).includes(x), `${c} → ${x} (a : ${adversaires(c).join(' ')})`));
+  a('か', ['が']);
+  a('が', ['か']);
+  a('ば', ['は', 'ぱ']);
+  a('ふ', ['ほ', 'ぶ']);
+  a('ティ', ['ディ']);
+  a('う', ['お', 'を']);
+  a('い', ['え']);
+  a('な', ['ま']);
+  a('や', ['わ']);
+  a('ん', ['む']);
+  a('しゅ', ['ちゅ', 'しょ', 'じゅ']);
+  a('を', ['ほ', 'う']);
+  a('ちゃ', ['ち']);
+  a('フォ', ['ファ']);
+  assert.ok(!adversaires('ぱ').includes('は'));
+  assert.ok(!adversaires('か').includes('こ'));
+  assert.ok(!adversaires('しゃ').includes('ちゃ'), 'deux voix différentes');
+});
+
+test("earPairs : tous les kana appris, chaque kana est dans une paire ; les pièges d'abord", () => {
   apprends(Object.keys(ITEMS));
-  const sons = new Set(earPairs().flat());
-  const hira = [...sons].filter(c => ITEMS[c].s === 'h');
-  assert.ok(hira.length >= 16, `${hira.length} sons seulement : ${hira.join(' ')}`);
+  const ps = earPairs();
+  const vus = new Set(ps.flat());
+  assert.deepEqual(
+    Object.keys(ITEMS).filter(c => !vus.has(c)),
+    [],
+  );
+  const n = SONS.length * 2;
+  assert.ok(ps.slice(0, n).every(([x, y]) => SONS.some(g => g.k.includes(K2H(x)) && g.k.includes(K2H(y)))));
+});
+
+test('earDuelQueue : tous les kana appris, au moins trois paires pièges par séance', () => {
+  apprends(Object.keys(ITEMS));
+  for (let s = 1; s <= 10; s++) {
+    const q = earDuelQueue(12, hasard(s));
+    const paires = new Set(q.map(x => pairKey(x.c, x.foe)));
+    const pieges = [...paires].filter(k => {
+      const [x, y] = k.split('|');
+      return SONS.some(g => g.k.includes(K2H(x)) && g.k.includes(K2H(y)));
+    });
+    assert.ok(pieges.length >= 3, `séance ${s} : ${[...paires].join(' ')}`);
+  }
 });
 
 test('earOpts : 4 kana de la même écriture, jamais deux de même lecture', () => {
@@ -89,7 +154,24 @@ test("earHint : l'aide du groupe pour des kana (en katakana pour des katakana), 
   assert.ok(earHint('ス', 'ツ').includes('ツ'));
   assert.ok(!earHint('ス', 'ツ').includes('つ'));
   assert.ok(earHint('おと', 'おっと').includes('っ'));
-  assert.equal(earHint('か', 'き'), '');
+  assert.equal(earHint('か', 'ね'), '');
+});
+
+test("earHint : une aide pour chaque sorte d'adversaire, dans l'écriture des kana", () => {
+  const h = (/** @type {string} */ a, /** @type {string} */ b) => earHint(a, b);
+  assert.ok(h('か', 'が').includes('gorge') && h('か', 'が').includes('が'));
+  assert.equal(h('が', 'か'), h('か', 'が'));
+  assert.ok(h('カ', 'ガ').includes('ガ') && !h('カ', 'ガ').includes('が'));
+  assert.ok(h('ぱ', 'ば').includes('gorge'));
+  assert.ok(h('は', 'ば').includes('lèvres'));
+  assert.ok(h('う', 'お').includes('arrondit'));
+  assert.ok(h('い', 'え').includes('sourire'));
+  assert.ok(h('な', 'ま').includes('lèvres se ferment'));
+  assert.ok(h('や', 'わ').includes('ouate'));
+  assert.ok(h('ん', 'む').includes('nez'));
+  assert.ok(h('しゅ', 'ちゅ').includes('tchèque'));
+  assert.ok(h('ちゃ', 'ち').includes('« a »') && h('ちゃ', 'ち').includes('« i »'));
+  for (const c of Object.keys(ITEMS)) for (const x of adversaires(c)) assert.ok(h(c, x).length > 10, `${c}/${x}`);
 });
 
 test('noteEar : une erreur dans earMix, rien dans mix ; trois victoires la font sortir', () => {

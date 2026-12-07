@@ -1,6 +1,6 @@
 // Duels : pièges (sosies) dans les quiz habituels, confusions retenues, mode Duels de l'onglet Entraîner.
 import { test, expect, T0 } from '../helpers/hanko.js';
-import { finirQuiz, ouvrirQuiz, repondre, repondreSansContinuer } from '../helpers/joueur.js';
+import { finirQuiz, ouvrirQuiz, repondreSansContinuer } from '../helpers/joueur.js';
 import { REAL } from './_commun.js';
 
 /** Pose la question courante du quiz et l'affiche. */
@@ -201,13 +201,19 @@ test('Duels à l’oreille : confusions d’abord, 12 duels à deux choix, son l
   const q = await hanko.run(H => ({ face: H.ses.face, kind: H.ses.kind, queue: H.ses.queue }));
   expect([q.face, q.kind, q.queue.length]).toEqual(['oreille', 'duel', 12]);
   expect(q.queue.every(x => x.type === 'ear' && x.o.length === 2)).toBe(true);
-  expect(q.queue.some(x => x.c === 'す')).toBe(true);
-  expect(q.queue.some(x => x.c === 'つ')).toBe(true);
+  expect(q.queue.some(x => x.c === 'す' && x.foe === 'つ')).toBe(true);
+  expect(q.queue.some(x => x.c === 'つ' && x.foe === 'す')).toBe(true);
+  expect(new Set(q.queue.map(x => [x.c, x.foe].sort().join('/'))).size).toBeGreaterThan(1); // d'autres kana que す/つ
   await expect(page.locator('.ask')).toHaveText('Duel · qu’entends-tu ?');
   await expect(page.locator('.opt')).toHaveCount(2);
   await expect.poll(() => page.evaluate(() => window.__joue.length)).toBeGreaterThan(0);
-  // erreur : la paire, l'aide à l'oreille, « Écoute la différence »
-  const Q = q.queue[0];
+  // erreur sur la paire confondue : l'aide à l'oreille, « Écoute la différence »
+  const i = q.queue.findIndex(x => [x.c, x.foe].sort().join('') === 'すつ'),
+    Q = q.queue[i];
+  await hanko.run((H, i) => {
+    H.ses.i = i;
+    H.render();
+  }, i);
   await page.locator(`.opt[data-i="${Q.o.indexOf(Q.foe)}"]`).click();
   const fb = page.locator('.fb');
   await expect(fb).toContainText('Écoute la différence');
@@ -226,7 +232,7 @@ test('Duels à l’oreille : confusions d’abord, 12 duels à deux choix, son l
 test('Duels à l’oreille : désactivé sans paire, fermé quand l’écoute est coupée ; Lancer ne lance rien', async ({
   hanko,
 }) => {
-  const page = await ouvrirDuels(hanko, REAL); // す appris, つ non : aucune paire
+  const page = await ouvrirDuels(hanko, { ...REAL, learned: appris(['す']) }); // un seul kana : aucune paire
   await page.locator('[data-act="dface"][data-v="oreille"]').click();
   await expect(page.locator('.dset')).toContainText('Apprends d’abord des kana qui sonnent proche');
   await expect(page.locator('[data-act="dstart"]')).toBeDisabled();
@@ -246,6 +252,9 @@ test('Duels à l’oreille : une paire sort des confusions après trois victoire
   const page = await ouvrirDuels(hanko, { ...OREILLE, earMix: { 'す|つ': { n: 1, w: 0, at: 1 } } });
   await page.locator('[data-act="dface"][data-v="oreille"]').click();
   await page.locator('[data-act="dstart"]').click();
-  for (let i = 0; i < 3; i++) await repondre(hanko);
+  await finirQuiz(hanko); // la paire confondue passe deux fois dans la séance (す, puis つ)
+  expect(await hanko.run(H => H.S.earMix['す|つ'])).toMatchObject({ n: 1, w: 2 });
+  await page.locator('[data-act="dstart"]', { hasText: 'Rejouer' }).click();
+  await finirQuiz(hanko);
   expect(await hanko.run(H => H.S.earMix['す|つ'])).toMatchObject({ n: 0, w: 0 });
 });
