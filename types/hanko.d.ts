@@ -69,6 +69,8 @@ export interface State {
   stamps: Record<string, boolean>;
   /** Poids des phrases de particules ratées, par identifiant de phrase (src/core/particules.js). */
   part: Record<string, { n: number; at: number }>;
+  /** Confusions à l'oreille (kana qui sonnent proche, paires de mots de src/data/ecoute.js), comme `mix`. */
+  earMix: Record<string, Mix>;
   /** Horodatage de la dernière sauvegarde (absent sur un appareil qui n'a jamais rien enregistré). */
   at?: number;
   /** Champs d'une version plus récente du jeu : conservés tels quels. */

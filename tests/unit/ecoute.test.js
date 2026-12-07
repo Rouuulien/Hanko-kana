@@ -1,0 +1,178 @@
+// Logique de l'écoute (src/core/ecoute.js) : piège à l'oreille, confusions S.earMix, files des Duels à l'oreille,
+// questions « Quel mot entends-tu ? » des leçons et des révisions.
+import { test, beforeEach } from 'node:test';
+import assert from 'node:assert/strict';
+import { hasard } from './_outils.js';
+import { ITEMS } from '../../src/data/kana.js';
+import { MOT_E, PAIRES, SONS } from '../../src/data/ecoute.js';
+import { S, fresh, replaceState } from '../../src/core/state.js';
+import { pairKey } from '../../src/core/duels.js';
+import {
+  memeLecture,
+  sosiesSon,
+  earOpts,
+  earHint,
+  noteEar,
+  earConfusions,
+  earPairs,
+  earDuelQueue,
+  wearQueue,
+  wearRevue,
+} from '../../src/core/ecoute.js';
+
+beforeEach(() => replaceState(fresh()));
+const apprends = (/** @type {string[]} */ cs) => cs.forEach(c => (S.learned[c] = { box: 1, due: 0 }));
+
+test('memeLecture : お/を, じ/ぢ, ず/づ, ヲ/オ oui ; す/つ, は/わ non', () => {
+  for (const [a, b] of ['おを', 'じぢ', 'ずづ', 'ヲオ']) assert.ok(memeLecture(a, b), a + b);
+  for (const [a, b] of ['すつ', 'はわ', 'しち']) assert.ok(!memeLecture(a, b), a + b);
+});
+
+test('sosiesSon : groupes de SONS, aussi en katakana', () => {
+  assert.deepEqual(sosiesSon('す'), ['つ']);
+  assert.deepEqual(sosiesSon('し').sort(), ['ち', 'ひ'].sort());
+  assert.deepEqual(sosiesSon('ス'), ['ツ']);
+  assert.deepEqual(sosiesSon('か'), []);
+});
+
+test('earOpts : 4 kana de la même écriture, jamais deux de même lecture', () => {
+  const rnd = hasard(7);
+  for (const c of Object.keys(ITEMS).filter(c => c.length === 1))
+    for (let i = 0; i < 20; i++) {
+      const o = earOpts(c, () => false, rnd);
+      assert.equal(o.length, 4, c);
+      assert.ok(o.includes(c), c);
+      assert.equal(new Set(o).size, 4, c);
+      for (const x of o) assert.equal(ITEMS[x].s, ITEMS[c].s, `${c} : ${x}`);
+      for (let a = 0; a < 4; a++)
+        for (let b = a + 1; b < 4; b++) assert.ok(!memeLecture(o[a], o[b]), `${c} : ${o[a]} et ${o[b]}`);
+    }
+});
+
+test('earOpts : お et を ne sont jamais proposés ensemble, même connus', () => {
+  apprends(['お', 'を']);
+  const rnd = hasard(3);
+  for (let i = 0; i < 200; i++) {
+    const o = earOpts('お', x => !!S.learned[x], rnd);
+    assert.ok(!o.includes('を'));
+  }
+});
+
+test("earOpts : le sosie à l'oreille est proposé, un connu d'abord", () => {
+  const rnd = hasard(1);
+  for (let i = 0; i < 30; i++) {
+    assert.ok(earOpts('す', x => x === 'つ', rnd).includes('つ'));
+    assert.ok(earOpts('し', x => x === 'ひ', rnd).includes('ひ'));
+    assert.ok(earOpts('ス', () => false, rnd).includes('ツ'));
+  }
+});
+
+test("earHint : l'aide du groupe pour des kana (en katakana pour des katakana), la sorte pour des mots", () => {
+  const h = SONS.find(g => g.k.includes('す')).hint;
+  assert.equal(earHint('す', 'つ'), h);
+  assert.equal(earHint('つ', 'す'), h);
+  assert.ok(earHint('ス', 'ツ').includes('ツ'));
+  assert.ok(!earHint('ス', 'ツ').includes('つ'));
+  assert.ok(earHint('ねこ', 'ねっこ').includes('っ'));
+  assert.equal(earHint('か', 'き'), '');
+});
+
+test('noteEar : une erreur dans earMix, rien dans mix ; trois victoires la font sortir', () => {
+  noteEar('す', 'つ', false);
+  assert.deepEqual(Object.keys(S.mix), []);
+  assert.equal(S.earMix[pairKey('す', 'つ')].n, 1);
+  assert.deepEqual(earConfusions(), [{ a: 'す', b: 'つ', n: 1 }]);
+  for (let i = 0; i < 3; i++) noteEar('つ', 'す', true);
+  assert.equal(S.earMix[pairKey('す', 'つ')].n, 0);
+  assert.deepEqual(earConfusions(), []);
+});
+
+test('earConfusions : kana avec kana, mots avec mots, la plus fréquente d’abord ; clé abîmée ignorée', () => {
+  noteEar('ねこ', 'ねっこ', false);
+  noteEar('す', 'つ', false);
+  noteEar('す', 'つ', false);
+  S.earMix['す|ねこ'] = { n: 4, w: 0, at: 1 };
+  S.earMix['x'] = { n: 4, w: 0, at: 1 };
+  assert.deepEqual(
+    earConfusions().map(p => [p.a, p.b, p.n]),
+    [
+      ['す', 'つ', 2],
+      ['ねこ', 'ねっこ', 1],
+    ],
+  );
+});
+
+test('earPairs : kana seulement si les deux sont appris ; mots seulement leçon faite ; yoon avec h-long', () => {
+  assert.deepEqual(earPairs(), []);
+  apprends(['す']);
+  assert.deepEqual(earPairs(), []);
+  apprends(['つ', 'ス', 'ツ']);
+  assert.deepEqual(
+    earPairs()
+      .map(p => p.join(''))
+      .sort(),
+    ['すつ', 'スツ'],
+  );
+  S.done['h-sokuon'] = true;
+  const mots = earPairs().filter(([a]) => MOT_E[a]);
+  assert.equal(mots.length, PAIRES.filter(p => p.l === 'h-sokuon').length);
+  assert.ok(mots.every(([a]) => MOT_E[a].p.sorte === 'tsu'));
+  S.done['h-long'] = true;
+  assert.ok(earPairs().some(([a]) => a === 'びょういん'));
+});
+
+test('earDuelQueue : 12 questions, confusions d’abord, deux choix (la bonne et la paire), type ear ou wear ; vide sans paire', () => {
+  assert.deepEqual(earDuelQueue(12, hasard(1)), []);
+  apprends(['す', 'つ', 'し', 'ち', 'ひ', 'ら', 'だ', 'ふ', 'ほ']);
+  for (const l of ['h-sokuon', 'h-long', 'k-bar']) S.done[l] = true;
+  noteEar('くき', 'くうき', false);
+  for (let s = 1; s <= 10; s++) {
+    const q = earDuelQueue(12, hasard(s));
+    assert.equal(q.length, 12);
+    assert.ok(q.some(x => x.c === 'くき' && x.foe === 'くうき'));
+    assert.ok(q.some(x => x.c === 'くうき' && x.foe === 'くき'));
+    for (const x of q) {
+      assert.deepEqual([...x.o].sort(), [x.c, x.foe].sort());
+      assert.equal(x.type, ITEMS[x.c] ? 'ear' : 'wear');
+    }
+  }
+});
+
+test('earDuelQueue : une seule paire, reprise dans les deux sens', () => {
+  apprends(['す', 'つ']);
+  const q = earDuelQueue(12, hasard(2));
+  assert.equal(q.length, 12);
+  assert.equal(q.filter(x => x.c === 'す').length, 6);
+  assert.ok(q.every(x => x.type === 'ear'));
+});
+
+test("wearQueue('h-sokuon') : 3 questions wear sur des paires tsu ; wearQueue('h-long') sans yoon", () => {
+  const q = wearQueue('h-sokuon', 3, hasard(4));
+  assert.equal(q.length, 3);
+  assert.equal(new Set(q.map(x => MOT_E[x.c].p)).size, 3, 'trois paires différentes');
+  for (const x of q) {
+    assert.equal(x.type, 'wear');
+    assert.equal(MOT_E[x.c].p.sorte, 'tsu');
+    assert.deepEqual([...x.o].sort(), [...MOT_E[x.c].p.k].sort());
+    assert.equal(
+      x.foe,
+      MOT_E[x.c].p.k.find(j => j !== x.c),
+    );
+  }
+  for (let s = 1; s <= 20; s++) assert.ok(wearQueue('h-long', 3, hasard(s)).every(x => MOT_E[x.c].p.sorte === 'long'));
+  assert.equal(wearQueue('k-bar', 3, hasard(5)).length, 3);
+  assert.deepEqual(wearQueue('h-part', 3, hasard(5)), []);
+});
+
+test('wearRevue : vide sans leçon faite ; 2 questions, une paire confondue d’abord', () => {
+  assert.deepEqual(wearRevue(2, hasard(1)), []);
+  S.done['h-long'] = true;
+  noteEar('へや', 'へいや', false);
+  for (let s = 1; s <= 10; s++) {
+    const q = wearRevue(2, hasard(s));
+    assert.equal(q.length, 2);
+    assert.equal(MOT_E[q[0].c].p.k[0], 'へや');
+    assert.notEqual(MOT_E[q[0].c].p, MOT_E[q[1].c].p);
+    for (const x of q) assert.equal(MOT_E[x.c].p.l, 'h-long');
+  }
+});
