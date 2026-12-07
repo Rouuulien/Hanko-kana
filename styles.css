@@ -2666,6 +2666,29 @@ textarea {
   width: 18px;
   height: 18px;
 }
+/* écoute : deux mots à départager, puis les deux sons à réécouter (« Écoute la différence ») */
+.opt.kw {
+  font: var(--t-jp);
+}
+.ediff {
+  display: block;
+  margin-top: 10px;
+  font: var(--t-label);
+}
+.ediffs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 6px 0 4px;
+}
+.ediffs .ecoute {
+  margin-top: 0;
+}
+.ediffs .ecoute em {
+  font-style: normal;
+  color: var(--mut);
+  margin-left: 4px;
+}
 .mk.mkp {
   flex: 1 1 100%;
   text-align: left;

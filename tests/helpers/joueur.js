@@ -50,7 +50,7 @@ export async function repondre(hanko, { juste = true } = {}) {
   const page = hanko.page;
   const Q = await hanko.run(H => {
     const Q = H.ses.queue[H.ses.i];
-    return { c: Q.c, type: Q.type, o: Q.o, r: H.ITEMS[Q.c].r };
+    return { c: Q.c, type: Q.type, o: Q.o, r: H.ITEMS[Q.c] ? H.ITEMS[Q.c].r : '' };
   });
   if (Q.type === 'type') {
     await page.locator('#ti').fill(juste ? Q.r : 'zzz');
@@ -102,7 +102,7 @@ export async function repondreSansContinuer(hanko, juste = true) {
   const page = hanko.page;
   const Q = await hanko.run(H => {
     const Q = H.ses.queue[H.ses.i];
-    return { c: Q.c, type: Q.type, o: Q.o, r: H.ITEMS[Q.c].r };
+    return { c: Q.c, type: Q.type, o: Q.o, r: H.ITEMS[Q.c] ? H.ITEMS[Q.c].r : '' };
   });
   if (Q.type === 'type') {
     await page.locator('#ti').fill(juste ? Q.r : 'zzz');

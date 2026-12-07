@@ -2,7 +2,7 @@
    Lecture par Web Audio plutôt que par une balise <audio> : Safari demande des plages d'octets que le service worker
    sert mal depuis son cache, et un contexte débloqué par un appui joue ensuite sans délai. */
 import { S } from '../core/state.js';
-import { soundPath } from '../core/sound.js';
+import { earText, soundPath } from '../core/sound.js';
 import { ui } from './app-state.js';
 import { remember } from '../util.js';
 import { render } from './render.js';
@@ -26,8 +26,9 @@ if ('speechSynthesis' in window) {
     };
   } catch (e) {}
 }
-/** Voix de l'appareil. */
+/** Voix de l'appareil (un son d'écoute « ~mot » est dit sans son préfixe). */
 function deviceSay(t) {
+  t = earText(t);
   if (!tts) return;
   try {
     speechSynthesis.cancel();

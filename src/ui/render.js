@@ -1,6 +1,7 @@
 /* ---------- affichage de l'écran courant, montage de la zone de dessin, focus, voix ---------- */
 import { LES } from '../data/kana.js';
 import { sonQ } from '../core/particules.js';
+import { earKey } from '../core/sound.js';
 import { S } from '../core/state.js';
 import { KS, ksP, loadKS } from '../draw/strokes.js';
 import { modelSVG } from '../draw/svg.js';
@@ -108,6 +109,7 @@ function render() {
       const i = document.getElementById('ti');
       i && i.focus({ preventScroll: true });
     } else if (Q.type === 'ear') say(Q.c);
+    else if (Q.type === 'wear') say(earKey(Q.c));
   }
 }
 

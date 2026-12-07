@@ -42,6 +42,8 @@ import { koiSeal } from './koi.js';
 import { logoSeal } from './logo.js';
 import { muteBtn } from './sounds.js';
 import { canHear } from './voice.js';
+import { earQV, missEar, nexEar, notionCards } from './ecoute-view.js';
+import { MOT_E } from '../data/ecoute.js';
 import { esc, pick } from '../util.js';
 import { CREDITS } from '../data/credits.js';
 /** Libellé du bouton d'effacement de la progression (deux clics : armer, puis confirmer). */
@@ -244,15 +246,16 @@ function partCardsV(L) {
 /** Fiches d'une leçon de notion : glyphe, explication, deux mots en exemple. */
 function notionV(L) {
   const N = NOTIONS[L.id],
-    n = N.cards.length,
-    k = N.cards[ui.ses.ci],
+    cards = notionCards(L.id),
+    n = cards.length,
+    k = cards[ui.ses.ci],
     last = ui.ses.ci === n - 1;
   const ex = j =>
     `<button class="nex" data-act="say" data-t="${j}"><span class="j" lang="ja">${j}</span><span class="r">${WORD[j].r}</span><span class="f">${WORD[j].f}</span></button>`;
   return `<div class="qtop">${quitBtn()}<div class="bar"><i style="width:${Math.round(((ui.ses.ci + 1) / n) * 30)}%"></i></div></div>
   <div class="qz"><p class="qcap">${L.t}</p><div class="card notion">
-  <div class="pk" lang="ja">${N.g}</div><p class="nx">${k.x}</p><div class="nexs">${k.ex.map(ex).join('')}</div></div>
-  <div class="dots">${N.cards.map((_, i) => `<i class="${i <= ui.ses.ci ? 'on' : ''}"></i>`).join('')}</div>
+  <div class="pk" lang="ja">${N.g}</div><p class="nx">${k.x}</p><div class="nexs">${k.ex.map(k.ear ? nexEar : ex).join('')}</div></div>
+  <div class="dots">${cards.map((_, i) => `<i class="${i <= ui.ses.ci ? 'on' : ''}"></i>`).join('')}</div>
   <div class="cnav"><button class="btn gh" data-act="prev" ${ui.ses.ci ? '' : 'disabled'}>Précédent</button><button class="btn ac" data-act="${last ? 'go' : 'cnext'}">${last ? 'Passer au quiz' : 'Suivant'}</button></div>
   ${!last ? `<p class="skip"><button class="link" data-act="go">Tu connais déjà ? Passe au quiz</button></p>` : ''}</div>`;
 }
@@ -324,6 +327,14 @@ function partQV(Q) {
 }
 function quizV() {
   if (cur().type === 'part' || cur().type === 'pread') return partQV(cur());
+  if (cur().type === 'wear' || (cur().type === 'ear' && cur().foe)) {
+    const base = ui.ses.kind === 'lesson' ? 30 : 0,
+      pct = base + Math.round(((ui.ses.i + (ui.ses.ans ? 1 : 0)) / ui.ses.queue.length) * (100 - base));
+    return earQV(
+      cur(),
+      `<div class="qtop">${quitBtn()}<div class="bar"><i style="width:${pct}%"></i></div>${ui.ses.combo >= 2 ? `<span class="combo">×${ui.ses.combo}</span>` : ''}${muteBtn()}</div>`,
+    );
+  }
   const Q = cur(),
     w = Q.type === 'w2r' || Q.type === 'wtype' ? WORD[Q.c] : null, // question sur un mot
     it = w ? { c: w.j, r: /** @type {string} */ (w.r), al: [] } : ITEMS[Q.c],
@@ -391,6 +402,7 @@ function missV(c) {
   const q = PHRASE[c] ? { c, type: 'part' } : LECTURE[c] ? { c, type: 'pread' } : null;
   if (q)
     return `<button class="mk mkp" data-act="say" data-t="${sonQ(q)}"><span lang="ja">${texteQ(q)}</span><small>${frQ(q)}</small></button>`;
+  if (MOT_E[c] && !ITEMS[c] && !WORD[c]) return missEar(c);
   return `<button class="mk" data-act="say" data-t="${c}"><span lang="ja">${c}</span><small>${ITEMS[c] ? ITEMS[c].r : WORD[c].r}</small></button>`;
 }
 function resV() {

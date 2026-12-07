@@ -2,7 +2,7 @@
 import { ld } from '../core/progress.js';
 import { canRead, wordsWith } from '../core/reading.js';
 import { lookalikes, noteMix, pairHint } from '../core/duels.js';
-import { earOpts, noteEar, sosiesSon } from '../core/ecoute.js';
+import { earHint, earOpts, noteEar, sosiesSon, wearQueue, wearRevue } from '../core/ecoute.js';
 import { TE } from '../data/ecoute.js';
 import { IV, dueList, grade } from '../core/srs.js';
 import { S } from '../core/state.js';
@@ -90,12 +90,14 @@ function startLesson(id) {
   ui.view = 'cards';
   render();
 }
-/** Quiz d'une leçon de notion : chaque mot en « Comment se lit ce mot ? », puis la moitié à taper. */
+/** Quiz d'une leçon de notion : chaque mot en « Comment se lit ce mot ? », puis la moitié à taper, puis trois
+ *  « Quel mot entends-tu ? » quand la leçon a des paires de l'écoute et que l'écoute est possible. */
 function notionQueue(id) {
   const ws = NOTIONS[id].words;
   return [
     ...shuffle(ws).map(c => ({ c, type: 'w2r' })),
     ...sample(ws, Math.ceil(ws.length / 2)).map(c => ({ c, type: 'wtype' })),
+    ...(earOK() ? wearQueue(id) : []),
   ];
 }
 function lessonQueue() {
@@ -136,7 +138,8 @@ function startReview(practice) {
   const cs = practice ? sample(Object.keys(S.learned), 15) : dueList().slice(0, 20);
   if (!cs.length) return;
   ui.ses = { kind: practice ? 'practice' : 'review', set: new Set(cs) };
-  initQuiz(shuffle(cs).map(c => ({ c, type: pickType(S.learned[c].box, c) })));
+  // en fin de séance, deux « Quel mot entends-tu ? » (paires des leçons faites) : sans effet sur les niveaux
+  initQuiz([...shuffle(cs).map(c => ({ c, type: pickType(S.learned[c].box, c) })), ...(earOK() ? wearRevue(2) : [])]);
   render();
 }
 const cur = () => ui.ses.queue[ui.ses.i];
@@ -206,6 +209,12 @@ function settle(ok, extra) {
     save();
     tip = `Tu l’as confondu avec <span lang="ja">${chosen}</span> : ils iront dans tes duels.${tip ? '<br>' + tip : ''}`;
   }
+  // « Quel mot entends-tu ? » raté : la paire va dans les duels à l'oreille, avec ce qui change à l'oreille
+  if (Q.type === 'wear' && !ok && ui.ses.kind !== 'duel') {
+    noteEar(Q.c, Q.foe, false);
+    save();
+    tip = earHint(Q.c, Q.foe);
+  }
   // piège à l'oreille : le kana choisi sonne proche du bon → la confusion va dans les duels à l'oreille
   const heard = !ok && extra && extra.i != null && Q.type === 'ear' ? Q.o[extra.i] : null;
   if (
@@ -226,7 +235,8 @@ function settle(ok, extra) {
       ui.ses.ok++;
       ui.ses.xp += 2;
     } else ui.ses.miss.add(Q.c);
-    const g = ui.ses.kind === 'review' || ui.ses.kind === 'test' || (ui.ses.kind === 'lesson' && Q.rev);
+    // seuls les kana ont un niveau : un mot de l'écoute n'est jamais noté
+    const g = ITEMS[Q.c] && (ui.ses.kind === 'review' || ui.ses.kind === 'test' || (ui.ses.kind === 'lesson' && Q.rev));
     if (g && !ui.ses.graded.has(Q.c)) {
       ui.ses.graded.add(Q.c);
       ui.ses.ans.toGrade = Q.c;
