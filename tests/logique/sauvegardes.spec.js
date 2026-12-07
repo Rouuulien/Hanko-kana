@@ -17,7 +17,7 @@ const sortKeys = o =>
 test('la vraie sauvegarde est relue à l’identique', async ({ hanko }) => {
   await hanko.open({ state: REAL });
   expect(sortKeys(await hanko.run(H => H.S))).toEqual(
-    sortKeys({ ...REAL, mix: {}, romaji: false, memo: {}, goal: null, days: {}, stamps: {}, part: {} }),
+    sortKeys({ ...REAL, mix: {}, romaji: false, memo: {}, goal: null, days: {}, stamps: {}, part: {}, earMix: {} }),
   );
 });
 
@@ -63,6 +63,7 @@ test('ancien format n°1 : relu sans perte, nouveaux réglages par défaut', asy
       days: {},
       stamps: {},
       part: {},
+      earMix: {},
     }),
   );
   expect(Object.keys(S.learned)).toHaveLength(15);
@@ -72,7 +73,18 @@ test('ancien format n°2 : relu sans perte, ancienne clé de record Pinceau cons
   await hanko.open({ state: OLD2 });
   const S = await hanko.run(H => H.S);
   expect(sortKeys(S)).toEqual(
-    sortKeys({ ...OLD2, bl: 2, mix: {}, romaji: false, memo: {}, goal: null, days: {}, stamps: {}, part: {} }),
+    sortKeys({
+      ...OLD2,
+      bl: 2,
+      mix: {},
+      romaji: false,
+      memo: {},
+      goal: null,
+      days: {},
+      stamps: {},
+      part: {},
+      earMix: {},
+    }),
   );
   expect(S.best['brush-h-10']).toEqual(OLD2.best['brush-h-10']);
 });
@@ -87,7 +99,7 @@ test.describe('fusion avec la vraie sauvegarde', () => {
     const local = await hanko.run(H => H.fresh()); // appareil vierge, jamais sauvegardé (pas de `at`)
     const r = await merge(hanko, local, REAL);
     expect(sortKeys(r)).toEqual(
-      sortKeys({ ...REAL, mix: {}, romaji: false, memo: {}, goal: null, days: {}, stamps: {}, part: {} }),
+      sortKeys({ ...REAL, mix: {}, romaji: false, memo: {}, goal: null, days: {}, stamps: {}, part: {}, earMix: {} }),
     );
   });
 
@@ -128,7 +140,7 @@ test('code de secours : export puis import sur un autre appareil', async ({ hank
   await hanko.page.locator('header [data-act="settings"]').click();
   const code = await hanko.page.locator('#exp').inputValue();
   expect(sortKeys(JSON.parse(code))).toEqual(
-    sortKeys({ ...REAL, mix: {}, romaji: false, memo: {}, goal: null, days: {}, stamps: {}, part: {} }),
+    sortKeys({ ...REAL, mix: {}, romaji: false, memo: {}, goal: null, days: {}, stamps: {}, part: {}, earMix: {} }),
   );
 
   await hanko.page.evaluate(() => localStorage.clear());
@@ -139,7 +151,18 @@ test('code de secours : export puis import sur un autre appareil', async ({ hank
   await hanko.page.locator('#imp button').click();
   await expect(hanko.page.locator('#impm')).toHaveText('Progression importée.');
   expect(sortKeys(await hanko.stored())).toEqual(
-    sortKeys({ ...REAL, mix: {}, romaji: false, memo: {}, goal: null, days: {}, stamps: {}, part: {}, at: T0 }),
+    sortKeys({
+      ...REAL,
+      mix: {},
+      romaji: false,
+      memo: {},
+      goal: null,
+      days: {},
+      stamps: {},
+      part: {},
+      earMix: {},
+      at: T0,
+    }),
   );
 });
 

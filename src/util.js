@@ -1,14 +1,16 @@
 // @ts-check
 /* Petits utilitaires : tirage au hasard, échappement HTML, conversion hiragana ↔ katakana. */
-/** Copie mélangée (Fisher-Yates). @template T @param {T[]} a @returns {T[]} */
-const shuffle = a => {
+/** Copie mélangée (Fisher-Yates) avec le tirage `rnd` (reproductible en test). @template T @param {T[]} a @param {() => number} rnd @returns {T[]} */
+const shuffleWith = (a, rnd) => {
   a = [...a];
   for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(rnd() * (i + 1));
     [a[i], a[j]] = [a[j], a[i]];
   }
   return a;
 };
+/** Copie mélangée (Fisher-Yates). @template T @param {T[]} a @returns {T[]} */
+const shuffle = a => shuffleWith(a, Math.random);
 /** Élément au hasard. @template T @param {T[]} a @returns {T} */
 const pick = a => a[Math.floor(Math.random() * a.length)];
 /** Échappe une valeur pour l'insérer dans du HTML. @param {unknown} s */
@@ -41,4 +43,4 @@ const remember = (m, k, make, max) => {
   return v;
 };
 
-export { shuffle, pick, esc, H2K, K2H, remember };
+export { shuffle, shuffleWith, pick, esc, H2K, K2H, remember };

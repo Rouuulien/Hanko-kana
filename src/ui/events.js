@@ -126,6 +126,10 @@ app.addEventListener('click', e => {
       render();
       break;
     }
+    case 'dface': // Duels à l'œil ou à l'oreille : état d'interface, non sauvegardé
+      ui.duelFace = b.dataset.v === 'oreille' ? 'oreille' : 'oeil';
+      render();
+      break;
     case 'dstart':
       startDuel();
       break;

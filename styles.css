@@ -2091,6 +2091,9 @@ textarea {
 .dk {
   font: 400 30px/1 var(--f-kana);
 }
+.dk.dkw {
+  font: var(--t-jp);
+}
 .dk i {
   font-style: normal;
   color: var(--mut);
@@ -2665,6 +2668,29 @@ textarea {
 .ecoute svg {
   width: 18px;
   height: 18px;
+}
+/* écoute : deux mots à départager, puis les deux sons à réécouter (« Écoute la différence ») */
+.opt.kw {
+  font: var(--t-jp);
+}
+.ediff {
+  display: block;
+  margin-top: 10px;
+  font: var(--t-label);
+}
+.ediffs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 6px 0 4px;
+}
+.ediffs .ecoute {
+  margin-top: 0;
+}
+.ediffs .ecoute em {
+  font-style: normal;
+  color: var(--mut);
+  margin-left: 4px;
 }
 .mk.mkp {
   flex: 1 1 100%;

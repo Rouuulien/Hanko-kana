@@ -1,10 +1,11 @@
 // Sons : à chaque kana et à chaque mot son fichier audio (src/core/sound.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { ITEMS } from '../../src/data/kana.js';
 import { WORD, WORDS } from '../../src/data/words.js';
-import { soundKey, soundPath, spokenText, soundList } from '../../src/core/sound.js';
+import { soundKey, soundPath, spokenText, soundList, earKey, earText } from '../../src/core/sound.js';
+import { MOT_E, PAIRES } from '../../src/data/ecoute.js';
 
 test('soundKey : kana en hiragana, mots tels quels, inconnu → null', () => {
   assert.equal(soundKey('ア'), 'あ');
@@ -87,4 +88,42 @@ test('phrases de particules : chaque son a sa version pour la voix (kanji pour l
     assert.ok(v && !/[\s_]/.test(v), k);
     assert.equal(v.at(-1), k.at(-1), `${k} : même ponctuation finale`);
   }
+});
+
+// Écoute (docs/superpowers/specs/2026-12-07-ecoute-design.md) : les mots des paires ont leurs propres sons, d'une même
+// personne pour les deux mots d'une paire (une différence de voix trahirait la réponse).
+const SRC_AUDIO = JSON.parse(readFileSync(new URL('../../audio/sources.json', import.meta.url), 'utf8'));
+
+test("chaque mot de paire a un son d'écoute à lui", () => {
+  for (const j in MOT_E) {
+    assert.equal(earKey(j), '~' + j);
+    assert.equal(soundKey(earKey(j)), '~' + j);
+    const p = soundPath(earKey(j));
+    assert.ok(p && existsSync(new URL('../../' + p, import.meta.url)), j);
+    assert.notEqual(p, soundPath(j), j);
+  }
+  assert.equal(soundKey('~xyz'), null);
+  const L = soundList().filter(x => x.kind === 'ecoute');
+  assert.equal(L.length, Object.keys(MOT_E).length);
+  for (const x of L) assert.deepEqual([x.spoken, x.text], [earText(x.key), earText(x.key)]);
+});
+
+test("les deux sons d'une paire : enregistrés par la même personne", () => {
+  for (const { k } of PAIRES) {
+    const [a, b] = k.map(j => SRC_AUDIO[earKey(j)]);
+    assert.ok(a && b, k.join('/'));
+    assert.deepEqual([a.src, b.src], ['lingualibre', 'lingualibre'], k.join('/'));
+    assert.equal(a.author, b.author, k.join('/'));
+  }
+});
+
+test('earText enlève le préfixe', () => {
+  assert.equal(earText('~きって'), 'きって');
+  assert.equal(earText('す'), 'す');
+});
+
+test('titres-ecoute.json : un titre d’enregistrement pour chaque mot de paire, rien de plus', () => {
+  const V = JSON.parse(readFileSync(new URL('../../scripts/audio/titres-ecoute.json', import.meta.url), 'utf8'));
+  assert.deepEqual(Object.keys(V).sort(), Object.keys(MOT_E).sort());
+  for (const [j, v] of Object.entries(V)) assert.ok(typeof v === 'string' && v && !/\s/.test(v), j);
 });

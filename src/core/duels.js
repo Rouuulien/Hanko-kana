@@ -26,17 +26,19 @@ function allPairs() {
 }
 
 /**
- * Note une question où `a` était la bonne réponse et `b` le sosie. Faux : une erreur de plus, victoires remises à zéro.
- * Juste (duel) : une victoire de plus sur une paire confondue ; à 3, la paire sort de la liste.
- * @param {string} a @param {string} b @param {boolean} ok
+ * Note dans `m` une question où `a` était la bonne réponse et `b` le piège. Faux : une erreur de plus, victoires
+ * remises à zéro. Juste (duel) : une victoire de plus sur une paire confondue ; à 3, la paire sort de la liste.
+ * @param {Record<string, import('../../types/hanko').Mix>} m @param {string} a @param {string} b @param {boolean} ok
  */
-function noteMix(a, b, ok) {
+function notePair(m, a, b, ok) {
   const k = pairKey(a, b),
-    e = S.mix[k];
-  if (!ok) S.mix[k] = { n: ((e && e.n) || 0) + 1, w: 0, at: Date.now() };
-  else if (e && e.n > 0)
-    S.mix[k] = e.w + 1 >= 3 ? { n: 0, w: 0, at: Date.now() } : { n: e.n, w: e.w + 1, at: Date.now() };
+    e = m[k];
+  if (!ok) m[k] = { n: ((e && e.n) || 0) + 1, w: 0, at: Date.now() };
+  else if (e && e.n > 0) m[k] = e.w + 1 >= 3 ? { n: 0, w: 0, at: Date.now() } : { n: e.n, w: e.w + 1, at: Date.now() };
 }
+
+/** Confusion entre sosies à l'œil (S.mix). @param {string} a @param {string} b @param {boolean} ok */
+const noteMix = (a, b, ok) => notePair(S.mix, a, b, ok);
 
 /** Paires confondues (deux kana connus), la plus fréquente puis la plus récente d'abord. @returns {{ a: string, b: string, n: number }[]} */
 function confusions() {
@@ -78,4 +80,4 @@ function duelQueue(size = 12) {
   return shuffle(q);
 }
 
-export { pairKey, lookalikes, pairHint, noteMix, confusions, classicPairs, duelQueue };
+export { pairKey, lookalikes, pairHint, notePair, noteMix, confusions, classicPairs, duelQueue };

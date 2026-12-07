@@ -8,6 +8,8 @@ Un fichier MP3 par kana, par mot et par phrase de particules. Un katakana partag
   **Modifications** : fichiers recoupés (blancs du début et de la fin retirés), volume harmonisé (crête à −1 dBFS), convertis en MP3 mono 24 kHz. Chaque fichier modifié garde la licence de son original.
 - **Kokoro-82M** ([hexgrad/Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M)), licence **Apache 2.0**, voix `jf_alpha` : combinaisons (きゃ…), katakana étendus (ファ…) et mots absents de Lingua Libre. Les particules sont données à la synthèse comme elles se prononcent (こんにちは → こんにちわ). Les phrases de particules sont toutes dites par Kokoro, à partir d'une version avec kanji (`scripts/audio/voix-particules.json`) : écrites tout en hiragana, leurs mots étaient mal découpés (« はは とか いも… » pour はは と かいもの), d'où un accent et des pauses faux. Le japonais affiché reste en hiragana.
 
+- **Écoute** (« Quel mot entends-tu ? », Duels à l'oreille) : les deux mots d'une paire (`src/data/ecoute.js`) sont des enregistrements Lingua Libre de la même personne (Fukujinzuke), sous une clé propre à l'écoute (`~mot`, fichiers `7e-….mp3`). La synthèse Kokoro marquait trop peu le petit っ et les voyelles longues (voir la conception, « Révision du 07/12 »). Le titre de chaque enregistrement est dans `scripts/audio/titres-ecoute.json` (kanji quand il fixe le sens et l'accent : 家 et non いえ, qui peut être l'interjection).
+
 Pour remplacer un son (par exemple par un vrai enregistrement) : remplacer le fichier et sa ligne dans `sources.json`, puis compléter les crédits (`src/data/credits.js`).
 
 ## Refaire les fichiers
@@ -19,6 +21,7 @@ python3 -m venv ~/kokoro-venv
 ~/kokoro-venv/bin/pip install kokoro 'misaki[ja]' pyopenjtalk-plus fugashi unidic-lite jaconv mojimoji soundfile
 # sans compilateur C : torch CPU (--index-url https://download.pytorch.org/whl/cpu), puis kokoro, puis
 # pyopenjtalk-plus fugashi unidic-lite jaconv mojimoji soundfile (pas l'extra misaki[ja], qui compile pyopenjtalk)
+~/kokoro-venv/bin/pip install faster-whisper   # seulement pour vérifier les sons de l'écoute (verifie-ecoute.mjs)
 HANKO_KOKORO_PYTHON=~/kokoro-venv/bin/python node scripts/audio/fabriquer.mjs
 ```
 
@@ -34,3 +37,10 @@ HANKO_KOKORO_PYTHON=~/kokoro-venv/bin/python node scripts/audio/fabriquer.mjs
   ```
 
   Le 06/12/2026, les 96 sons de phrases ont aussi été retranscrits par reconnaissance vocale (Whisper small puis medium, en local) : tous disent la phrase attendue.
+- **Écoute :** une paire nouvelle a besoin, pour ses deux mots, d'un enregistrement de Fukujinzuke et de son titre dans `titres-ecoute.json` (le script s'arrête sinon). `verifie-voix.mjs` vérifie que chaque titre se lit comme le mot. Puis, sur les fichiers fabriqués :
+
+  ```sh
+  HANKO_KOKORO_PYTHON=~/kokoro-venv/bin/python node scripts/audio/verifie-ecoute.mjs
+  ```
+
+  Pour chaque paire : le mot long ne dure pas moins que le court, et Whisper medium (`scripts/audio/transcrit.py`, faster-whisper dans le même environnement Python) transcrit les deux mots différemment. Whisper préfère les mots fréquents (ビル entendu ビール) : on ne lui demande pas le mot exact, seulement d'entendre une différence. Une paire qui échoue est retirée.

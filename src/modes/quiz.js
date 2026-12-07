@@ -2,6 +2,8 @@
 import { ld } from '../core/progress.js';
 import { canRead, wordsWith } from '../core/reading.js';
 import { lookalikes, noteMix, pairHint } from '../core/duels.js';
+import { earHint, earOpts, noteEar, sosiesSon, wearQueue, wearRevue } from '../core/ecoute.js';
+import { TE } from '../data/ecoute.js';
 import { IV, dueList, grade } from '../core/srs.js';
 import { S } from '../core/state.js';
 import { ITEMS, LES, UN, unitItems } from '../data/kana.js';
@@ -42,10 +44,12 @@ function pickType(box, c) {
   return r < 0.45 ? 'k2r' : r < 0.85 ? 'r2k' : e;
 }
 /** Quatre réponses : la bonne, un sosie s'il y en a un (piège : src/data/lookalike.js), et des kana au hasard. */
-function opts(c) {
+function opts(c, type) {
   const it = ITEMS[c],
-    known = x => ui.ses.set.has(x) || S.learned[x],
-    P = Object.values(ITEMS).filter(x => x.s === it.s && x.c !== c && x.r !== it.r);
+    known = x => ui.ses.set.has(x) || S.learned[x];
+  // écoute : le piège est un kana qui sonne proche, jamais un kana de même lecture (お/を)
+  if (type === 'ear') return earOpts(c, known);
+  const P = Object.values(ITEMS).filter(x => x.s === it.s && x.c !== c && x.r !== it.r);
   const look = shuffle(lookalikes(c)),
     trap = look.find(known) || look[0];
   const pref = P.filter(x => known(x.c));
@@ -86,12 +90,14 @@ function startLesson(id) {
   ui.view = 'cards';
   render();
 }
-/** Quiz d'une leçon de notion : chaque mot en « Comment se lit ce mot ? », puis la moitié à taper. */
+/** Quiz d'une leçon de notion : chaque mot en « Comment se lit ce mot ? », puis la moitié à taper, puis trois
+ *  « Quel mot entends-tu ? » quand la leçon a des paires de l'écoute et que l'écoute est possible. */
 function notionQueue(id) {
   const ws = NOTIONS[id].words;
   return [
     ...shuffle(ws).map(c => ({ c, type: 'w2r' })),
     ...sample(ws, Math.ceil(ws.length / 2)).map(c => ({ c, type: 'wtype' })),
+    ...(earOK() ? wearQueue(id) : []),
   ];
 }
 function lessonQueue() {
@@ -132,7 +138,8 @@ function startReview(practice) {
   const cs = practice ? sample(Object.keys(S.learned), 15) : dueList().slice(0, 20);
   if (!cs.length) return;
   ui.ses = { kind: practice ? 'practice' : 'review', set: new Set(cs) };
-  initQuiz(shuffle(cs).map(c => ({ c, type: pickType(S.learned[c].box, c) })));
+  // en fin de séance, deux « Quel mot entends-tu ? » (paires des leçons faites) : sans effet sur les niveaux
+  initQuiz([...shuffle(cs).map(c => ({ c, type: pickType(S.learned[c].box, c) })), ...(earOK() ? wearRevue(2) : [])]);
   render();
 }
 const cur = () => ui.ses.queue[ui.ses.i];
@@ -184,10 +191,11 @@ function settle(ok, extra) {
     save();
   }
   if (ui.ses.kind === 'duel') {
-    // duel : victoire ou erreur sur la paire ; en cas d'erreur, l'aide de la paire
-    noteMix(Q.c, Q.foe, ok);
+    // duel : victoire ou erreur sur la paire (à l'œil : S.mix ; à l'oreille : S.earMix) ; en cas d'erreur, son aide
+    const oreille = ui.ses.face === 'oreille';
+    (oreille ? noteEar : noteMix)(Q.c, Q.foe, ok);
     save();
-    tip = ok ? '' : pairHint(Q.c, Q.foe);
+    tip = ok ? '' : oreille ? earHint(Q.c, Q.foe) : pairHint(Q.c, Q.foe);
   }
   // piège : le kana choisi ressemble au bon → la confusion est retenue pour les duels
   const chosen = !ok && extra && extra.i != null && (Q.type === 'r2k' || Q.type === 'k2r') ? Q.o[extra.i] : null;
@@ -202,6 +210,24 @@ function settle(ok, extra) {
     save();
     tip = `Tu l’as confondu avec <span lang="ja">${chosen}</span> : ils iront dans tes duels.${tip ? '<br>' + tip : ''}`;
   }
+  // « Quel mot entends-tu ? » raté : la paire va dans les duels à l'oreille, avec ce qui change à l'oreille
+  if (Q.type === 'wear' && !ok && ui.ses.kind !== 'duel') {
+    noteEar(Q.c, Q.foe, false);
+    save();
+    tip = earHint(Q.c, Q.foe);
+  }
+  // piège à l'oreille : le kana choisi sonne proche du bon → la confusion va dans les duels à l'oreille
+  const heard = !ok && extra && extra.i != null && Q.type === 'ear' ? Q.o[extra.i] : null;
+  if (
+    heard &&
+    ui.ses.kind !== 'duel' &&
+    sosiesSon(Q.c).includes(heard) &&
+    (S.learned[heard] || ui.ses.set.has(heard))
+  ) {
+    noteEar(Q.c, heard, false);
+    save();
+    tip = TE.confondu(heard) + (tip ? '<br>' + tip : '');
+  }
   ui.ses.ans = Object.assign({ ok, msg, tip }, extra);
   sfx(!ok ? 'bad' : ui.ses.combo >= 3 && ui.ses.combo % 3 === 0 ? 'combo' : 'ok');
   if (!Q.retry) {
@@ -210,7 +236,8 @@ function settle(ok, extra) {
       ui.ses.ok++;
       ui.ses.xp += 2;
     } else ui.ses.miss.add(Q.c);
-    const g = ui.ses.kind === 'review' || ui.ses.kind === 'test' || (ui.ses.kind === 'lesson' && Q.rev);
+    // seuls les kana ont un niveau : un mot de l'écoute n'est jamais noté
+    const g = ITEMS[Q.c] && (ui.ses.kind === 'review' || ui.ses.kind === 'test' || (ui.ses.kind === 'lesson' && Q.rev));
     if (g && !ui.ses.graded.has(Q.c)) {
       ui.ses.graded.add(Q.c);
       ui.ses.ans.toGrade = Q.c;

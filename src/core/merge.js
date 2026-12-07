@@ -80,6 +80,14 @@ function merge(a, b) {
       const p = r.mix[k];
       if (!p || (v.at || 0) >= (p.at || 0)) r.mix[k] = v;
     }
+  // confusions à l'oreille : même règle que mix
+  r.earMix = {};
+  for (const m of [o.earMix, n.earMix])
+    for (const [k, v] of Object.entries(m || {})) {
+      if (!v || typeof v !== 'object') continue;
+      const p = r.earMix[k];
+      if (!p || (v.at || 0) >= (p.at || 0)) r.earMix[k] = v;
+    }
   // phrases du joueur : union ; kana connu des deux côtés → l'entrée la plus récente (un effacement, t = '', compris)
   r.memo = {};
   for (const m of [o.memo, n.memo])

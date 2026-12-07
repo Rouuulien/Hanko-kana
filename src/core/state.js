@@ -36,6 +36,7 @@ const fresh = () => ({
   days: {}, // secondes actives par jour « AAAA-MM-JJ » (60 derniers jours)
   stamps: {}, // jours où l'objectif a été atteint : true, figé une fois gagné
   part: {}, // poids des phrases de particules ratées : { n, at } par phrase (src/core/particules.js)
+  earMix: {}, // confusions à l'oreille (kana qui sonnent proche, paires de mots) : comme mix (src/core/ecoute.js)
 });
 /** La progression du joueur (objet unique). @type {State} */
 const S = fresh();
@@ -46,7 +47,7 @@ function replaceState(v) {
   Object.assign(S, v);
 }
 /** Champs de S qui doivent être des objets : null ou un tableau ferait planter le jeu au premier affichage. */
-const OBJECT_FIELDS = ['learned', 'done', 'tests', 'best', 'mix', 'memo', 'days', 'stamps', 'part'];
+const OBJECT_FIELDS = ['learned', 'done', 'tests', 'best', 'mix', 'memo', 'days', 'stamps', 'part', 'earMix'];
 /**
  * Lit une sauvegarde venue d'ailleurs (localStorage, code de secours, version en ligne).
  * Refusée (null) si ce n'est pas un objet dont `learned` est de type objet, comme avant.

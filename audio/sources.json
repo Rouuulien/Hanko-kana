@@ -1,4 +1,214 @@
 {
+ "~あか": {
+  "file": "7e-3042-304b.mp3",
+  "src": "lingualibre",
+  "author": "Fukujinzuke",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E8%B5%A4.wav"
+ },
+ "~あっか": {
+  "file": "7e-3042-3063-304b.mp3",
+  "src": "lingualibre",
+  "author": "Fukujinzuke",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E6%82%AA%E5%8C%96.wav"
+ },
+ "~いいえ": {
+  "file": "7e-3044-3044-3048.mp3",
+  "src": "lingualibre",
+  "author": "Fukujinzuke",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%84%E3%81%84%E3%81%88.wav"
+ },
+ "~いえ": {
+  "file": "7e-3044-3048.mp3",
+  "src": "lingualibre",
+  "author": "Fukujinzuke",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E5%AE%B6.wav"
+ },
+ "~いしょう": {
+  "file": "7e-3044-3057-3087-3046.mp3",
+  "src": "lingualibre",
+  "author": "Fukujinzuke",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E8%A1%A3%E8%A3%85.wav"
+ },
+ "~いたい": {
+  "file": "7e-3044-305f-3044.mp3",
+  "src": "lingualibre",
+  "author": "Fukujinzuke",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E7%97%9B%E3%81%84.wav"
+ },
+ "~いっしょう": {
+  "file": "7e-3044-3063-3057-3087-3046.mp3",
+  "src": "lingualibre",
+  "author": "Fukujinzuke",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E4%B8%80%E7%94%9F.wav"
+ },
+ "~いったい": {
+  "file": "7e-3044-3063-305f-3044.mp3",
+  "src": "lingualibre",
+  "author": "Fukujinzuke",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E4%B8%80%E4%BD%93.wav"
+ },
+ "~うる": {
+  "file": "7e-3046-308b.mp3",
+  "src": "lingualibre",
+  "author": "Fukujinzuke",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E5%A3%B2%E3%82%8B.wav"
+ },
+ "~おかし": {
+  "file": "7e-304a-304b-3057.mp3",
+  "src": "lingualibre",
+  "author": "Fukujinzuke",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%8A%E3%81%8B%E3%81%97.wav"
+ },
+ "~おかしい": {
+  "file": "7e-304a-304b-3057-3044.mp3",
+  "src": "lingualibre",
+  "author": "Fukujinzuke",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%8A%E3%81%8B%E3%81%97%E3%81%84.wav"
+ },
+ "~おっと": {
+  "file": "7e-304a-3063-3068.mp3",
+  "src": "lingualibre",
+  "author": "Fukujinzuke",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E5%A4%AB.wav"
+ },
+ "~おと": {
+  "file": "7e-304a-3068.mp3",
+  "src": "lingualibre",
+  "author": "Fukujinzuke",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E9%9F%B3.wav"
+ },
+ "~おばあさん": {
+  "file": "7e-304a-3070-3042-3055-3093.mp3",
+  "src": "lingualibre",
+  "author": "Fukujinzuke",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%8A%E3%81%B0%E3%81%82%E3%81%95%E3%82%93.wav"
+ },
+ "~おばさん": {
+  "file": "7e-304a-3070-3055-3093.mp3",
+  "src": "lingualibre",
+  "author": "Fukujinzuke",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%8A%E3%81%B0%E3%81%95%E3%82%93.wav"
+ },
+ "~かど": {
+  "file": "7e-304b-3069.mp3",
+  "src": "lingualibre",
+  "author": "Fukujinzuke",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%8B%E3%81%A9.wav"
+ },
+ "~かれ": {
+  "file": "7e-304b-308c.mp3",
+  "src": "lingualibre",
+  "author": "Fukujinzuke",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%8B%E3%82%8C.wav"
+ },
+ "~さっか": {
+  "file": "7e-3055-3063-304b.mp3",
+  "src": "lingualibre",
+  "author": "Fukujinzuke",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E4%BD%9C%E5%AE%B6.wav"
+ },
+ "~じゅう": {
+  "file": "7e-3058-3085-3046.mp3",
+  "src": "lingualibre",
+  "author": "Fukujinzuke",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E5%8D%81.wav"
+ },
+ "~じゆう": {
+  "file": "7e-3058-3086-3046.mp3",
+  "src": "lingualibre",
+  "author": "Fukujinzuke",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E8%87%AA%E7%94%B1.wav"
+ },
+ "~とおり": {
+  "file": "7e-3068-304a-308a.mp3",
+  "src": "lingualibre",
+  "author": "Fukujinzuke",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E9%80%9A%E3%82%8A.wav"
+ },
+ "~とり": {
+  "file": "7e-3068-308a.mp3",
+  "src": "lingualibre",
+  "author": "Fukujinzuke",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%A8%E3%82%8A.wav"
+ },
+ "~ふくろ": {
+  "file": "7e-3075-304f-308d.mp3",
+  "src": "lingualibre",
+  "author": "Fukujinzuke",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E8%A2%8B.wav"
+ },
+ "~ふくろう": {
+  "file": "7e-3075-304f-308d-3046.mp3",
+  "src": "lingualibre",
+  "author": "Fukujinzuke",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E6%A2%9F.wav"
+ },
+ "~ゆうき": {
+  "file": "7e-3086-3046-304d.mp3",
+  "src": "lingualibre",
+  "author": "Fukujinzuke",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E5%8B%87%E6%B0%97.wav"
+ },
+ "~ゆき": {
+  "file": "7e-3086-304d.mp3",
+  "src": "lingualibre",
+  "author": "Fukujinzuke",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%82%86%E3%81%8D.wav"
+ },
+ "~ウール": {
+  "file": "7e-30a6-30fc-30eb.mp3",
+  "src": "lingualibre",
+  "author": "Fukujinzuke",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%82%A6%E3%83%BC%E3%83%AB.wav"
+ },
+ "~カレー": {
+  "file": "7e-30ab-30ec-30fc.mp3",
+  "src": "lingualibre",
+  "author": "Fukujinzuke",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%82%AB%E3%83%AC%E3%83%BC.wav"
+ },
+ "~カード": {
+  "file": "7e-30ab-30fc-30c9.mp3",
+  "src": "lingualibre",
+  "author": "Fukujinzuke",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%82%AB%E3%83%BC%E3%83%89.wav"
+ },
+ "~サッカー": {
+  "file": "7e-30b5-30c3-30ab-30fc.mp3",
+  "src": "lingualibre",
+  "author": "Fukujinzuke",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%82%B5%E3%83%83%E3%82%AB%E3%83%BC.wav"
+ },
  "あ": {
   "file": "3042.mp3",
   "src": "lingualibre",

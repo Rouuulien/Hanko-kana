@@ -37,6 +37,7 @@ test('clé de stockage et valeurs par défaut figées', () => {
     'days',
     'stamps',
     'part',
+    'earMix',
   ]);
   assert.equal(fresh().goal, null, 'objectif du jour jamais choisi');
   assert.deepEqual([fresh().days, fresh().stamps], [{}, {}]);
@@ -106,6 +107,7 @@ test('readSave : refuse ce qui n’est pas une sauvegarde, répare les champs ob
   assert.deepEqual(readSave({ learned: {}, mix: [] }), { learned: {}, mix: {} });
   assert.deepEqual(readSave({ learned: {}, days: null, stamps: [] }), { learned: {}, days: {}, stamps: {} });
   assert.deepEqual(readSave({ learned: {}, part: null }), { learned: {}, part: {} });
+  assert.deepEqual(readSave({ learned: {}, earMix: null }), { learned: {}, earMix: {} });
   const ok = { learned: { あ: { box: 2, due: 1 } }, done: { 'h-a': true }, tests: { h1: 80 }, best: {}, xp: 9 };
   assert.deepEqual(readSave(ok), ok, 'une sauvegarde saine est rendue telle quelle');
   assert.notEqual(readSave(ok), ok, 'sans modifier l’objet reçu');

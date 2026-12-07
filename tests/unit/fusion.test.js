@@ -208,6 +208,21 @@ test('confusions (mix) : union, l’entrée la plus récente l’emporte, une pa
   });
 });
 
+test('confusions à l’oreille (earMix) : union, l’entrée la plus récente l’emporte, entrée abîmée ignorée', () => {
+  const a = { learned: {}, earMix: { 'す|つ': { n: 0, w: 0, at: T0 }, 'ねこ|ねっこ': { n: 2, w: 0, at: T0 } }, at: T0 };
+  const b = {
+    learned: {},
+    earMix: { 'す|つ': { n: 3, w: 1, at: T0 - HOUR }, 'ビル|ビール': { n: 1, w: 0, at: T0 - DAY }, 'x|y': null },
+    at: T0 + HOUR,
+  };
+  assert.deepEqual(merge(a, b).earMix, {
+    'す|つ': { n: 0, w: 0, at: T0 },
+    'ねこ|ねっこ': { n: 2, w: 0, at: T0 },
+    'ビル|ビール': { n: 1, w: 0, at: T0 - DAY },
+  });
+  assert.deepEqual(merge({ learned: {}, at: T0 }, { learned: {}, at: T0 + HOUR }).earMix, {});
+});
+
 test('confusions : vieil appareil sans mix, entrée abîmée ignorée', () => {
   const a = { learned: {}, mix: { 'シ|ツ': { n: 1, w: 0, at: T0 }, 'ぬ|め': null }, at: T0 };
   assert.deepEqual(merge(a, { learned: {}, at: T0 + HOUR }).mix, { 'シ|ツ': { n: 1, w: 0, at: T0 } });
