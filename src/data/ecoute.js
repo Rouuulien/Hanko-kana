@@ -10,6 +10,13 @@ const ja = (/** @type {string} */ s) => `<span lang="ja">${s}</span>`;
 /** Une paire de mots : `k[0]` le mot court, `k[1]` le long (un temps de plus), `f` leurs sens. */
 /** @typedef {{ k: [string, string], f: [string, string], sorte: Sorte, l: LeconE }} Paire */
 
+/** Le r japonais, battu, s'entend presque comme un d. @param {string} r @param {string} d */
+const battu = (r, d) =>
+  `${ja(r)} : la langue tape une fois derrière les dents, presque un d léger. ${ja(d)} appuie franchement.`;
+/** Le h, qui n'existe pas en français, se perd facilement. @param {string} h @param {string} v */
+const souffle = (h, v) =>
+  `${ja(h)} commence par un souffle, comme quand tu embues une vitre. ${ja(v)} attaque directement la voyelle.`;
+
 /** Kana qui sonnent proche sans se ressembler, avec ce qui les distingue à l'oreille. @type {{ k: [string, string], hint: string }[]} */
 const SONS = [
   {
@@ -17,19 +24,60 @@ const SONS = [
     hint: `${ja('つ')} commence par un petit t : « tsu », comme dans « tsar ». ${ja('す')} est un simple s.`,
   },
   { k: ['し', 'ち'], hint: `${ja('ち')} claque : « tchi », comme dans « tchèque ». ${ja('し')} reste doux, sans t.` },
-  {
-    k: ['ら', 'だ'],
-    hint: `${ja('ら')} : la langue tape une fois derrière les dents, presque un d léger. ${ja('だ')} appuie franchement.`,
-  },
+  { k: ['ら', 'だ'], hint: battu('ら', 'だ') },
+  { k: ['れ', 'で'], hint: battu('れ', 'で') },
+  { k: ['ろ', 'ど'], hint: battu('ろ', 'ど') },
   {
     k: ['ふ', 'ほ'],
     hint: `${ja('ふ')} : on souffle entre les lèvres presque fermées. ${ja('ほ')} : un h ouvert, puis o.`,
   },
+  { k: ['は', 'あ'], hint: souffle('は', 'あ') },
+  { k: ['へ', 'え'], hint: souffle('へ', 'え') },
+  { k: ['ほ', 'お'], hint: souffle('ほ', 'お') },
+  { k: ['ほ', 'を'], hint: souffle('ほ', 'を') },
   {
     k: ['し', 'ひ'],
     hint: `${ja('ひ')} : un h soufflé, la langue haute près du palais. ${ja('し')} : un « ch » doux, comme dans « chips ».`,
   },
 ];
+
+/** Sons de kana enregistrés par une personne (Lingua Libre, Fukujinzuke), en hiragana ; les autres sont de synthèse
+ *  (audio/sources.json). Deux adversaires d'un Duel à l'oreille sont toujours de la même voix. */
+const ENREGISTRES = new Set([
+  ...'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん',
+  ...'がぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽ',
+  'ちゃ',
+]);
+
+/** Voyelles telles qu'un francophone les lit. */
+const VOYELLE = { a: 'a', i: 'i', u: 'ou', e: 'é', o: 'o' };
+
+/** Aide d'un Duel à l'oreille hors des groupes de SONS, selon ce qui sépare les deux kana. */
+const AIDE = {
+  /** @param {string} sourd @param {string} sonore */
+  gorge: (sourd, sonore) =>
+    `${ja(sonore)} : la gorge vibre, pose la main sur ton cou pour le sentir. ${ja(sourd)} : seulement de l’air.`,
+  /** @param {string} h @param {string} b */
+  levres: (h, b) =>
+    `${ja(b)} : les lèvres se ferment, et la gorge vibre. ${ja(h)} : un simple souffle, sans fermer les lèvres.`,
+  /** @param {string} u @param {string} o */
+  uo: (u, o) => `${ja(u)} : les lèvres restent détendues, à peine arrondies. ${ja(o)} : la bouche s’arrondit bien.`,
+  /** @param {string} i @param {string} e */
+  ie: (i, e) =>
+    `${ja(i)} : les lèvres s’étirent, comme pour sourire. ${ja(e)} : la bouche s’ouvre un peu plus, entre « é » et « è ».`,
+  /** @param {string} n @param {string} m */
+  nm: (n, m) =>
+    `${ja(m)} : les lèvres se ferment. ${ja(n)} : la langue touche derrière les dents, les lèvres restent ouvertes.`,
+  /** @param {string} y @param {string} w */
+  yw: (y, w) => `${ja(y)} : un « y », comme dans « yaourt ». ${ja(w)} : un « ou », comme dans « ouate ».`,
+  /** @param {string} n @param {string} mu */
+  nmu: (n, mu) =>
+    `${ja(n)} : un son du nez, tenu, sans voyelle après. ${ja(mu)} : les lèvres se ferment, puis un petit « ou ».`,
+  /** @param {string} sh @param {string} ch */
+  shch: (sh, ch) => `${ja(ch)} claque : « tch », comme dans « tchèque ». ${ja(sh)} reste doux, sans t.`,
+  /** @param {string} a @param {string} b @param {string} va @param {string} vb */
+  autre: (a, b, va, vb) => `${ja(a)} finit en « ${va} », ${ja(b)} en « ${vb} » : même début, écoute la voyelle.`,
+};
 
 /** Paires enregistrées par une même personne (Lingua Libre, voir scripts/audio/titres-ecoute.json). @type {Paire[]} */
 const PAIRES = [
@@ -98,4 +146,4 @@ const TE = {
     miss ? 'Ces paires reviendront dans tes prochains duels à l’oreille.' : 'Sans faute : ton oreille est fine.',
 };
 
-export { SONS, PAIRES, MOT_E, SORTE, CARTE, TE };
+export { SONS, ENREGISTRES, VOYELLE, AIDE, PAIRES, MOT_E, SORTE, CARTE, TE };

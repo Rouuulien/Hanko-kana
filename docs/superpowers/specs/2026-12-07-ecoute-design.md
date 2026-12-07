@@ -191,3 +191,19 @@ Aujourd'hui, « Quel kana entends-tu ? » a deux défauts :
 - **Critère de transcription.** Whisper préfère les mots fréquents, même sur une voix native (ビル entendu ビール, スキー entendu 好き). Comparer sa transcription au mot attendu écarterait de bons enregistrements. Le critère retenu : Whisper transcrit les deux mots d'une paire différemment. Le seuil de durée devient « le long ne dure pas moins que le court » (un enregistrement plus lent que l'autre fausse le rapport : いしょう/いっしょう 1,02, bien distingués par Whisper).
 - **Paires retenues** (`src/data/ecoute.js`) : っ : おと/おっと, あか/あっか, いしょう/いっしょう, いたい/いったい ; voyelles longues : おばさん/おばあさん, ゆき/ゆうき, とり/とおり, いえ/いいえ, ふくろ/ふくろう, おかし/おかしい ; petit ゃ ゅ ょ : じゅう/じゆう ; ー : かれ/カレー, さっか/サッカー, かど/カード, うる/ウール. Écartées faute d'enregistrement ou de distinction : きて/きって, さか/さっか, ねこ/ねっこ, かこ/かっこ, へや/へいや, くき/くうき, びょういん/びよういん, きょう/きよう, ビル/ビール, ハト/ハート, いか/いっか, りゅう/りゆう, et おじさん/おじいさん (sur les fichiers finaux, Whisper entend « おじいさん » deux fois).
 
+
+## Révision du 07/12 (après la mise en ligne)
+
+- **Les Duels à l'oreille tournaient sur les mêmes kana.** Avec cinq groupes, les questions de kana revenaient toujours aux neuf mêmes sons (す つ し ち ら だ ふ ほ ひ), et seulement à ceux-là pour qui n'a pas fait les leçons de notion.
+- **Six groupes de plus dans SONS,** sur deux difficultés connues des francophones : le r battu, proche d'un d (れ/で, ろ/ど, avec ら/だ) ; le h, absent du français et facile à ne pas entendre (は/あ, へ/え, ほ/お, ほ/を : を se dit o). Ils servent aussi de piège à « Quel kana entends-tu ? ».
+- **Tous les kana dans les Duels à l'oreille** (demande de Julien, « Go »). Un duel n'a que deux choix : chaque kana affronte donc un kana qui sonne proche (`adversaires`, `src/core/ecoute.js`), dans cet ordre :
+  1. un groupe de SONS (les pièges) ;
+  2. la gorge qui vibre ou non (゛ et ゜) : か/が, ば/ぱ, きゃ/ぎゃ, ティ/ディ ; は/ば et ふ/ぶ ont leur aide (les lèvres se ferment) ;
+  3. une voyelle voisine, même consonne : u/o (う/お, きゅ/きょ), i/e (い/え) ;
+  4. une consonne voisine, même voyelle : n/m (な/ま), y/w (や/わ), sh/ch (しゅ/ちゅ), et ん/む ;
+  5. à défaut seulement, même consonne et autre voyelle (ちゃ/ち, ファ/フォ, りゃ/りょ, ヴァ/ヴィ).
+
+  Les deux sons d'une paire sont toujours de la même voix (`ENREGISTRES` : les 72 sons enregistrés par Fukujinzuke, vérifiés par un test contre `audio/sources.json`) : un son de synthèse n'affronte qu'un son de synthèse. Les 224 kana ont au moins un adversaire.
+- **Un piège sur deux.** Une séance prend les confusions d'abord, puis alterne une paire piège (groupe de SONS ou paire de mots) et une autre paire. Sinon, parmi environ 225 paires, les pièges ne sortiraient presque jamais.
+- **Une aide par sorte de paire** (`AIDE`, `src/data/ecoute.js`), dans l'écriture des kana.
+- **Prix :** certaines paires sont faciles (い/え) ; elles font réviser l'écoute de chaque kana plus qu'elles ne piègent.
