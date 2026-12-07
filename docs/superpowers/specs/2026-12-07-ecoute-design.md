@@ -1,0 +1,185 @@
+# L'écoute : des mots à reconnaître à l'oreille, et les Duels « à l'oreille »
+
+Le 2026-12-06, Julien a demandé ce qui manquait à Hanko pour être au meilleur niveau de sa catégorie. J'ai mis l'écoute en tête, en me trompant d'abord : la question « Quel kana entends-tu ? » existe déjà. Le 2026-12-07, Julien a dit « Go » sur la version corrigée. Il a retenu deux choses :
+- **A :** « Quel mot entends-tu ? » dans le Parcours et les révisions ;
+- **B :** les Duels « à l'oreille ».
+
+Le piège de l'écoute des kana est corrigé dans les deux cas.
+
+## Pourquoi
+
+Les débutants bloquent à l'oreille sur trois choses qu'un kana seul ne fait pas entendre :
+- **le petit っ :** きて « viens » / きって « timbre » ;
+- **les voyelles longues :** おばさん « tante » / おばあさん « grand-mère » ;
+- **le petit ゃ ゅ ょ :** びょういん « hôpital » / びよういん « salon de coiffure ».
+
+Elles n'existent que dans les mots. Le JLPT N5 a une épreuve d'écoute.
+
+Aujourd'hui, « Quel kana entends-tu ? » a deux défauts :
+- **Le piège est visuel.** Il vient des kana qui se ressemblent à l'œil (ぬ/め) : à l'oreille, il ne piège personne.
+- **Il peut proposer deux kana qui se disent pareil :** お et を, じ et ぢ, ず et づ. La question a alors deux bonnes réponses.
+
+## Ce que voit le joueur
+
+### 1. « Quel kana entends-tu ? » : un piège à l'oreille
+
+- **Même question, même place :** environ une question sur trois au deuxième passage d'une leçon, 15 à 20 % des révisions.
+- **Un sosie à l'oreille parmi les choix,** quand il en existe un : un kana qui sonne proche (す/つ, し/ち). Le sosie à l'œil n'y est plus.
+- **Jamais deux kana qui se disent pareil :** deux kana dont une lecture est commune (lecture principale ou autre lecture admise, comme お et を) ne sont jamais proposés ensemble.
+- **Une erreur sur un sosie à l'oreille** est retenue dans les confusions à l'oreille (voir Sauvegarde), et non plus dans celles des Duels à l'œil.
+
+### 2. « Quel mot entends-tu ? » (nouvelle question)
+
+- **La question :** le son d'un mot est lu tout de suite, avec un gros bouton pour le réécouter, comme pour un kana. Dessous, les deux mots d'une paire sont écrits en kana, sans romaji : il faut relier le son à l'écriture.
+- **La réponse :** ✓ ou ✗, puis « Écoute la différence ». Les deux mots y sont donnés, chacun avec son sens et son bouton d'écoute, avec une ligne sur ce qui change à l'oreille (« っ : un petit silence avant la consonne »).
+- **Dans le Parcours :** trois questions à la fin du quiz de trois leçons de notion :
+  - « Le petit っ » (`h-sokuon`) : paires du petit っ ;
+  - « Les voyelles longues » (`h-long`) : paires de voyelles longues ;
+  - « Le trait ー » (`k-bar`) : paires du trait ー.
+
+  Une fiche « À l'oreille » s'ajoute aussi à ces trois leçons, avec une paire à écouter.
+- **Le mot lu** est tiré au hasard dans la paire, et l'ordre des deux choix est mélangé.
+- **Dans les révisions et l'entraînement libre sur ses kana :**
+  - deux questions « Quel mot entends-tu ? » en fin de séance, dès qu'une de ces leçons est faite ;
+  - les paires confondues passent d'abord ;
+  - ces questions ne changent pas le niveau des kana.
+- **Sans son** (appareil muet, ou Réglages → Exercices d'écoute coupé) : ces questions n'apparaissent pas.
+
+### 3. Les Duels « à l'oreille »
+
+- **L'écran de départ des Duels a deux faces,** « À l'œil » et « À l'oreille ». Le choix vit le temps de la session, il n'est pas sauvegardé.
+- **À l'œil :** les Duels d'aujourd'hui, inchangés.
+- **À l'oreille, une question se joue ainsi :**
+  - un son est lu ;
+  - deux écritures sont proposées : deux kana (す/つ) ou deux mots (きて/きって) ;
+  - le joueur touche ce qu'il a entendu ;
+  - la réponse montre les deux, chacun avec son bouton d'écoute, et l'aide de la paire.
+- **Une partie compte douze duels :**
+  - **l'ordre :** les confusions à l'oreille d'abord, les plus fréquentes en tête, puis les paires disponibles au hasard ;
+  - **les deux sens :** chaque paire est jouée dans les deux sens, chacun des deux sons à son tour ;
+  - **la fin :** l'écran de résultats des Duels, avec « Rejouer ».
+- **Paires disponibles :**
+  - **kana :** les deux kana sont appris, dans la même écriture (hiragana ou katakana) ;
+  - **mots :** la leçon de la paire est faite (le petit っ, les voyelles longues, le trait ー). Les paires du petit ゃ ゅ ょ s'ouvrent avec « Les voyelles longues », car elles en contiennent toutes.
+- **Sans paire disponible :** le bouton est désactivé, avec une phrase qui dit quoi apprendre d'abord.
+- **Sans son :** la face « À l'oreille » dit pourquoi elle est fermée (appareil muet, ou réglage coupé).
+- **Une paire sort des confusions** après trois victoires d'affilée, comme pour les Duels à l'œil.
+
+```
+┌──────────────────────────────┐
+│ [ À l'œil ]  [ À l'oreille ] │
+│ Un son, deux écritures :     │
+│ touche ce que tu entends.    │
+│ Tes confusions d'abord       │
+│   きて / きって   2 erreurs   │
+│ 12 duels, environ 1 min      │
+│ [ Lancer les duels ]         │
+└──────────────────────────────┘
+┌──────────────────────────────┐
+│ Duel · qu'entends-tu ?       │
+│            (🔊)              │
+│   [ きて ]      [ きって ]    │
+├──────────────────────────────┤
+│ ✗ Tu as entendu きって,       │
+│   « timbre ».                │
+│ Écoute la différence :       │
+│ 🔊 きって timbre  🔊 きて viens │
+│ っ : un petit silence avant  │
+│ la consonne.  [ Continuer ]  │
+└──────────────────────────────┘
+```
+
+## Contenu (`src/data/ecoute.js`)
+
+- **Kana qui sonnent proche** (groupes, aide à l'oreille), écrits en hiragana et valables aussi en katakana. Candidats :
+  - す/つ ;
+  - し/ち ;
+  - ら/だ (le r japonais est battu, proche d'un d) ;
+  - ふ/ほ ;
+  - し/ひ.
+
+  Peu de groupes, mais solides.
+- **Paires de mots :** deux vrais mots courants, chacun avec son sens en français. Ils sont écrits comme dans les manuels, en hiragana, sauf les mots d'origine étrangère. Chaque paire indique sa leçon et sa sorte (petit っ, voyelle longue, petit ゃ ゅ ょ, trait ー). Candidats :
+  - **petit っ :** きて/きって, おと « son »/おっと « mari », さか « pente »/さっか « écrivain », ねこ/ねっこ « racine », かこ « passé »/かっこ « parenthèses » ;
+  - **voyelles longues :** おばさん/おばあさん, おじさん/おじいさん, ゆき « neige »/ゆうき « courage », とり « oiseau »/とおり « rue », いえ « maison »/いいえ « non », へや « chambre »/へいや « plaine », くき « tige »/くうき « air » ;
+  - **petit ゃ ゅ ょ :** びょういん/びよういん, じゅう « dix »/じゆう « liberté », きょう « aujourd'hui »/きよう « adroit » ;
+  - **trait ー :** ビル « immeuble »/ビール « bière », ハト « pigeon »/ハート « cœur ».
+- **Les mots des paires restent hors de `words.js`.** L'onglet Mots ne change pas, et les références golden non plus.
+- **Textes des écrans :** dans `src/data/ecoute.js`, groupés pour l'anglais à venir.
+
+## Sons
+
+- **Une seule voix par paire.** Les deux mots d'une paire sont dits par la même voix, sinon la voix trahit la réponse. Les sons de l'écoute des mots sont faits par la synthèse, avec la voix Kokoro déjà employée pour les autres mots (jf_alpha). Un mot qui a déjà un enregistrement (ゆき, とり, いえ, びょういん…) reçoit un second fichier, propre à l'écoute. L'onglet Mots garde l'enregistrement.
+- **Les kana qui sonnent proche** gardent leurs sons actuels, enregistrés par une même personne.
+- **Fabrication :** `scripts/audio/fabriquer.mjs`, avec une version écrite en kanji pour la voix (comme `voix-particules.json`). Le contrôle des phonèmes vérifie que cette version se dit comme le mot en kana.
+- **Vérification de la différence :** dans chaque paire, le mot long (っ, voyelle longue) dure nettement plus que le mot court, et une transcription locale (faster-whisper) retrouve le bon mot. Une paire qui échoue est écartée et non publiée.
+- **Crédits :** `audio/sources.json` et `audio/README.md`.
+
+## Sauvegarde (ajouts seulement)
+
+| Champ | Défaut | Sens | Fusion |
+| --- | --- | --- | --- |
+| `earMix` | `{}` | confusions à l'oreille : `{ n, w, at }` par paire (clé triée `a\|b`, kana ou mots), comme `mix` | par paire, l'entrée la plus récente (comme `mix`) |
+
+- `earMix` entre dans `fresh()`, `OBJECT_FIELDS` et `types/hanko.d.ts`.
+- `mix` ne change pas. Les anciennes erreurs d'écoute qui s'y trouvent restent comme elles sont.
+
+## Approches considérées
+
+- **Où vit l'écoute des mots :**
+  - **A. Parcours et révisions :** enseigne au bon moment, sans nouvel écran, mais on ne peut pas choisir de s'y entraîner ;
+  - **B. Duels « à l'oreille » :** réutilise le suivi des confusions et l'écran de résultats, sans nouveau bouton ;
+  - **C. Un mode Écoute dans Entraîner :** le plus clair, mais un cinquième bouton ne tient pas sur la ligne des modes.
+
+  **Retenu par Julien : A et B ensemble.**
+- **Les sons des paires :**
+  - prendre l'enregistrement quand il existe : la voix trahit la réponse ;
+  - **une seule voix de synthèse pour toute paire (retenu).**
+- **Les mots des paires :**
+  - les ajouter à `words.js` : l'onglet Mots grossit, et les références golden changent ;
+  - **une liste à part (retenu).**
+
+## Non-objectifs
+
+- Pas de dictée (écrire ce qu'on entend) : plus tard.
+- Pas d'écoute de phrases : plus tard, les sons des phrases de particules existent déjà.
+- Pas d'évaluation de la prononciation du joueur.
+- Pas de changement des voix existantes : le chantier des voix reste de côté.
+
+## Anti-objectifs
+
+- Une question où deux réponses sonnent pareil.
+- Une voix différente entre les deux mots d'une paire.
+- Un son de paire où la différence ne s'entend pas.
+
+## Laissé à l'implémentation
+
+- La liste finale des groupes et des paires, et leurs aides, choisies parmi les candidats ci-dessus, relues par Claude. Un natif reste la meilleure relecture.
+- Le dessin exact des écrans, à partir de la maquette, qui passe d'abord par Julien.
+- Le seuil exact de durée qui fait « nettement plus long ».
+- Le mélange des duels de kana et de mots dans une partie.
+
+## Tests
+
+- **Données :**
+  - groupes et paires bien formés ;
+  - les deux mots d'une paire diffèrent ;
+  - chaque paire a une leçon existante ;
+  - chaque son d'écoute existe ;
+  - les deux sons d'une paire ont la même source dans `sources.json` ;
+  - polices couvertes.
+- **Piège :**
+  - jamais deux kana de même lecture dans une question d'écoute (お/を, じ/ぢ, ず/づ, en hiragana comme en katakana) ;
+  - un sosie à l'oreille est proposé quand il existe ;
+  - l'erreur sur ce sosie va dans `earMix`, pas dans `mix`.
+- **Parcours :**
+  - trois questions « Quel mot entends-tu ? » dans `h-sokuon`, `h-long` et `k-bar` quand le son est possible, aucune sinon ;
+  - la fiche « À l'oreille ».
+- **Révisions :** deux questions de mots en fin de séance après une leçon faite, sans effet sur les niveaux des kana.
+- **Duels :**
+  - les deux faces ;
+  - la file à l'oreille (confusions d'abord, paires disponibles seulement, douze questions) ;
+  - les états désactivés (sans paire, sans son) ;
+  - la sortie après trois victoires.
+- **Sauvegarde :** défaut et réparation de `earMix`, fusion par l'entrée la plus récente.
+- **Références golden :** inchangées.
