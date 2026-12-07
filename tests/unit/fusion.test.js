@@ -223,6 +223,31 @@ test('confusions à l’oreille (earMix) : union, l’entrée la plus récente l
   assert.deepEqual(merge({ learned: {}, at: T0 }, { learned: {}, at: T0 + HOUR }).earMix, {});
 });
 
+test('dialogues : scènes faites au plus grand n et à l’at le plus récent ; répliques ratées à l’entrée la plus récente', () => {
+  const a = {
+    learned: {},
+    scenes: { 'd-konbini': { n: 3, at: T0 - DAY }, 'd-prix': { n: 1, at: T0 } },
+    dial: { 'd-konbini-05': { n: 2, at: T0 }, 'd-prix-05': { n: 1, at: T0 - DAY } },
+    at: T0,
+  };
+  const b = {
+    learned: {},
+    scenes: { 'd-konbini': { n: 1, at: T0 }, 'd-resto': { n: 1, at: T0 - HOUR }, x: null },
+    dial: { 'd-konbini-05': { n: 0, at: T0 - HOUR }, 'd-prix-05': { n: 0, at: T0 }, y: null },
+    at: T0 + HOUR,
+  };
+  const m = merge(a, b);
+  assert.deepEqual(m.scenes, {
+    'd-konbini': { n: 3, at: T0 },
+    'd-prix': { n: 1, at: T0 },
+    'd-resto': { n: 1, at: T0 - HOUR },
+  });
+  assert.deepEqual(m.dial, { 'd-konbini-05': { n: 2, at: T0 }, 'd-prix-05': { n: 0, at: T0 } });
+  const vieux = merge({ learned: {}, at: T0 }, a);
+  assert.deepEqual([vieux.scenes, vieux.dial], [a.scenes, a.dial]);
+  assert.deepEqual(merge({ learned: {}, at: T0 }, { learned: {}, at: T0 + HOUR }).scenes, {});
+});
+
 test('confusions : vieil appareil sans mix, entrée abîmée ignorée', () => {
   const a = { learned: {}, mix: { 'シ|ツ': { n: 1, w: 0, at: T0 }, 'ぬ|め': null }, at: T0 };
   assert.deepEqual(merge(a, { learned: {}, at: T0 + HOUR }).mix, { 'シ|ツ': { n: 1, w: 0, at: T0 } });

@@ -33,6 +33,8 @@ const FRESH = {
   stamps: {},
   part: {},
   earMix: {},
+  scenes: {},
+  dial: {},
 };
 
 test('la clé de stockage ne change jamais', async ({ hanko }) => {
@@ -110,6 +112,8 @@ test('ancien format n°1 (avant le dessin) : champs manquants complétés, rien 
     stamps: {},
     part: {},
     earMix: {},
+    scenes: {},
+    dial: {},
   });
 });
 
@@ -126,6 +130,8 @@ test('ancien format n°2 (avant les niveaux du Pinceau) : bl ajouté à 2, mix v
     stamps: {},
     part: {},
     earMix: {},
+    scenes: {},
+    dial: {},
   });
 });
 

@@ -71,6 +71,8 @@ export interface State {
   part: Record<string, { n: number; at: number }>;
   /** Confusions à l'oreille (kana qui sonnent proche, paires de mots de src/data/ecoute.js), comme `mix`. */
   earMix: Record<string, Mix>;
+  scenes: Record<string, { n: number; at: number }>;
+  dial: Record<string, { n: number; at: number }>;
   /** Horodatage de la dernière sauvegarde (absent sur un appareil qui n'a jamais rien enregistré). */
   at?: number;
   /** Champs d'une version plus récente du jeu : conservés tels quels. */

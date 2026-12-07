@@ -1,0 +1,138 @@
+// @ts-check
+/* ---------- dialogues : ouverture des scènes, tuiles, file d'une scène, choix, romaji, notes ----------
+   Une scène passe par le moteur des quiz (src/modes/quiz.js, ui.ses.kind = 'scene') : une entrée par réplique, `dline`
+   quand elle arrive simplement, `dfill` / `dsens` / `drep` quand elle porte un exercice. Les répliques ratées pèsent
+   dans S.dial (comme S.part), les scènes finies sont comptées dans S.scenes. Conception :
+   docs/superpowers/specs/2026-12-07-dialogues-design.md. */
+import { LIGNE, SCENE, SCENES } from '../data/dialogues.js';
+import { ITEMS, UN } from '../data/kana.js';
+import { shuffleWith } from '../util.js';
+import { adversaires, memeLecture } from './ecoute.js';
+import { romaji } from './romaji.js';
+import { S } from './state.js';
+
+/** @typedef {import('../data/dialogues.js').Exo} Exo */
+/** @typedef {{ c: string, type: 'dline' | 'dfill' | 'dsens' | 'drep', o?: string[] }} QD */
+
+/** Les scènes s'ouvrent quand les leçons de « Hiragana · les bases » (h1) sont toutes faites. */
+const ouvertes = () => UN.h1.lessons.every(l => S.done[l.id]);
+
+/** Tuiles d'un mot : une combinaison (きゃ, ニュ) d'un bloc, sinon un caractère, petit っ et trait ー compris. @param {string} mot @returns {string[]} */
+function decoupe(mot) {
+  const ch = [...mot],
+    o = [];
+  for (let i = 0; i < ch.length;) {
+    const two = ch[i] + (ch[i + 1] || '');
+    if (ITEMS[two]) {
+      o.push(two);
+      i += 2;
+    } else o.push(ch[i++]);
+  }
+  return o;
+}
+
+/**
+ * Tuiles de « Complète ce que tu entends » : celles du mot et deux pièges de la même écriture, qui sonnent proche
+ * d'un kana du mot quand c'est possible (adversaires de l'écoute), jamais de même lecture qu'un kana du mot.
+ * @param {string} mot @param {() => number} [rnd] @returns {string[]}
+ */
+function tuiles(mot, rnd = Math.random) {
+  const d = decoupe(mot),
+    kana = d.filter(x => ITEMS[x]),
+    s = ITEMS[kana[0]].s;
+  const ok = (/** @type {string} */ x) =>
+    !!ITEMS[x] && ITEMS[x].s === s && !d.includes(x) && !kana.some(y => memeLecture(x, y));
+  const pieges = shuffleWith([...new Set(kana.flatMap(adversaires))].filter(ok), rnd).slice(0, 2);
+  if (pieges.length < 2)
+    pieges.push(
+      ...shuffleWith(
+        Object.keys(ITEMS).filter(x => ok(x) && !pieges.includes(x)),
+        rnd,
+      ).slice(0, 2 - pieges.length),
+    );
+  return shuffleWith([...d, ...pieges], rnd);
+}
+
+/** Exercice porté par une réplique. @param {string} id @returns {Exo | undefined} */
+const exo = id => SCENE[LIGNE[id]?.scene]?.exos.find(e => e.l === id);
+
+/** La réplique avec le mot de « Complète » remplacé par ＿＿ (la réplique telle quelle sans cet exercice). @param {string} id */
+function trou(id) {
+  const e = exo(id),
+    j = LIGNE[id].j;
+  if (!e || e.t !== 'complete') return j;
+  return j.replace(new RegExp(`(^|[ 、])${e.mot}(?=[ 、。？]|$)`), '$1＿＿');
+}
+
+/** La question d'une réplique d'exercice (null sans exercice). @param {string} id @param {() => number} rnd @returns {QD | null} */
+function question(id, rnd) {
+  const e = exo(id);
+  if (!e) return null;
+  const l = LIGNE[id];
+  if (e.t === 'complete') return { c: id, type: 'dfill', o: tuiles(e.mot, rnd) };
+  if (e.t === 'reponse') return { c: id, type: 'drep', o: shuffleWith([l.j, ...e.pieges], rnd) };
+  const autres = shuffleWith(
+    [...new Set(SCENE[l.scene].lignes.map(x => x.f))].filter(f => f !== l.f),
+    rnd,
+  ).slice(0, 2);
+  return { c: id, type: 'dsens', o: shuffleWith([l.f, ...autres], rnd) };
+}
+
+/** File d'une scène : une entrée par réplique, dans l'ordre. @param {string} id @param {() => number} [rnd] @returns {QD[]} */
+function sceneQueue(id, rnd = Math.random) {
+  const s = SCENE[id];
+  return s ? s.lignes.map(l => question(l.id, rnd) || { c: l.id, type: 'dline' }) : [];
+}
+
+/** Bonne réponse : le mot à compléter, le sens, ou la réplique. @param {{ c: string, type: string }} Q */
+function bonneD(Q) {
+  if (Q.type === 'dfill') {
+    const e = exo(Q.c);
+    return e && e.t === 'complete' ? e.mot : '';
+  }
+  return Q.type === 'dsens' ? LIGNE[Q.c].f : LIGNE[Q.c].j;
+}
+
+/** Particules seules lues autrement qu'écrites. @type {Record<string, string>} */
+const PARTICULE = { は: 'wa', へ: 'e', を: 'o' };
+/** @type {Record<string, string>} */
+const PONCT = { '。': '.', '、': ',', '？': '?' };
+/** Romaji d'une réplique : mot par mot, particules は, へ, を lues wa, e, o, ponctuation gardée. @param {string} j */
+const romajiLigne = j =>
+  j
+    .replace(/、/g, '、 ')
+    .split(' ')
+    .filter(Boolean)
+    .map(t => {
+      const [, mot, p] = /** @type {RegExpExecArray} */ (/^(.*?)([。、？]?)$/.exec(t));
+      return (PARTICULE[mot] || romaji(mot)) + (PONCT[p] || '');
+    })
+    .join(' ');
+
+/** Note une réponse : une erreur alourdit la réplique, une réussite l'allège (jamais sous 0). @param {string} id @param {boolean} ok */
+function noteDial(id, ok) {
+  const n = (S.dial[id] && S.dial[id].n) || 0;
+  S.dial[id] = { n: Math.max(0, n + (ok ? -1 : 1)), at: Date.now() };
+}
+
+/** Une scène jouée jusqu'au bout. @param {string} id */
+function finScene(id) {
+  S.scenes[id] = { n: ((S.scenes[id] && S.scenes[id].n) || 0) + 1, at: Date.now() };
+}
+
+/**
+ * Questions de dialogue de la fin des révisions : « Complète » et « Que réponds-tu ? » des scènes faites, les répliques
+ * ratées d'abord. Vide sans scène faite. @param {number} [n] @param {() => number} [rnd] @returns {QD[]}
+ */
+function dialRevue(n = 2, rnd = Math.random) {
+  const poids = (/** @type {Exo} */ e) => (S.dial[e.l] && S.dial[e.l].n) || 0;
+  const es = SCENES.filter(s => S.scenes[s.id])
+    .flatMap(s => s.exos)
+    .filter(e => e.t === 'complete' || e.t === 'reponse');
+  return shuffleWith(es, rnd)
+    .sort((a, b) => poids(b) - poids(a))
+    .slice(0, n)
+    .map(e => /** @type {QD} */ (question(e.l, rnd)));
+}
+
+export { ouvertes, decoupe, tuiles, exo, trou, sceneQueue, bonneD, romajiLigne, noteDial, finScene, dialRevue };
