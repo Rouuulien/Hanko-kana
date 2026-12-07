@@ -8,6 +8,12 @@ export const sortKeys = o =>
   );
 /** Geste du joueur : ouvrir un onglet (home, path, sheet, words, train) ou un mode d'entraînement (rush, brush). */
 export async function ouvrir(page, id) {
+  if (id === 'mots') {
+    // la liste de mots : onglet Dialogues (id words), face Mots
+    await page.locator('.tabbar [data-act="page"][data-id="words"]').click();
+    await page.locator('[data-act="wface"][data-v="mots"]').click();
+    return;
+  }
   if (id === 'rush' || id === 'brush') await page.locator('.tabbar [data-act="page"][data-id="train"]').click();
   await page.locator(`[data-act="page"][data-id="${id}"]`).first().click();
 }

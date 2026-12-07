@@ -21,6 +21,7 @@ import {
 import { rKey, startRush, stopRush } from '../modes/rush.js';
 import { startDuel } from '../modes/duel.js';
 import { startPart } from '../modes/particules.js';
+import { startScene } from '../modes/dialogues.js';
 import { cloud, resetProgress, save, sbDelete, sbLogin, sbSetPw } from '../sync/cloud.js';
 import { deleteLabel } from './account.js';
 import { ui } from './app-state.js';
@@ -132,6 +133,13 @@ app.addEventListener('click', e => {
       break;
     case 'dstart':
       startDuel();
+      break;
+    case 'wface': // onglet Dialogues : Scènes ou Mots ; état d'interface, non sauvegardé
+      ui.wface = b.dataset.v === 'mots' ? 'mots' : 'scenes';
+      render();
+      break;
+    case 'scene':
+      startScene(/** @type {string} */ (b.dataset.id));
       break;
     case 'pstart':
       startPart();

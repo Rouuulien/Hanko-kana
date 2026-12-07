@@ -3,9 +3,11 @@
    Rien de tout cela n'est sauvegardé : la progression du joueur est dans S (src/core/state.js). */
 const ui = {
   view: 'home', // écran courant : home (les onglets), cards, quiz, res, set, rush, rushres, brush, brushres
-  tab: 'home', // onglet ouvert quand view === 'home' : home, path, sheet, words, train (l'appli s'ouvre sur Accueil)
+  tab: 'home', // onglet ouvert quand view === 'home' : home, path, sheet, words (Dialogues), train (l'appli s'ouvre sur Accueil)
   train: 'rush', // mode choisi dans l'onglet Entraîner : rush (Rafale), brush (Pinceau), duel (Duels) ou part (Particules)
   duelFace: 'oeil', // face des Duels : oeil (kana qui se ressemblent) ou oreille (sons proches), non sauvegardée
+  wface: 'scenes', // face de l'onglet Dialogues (id words) : scenes (les scènes) ou mots (la liste de mots), non sauvegardée
+  trad: false, // scène de dialogue : romaji et français affichés sous les bulles (œil), cachés au départ, non sauvegardé
   scroll: {}, // position de défilement de chaque onglet, retrouvée au retour (non sauvegardée)
   aide: {}, // aides repliées ouvertes (Tableau : sheet, Mots : wlong), gardées aux réaffichages (non sauvegardé)
   goalAutre: false, // Réglages : champ « Autre » de l'objectif du jour ouvert

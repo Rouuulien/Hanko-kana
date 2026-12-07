@@ -11,6 +11,7 @@ import { ITEMS, LES, TOTAL, UNITS, lineCue, unitItems } from '../data/kana.js';
 import { tipsFor } from '../data/notes.js';
 import { NOTIONS } from '../data/notions.js';
 import { PHRASE, PLECONS, TP } from '../data/particules.js';
+import { TD } from '../data/dialogues.js';
 import { LECTURE, bonne, frQ, sonQ, texteQ } from '../core/particules.js';
 import { WORD, WORDS } from '../data/words.js';
 import { choiceReading, readingChoices } from '../core/wordquiz.js';
@@ -35,10 +36,11 @@ import {
   TAB_PATH,
   TAB_SHEET,
   TAB_TRAIN,
-  TAB_WORDS,
+  TAB_DIAL,
 } from './icons.js';
 import { hintBtn, padHTML, padTools } from './pad.js';
 import { koiSeal } from './koi.js';
+import { scenesV } from './dialogues-view.js';
 import { logoSeal } from './logo.js';
 import { muteBtn } from './sounds.js';
 import { canHear } from './voice.js';
@@ -72,7 +74,7 @@ const TABS = [
   ['home', 'Accueil', TAB_HOME],
   ['path', 'Parcours', TAB_PATH],
   ['sheet', 'Tableau', TAB_SHEET],
-  ['words', 'Mots', TAB_WORDS],
+  ['words', TD.onglet, TAB_DIAL], // onglet Dialogues (id words gardé) : scènes et mots
   ['train', 'Entraîner', TAB_TRAIN],
 ];
 function tabbar() {
@@ -210,14 +212,25 @@ function sheetV() {
   <div class="leg">Nouveau <i></i> Maîtrisé</div></div>`;
 }
 
-function wordsV() {
+/** Face Mots de l'onglet Dialogues : la liste des mots, lisibles d'abord. */
+function motsV() {
   const r = WORDS.filter(w => canRead(w)),
     l = WORDS.filter(w => !canRead(w));
   const card = (w, ok) =>
     `<button class="wd ${ok ? '' : 'locked'}" data-act="say" data-t="${w.j}" aria-label="${w.j}, ${w.r}, ${w.f}"><span class="j" lang="ja">${w.j}</span><span class="r${hideRomaji(w.t) ? ' rh' : ''}">${w.r}</span><span class="f">${w.f}</span></button>`;
-  return `<div class="words"><p class="lead">${r.length ? `Tu peux lire <b>${r.length} mots</b>. Les autres se dévoileront au fil des leçons.` : `Aucun mot lisible pour l’instant. Après les voyelles, tu liras déjà <span class="w" lang="ja">あい</span> !`}</p>
+  return `<p class="lead">${r.length ? `Tu peux lire <b>${r.length} mots</b>. Les autres se dévoileront au fil des leçons.` : `Aucun mot lisible pour l’instant. Après les voyelles, tu liras déjà <span class="w" lang="ja">あい</span> !`}</p>
   <details class="aide" data-aide="wlong"${ui.aide.wlong ? ' open' : ''}><summary>${AIDE.longues}</summary><p class="mut wlong">Un «&nbsp;ou&nbsp;» après un son en «&nbsp;o&nbsp;», ou le trait <span lang="ja">ー</span>, allonge la voyelle. <span lang="ja">ぎんこう</span> (ginkou) se dit «&nbsp;ginkō&nbsp;», <span lang="ja">コーヒー</span> «&nbsp;kōhī&nbsp;».</p></details>
-  <div class="wgrid">${r.map(w => card(w, true)).join('')}${l.map(w => card(w, false)).join('')}</div></div>`;
+  <div class="wgrid">${r.map(w => card(w, true)).join('')}${l.map(w => card(w, false)).join('')}</div>`;
+}
+/** Onglet Dialogues : deux faces, Scènes (par défaut) et Mots ; la face choisie n'est pas sauvegardée. */
+function wordsV() {
+  const faces = [
+    ['scenes', TD.scenes],
+    ['mots', TD.mots],
+  ]
+    .map(([v, t]) => `<button data-act="wface" data-v="${v}" aria-pressed="${ui.wface === v}">${t}</button>`)
+    .join('');
+  return `<div class="words"><nav class="seg" aria-label="${TD.onglet}">${faces}</nav>${ui.wface === 'mots' ? motsV() : scenesV()}</div>`;
 }
 
 /** Bouton Quitter de la fiche et du quiz. */

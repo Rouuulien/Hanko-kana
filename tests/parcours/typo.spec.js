@@ -56,7 +56,7 @@ test('jetons calculés : marque, texte, onglets, boutons, titres, mot japonais e
   expect(Math.abs(parseFloat(titre.ls) + 0.5)).toBeLessThan(0.05);
   expect(titre.family).toMatch(/^"?Inter/);
 
-  await ouvrir(page, 'words');
+  await ouvrir(page, 'mots');
   const mot = await style(page, '.wd .j');
   expect([mot.size, mot.lh, mot.weight]).toEqual(['24px', '32px', '400']);
   expect(mot.family).toMatch(/^"?Noto Sans JP/);

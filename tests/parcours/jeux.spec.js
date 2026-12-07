@@ -158,7 +158,7 @@ test('Rafale en mots, particule : こんにちは se tape « konnichiwa », « h
   });
   await page.reload();
   await page.waitForFunction(() => !!globalThis.__hanko);
-  await ouvrir(page, 'words');
+  await ouvrir(page, 'mots');
   await expect(page.locator('.wd', { hasText: 'こんにちは' }).locator('.r')).toHaveText('konnichiwa');
   await ouvrir(page, 'rush');
   await page.locator('[data-act="rstart"]').click();
