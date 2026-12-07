@@ -120,3 +120,13 @@ Exercices : *Complète* sur ふくろ (pièges ぶ, ほ) ; *Que réponds-tu ?* a
 - Le détail des icônes de scène et des bulles (dans l'esprit sobre du « bassin »), validé par la maquette.
 - Le moteur : réutiliser `initQuiz` avec de nouveaux types, ou un petit moteur de scène, selon ce qui reste le plus simple.
 - Le choix exact des voix Kokoro après écoute.
+
+## Révisions à l'exécution (07/12)
+
+- **L'œil des traductions** (demande de Julien sur la maquette) : sur l'écran de scène, un bouton œil à droite du titre affiche ou cache, sous chaque bulle, le romaji et le français. Cachés au départ ; état d'interface non sauvegardé (`ui.trad`). Le récapitulatif « Tu sais dire » garde toujours son français. Toucher une bulle ne montre plus rien : l'œil remplace ce geste.
+- **Onglet** : icône de bulle à la place du livre de Mots ; l'id `words` reste.
+- **Voix** : choisies par transcription Whisper medium (Claude ne peut pas écouter). La voix masculine `jm_kumo` lisait 千円 « 声援 » et いえいえ « やや » : la vendeuse de *Combien ça coûte ?* est une voix de femme (`jf_gongitsune`), et deux répliques s'allongent, おべんとう、あたためますか (au lieu de あたためますか) et いえいえ、だいじょうぶ です よ (au lieu de いえいえ).
+- **Registre des traductions** : « vous » avec le personnel et les inconnus, « tu » avec Haruka.
+- **Fin de scène** : pas de bloc « À retravailler » (le récapitulatif et la phrase de fin le remplacent) ; « Rejouer » et « Autres scènes ».
+- **Révisions** : les deux questions de dialogue viennent même sans son ; « Que réponds-tu ? » y montre la réplique de l'autre qui précède.
+
