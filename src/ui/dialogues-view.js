@@ -1,9 +1,17 @@
-/* ---------- dialogues : grille de scènes (onglet Dialogues, face Scènes) ----------
-   Une carte par scène : petite icône au trait (dessinée pour Hanko), titre, phrase clé, sceau quand elle est faite.
+/* ---------- dialogues : grille de scènes, scène en cours, récapitulatif ----------
+   Grille (onglet Dialogues, face Scènes) : une carte par scène, petite icône au trait dessinée pour Hanko, titre,
+   phrase clé, sceau quand elle est faite. Scène : les répliques en bulles (l'autre à gauche, toi à droite), chacune
+   avec son son ; l'œil affiche romaji et français sous les bulles, jamais sur une réplique d'exercice avant la réponse.
    Conception : docs/superpowers/specs/2026-12-07-dialogues-design.md. */
-import { ouvertes } from '../core/dialogues.js';
+import { bonneD, ouvertes, precedente, romajiLigne, trou } from '../core/dialogues.js';
+import { hideRomaji } from '../core/reading.js';
+import { toks } from '../core/romaji.js';
+import { dialKey } from '../core/sound.js';
 import { S } from '../core/state.js';
-import { SCENES, TD } from '../data/dialogues.js';
+import { LIGNE, SCENE, SCENES, TD } from '../data/dialogues.js';
+import { ITEMS } from '../data/kana.js';
+import { ui } from './app-state.js';
+import { CHECK, OEIL, OEIL_OFF, SPK } from './icons.js';
 import { koiSeal } from './koi.js';
 
 /** Icônes des scènes : trait à l'encre, un accent du rouge de Koï. */
@@ -31,4 +39,116 @@ function scenesV() {
   return `<p class="lead">${ok ? TD.lead : TD.ferme}</p><div class="scs">${cartes}</div>`;
 }
 
-export { scenesV };
+/** Romaji d'une réplique, sauf si tous ses kana sont bien sus (règle de hideRomaji, réglage S.romaji). @param {string} j */
+const romajiVu = j => (hideRomaji(toks(j.replace(/[ 、。？]/g, ''))) ? '' : romajiLigne(j));
+
+/**
+ * Une bulle : la réplique (ou `texte` à sa place), son bouton d'écoute, et sous elle romaji et français quand l'œil
+ * est ouvert et que `trad` le permet. `nom` : qui parle, quand la personne change.
+ * @param {string} id @param {{ now?: boolean, texte?: string, trad?: boolean, nom?: boolean }} [o]
+ */
+function bulle(id, { now = false, texte, trad = true, nom = false } = {}) {
+  const l = LIGNE[id],
+    r = romajiVu(l.j);
+  const qui = l.qui === 'toi' ? TD.toi : SCENE[l.scene].autre;
+  // sous la bulle : le romaji sans sa ponctuation finale, puis le français
+  const tr = trad && ui.trad ? `<span class="tr">${r ? `${r.replace(/[.?]$/, '')} · ` : ''}${l.f}</span>` : '';
+  return `<div class="bl ${l.qui}${now ? ' now' : ''}">${nom ? `<span class="qui">${qui}</span>` : ''}<div class="bb"><span class="tx"><span class="j" lang="ja">${texte ?? l.j}</span>${tr}</span><button class="say" data-act="say" data-t="${dialKey(id)}" aria-label="Réécouter">${SPK}</button></div></div>`;
+}
+
+/** Les bulles, avec le nom de qui parle quand la personne change. @param {{ id: string, now?: boolean, texte?: string, trad?: boolean }[]} xs */
+const bulles = xs =>
+  xs.map((x, i) => bulle(x.id, { ...x, nom: i === 0 || LIGNE[xs[i - 1].id].qui !== LIGNE[x.id].qui })).join('');
+
+/** Zone de réponse : bouton Continuer, tuiles de « Complète » ou trois choix. @param {import('../core/dialogues.js').QD} Q */
+function zone(Q) {
+  const A = ui.ses.ans;
+  if (Q.type === 'dline') return `<button class="btn ac" data-act="dsuite">${TD.suite}</button>`;
+  if (Q.type === 'dfill') {
+    const sel = /** @type {number[]} */ (ui.ses.tuiles || []),
+      o = /** @type {string[]} */ (Q.o);
+    const tuiles = o
+      .map((k, i) => {
+        const r = ITEMS[k] && !hideRomaji([k]) ? ITEMS[k].r : '';
+        return `<button class="tile" data-act="tuile" data-i="${i}" ${A || sel.includes(i) ? 'disabled' : ''}><b lang="ja">${k}</b><small>${r || '&nbsp;'}</small></button>`;
+      })
+      .join('');
+    const vide = !sel.length || !!A;
+    return `<p class="ask2">${TD.askComplete}</p><div class="slot" lang="ja" aria-live="polite">${sel.map(i => `<span>${o[i]}</span>`).join('')}</div>
+    <div class="tiles">${tuiles}</div>
+    <div class="dacts"><button class="btn gh" data-act="teff" ${vide ? 'disabled' : ''}>${TD.effacer}</button><button class="btn ac" data-act="tval" ${vide ? 'disabled' : ''}>${TD.valider}</button></div>`;
+  }
+  const bon = bonneD(Q);
+  const choix = /** @type {string[]} */ (Q.o)
+    .map((o, i) => {
+      const cls = A ? (o === bon ? 'ok' : i === A.i ? 'bad' : '') : '';
+      const t = Q.type === 'drep' ? `<span lang="ja">${o}</span>` : o;
+      return `<button class="opt dl ${cls}" data-act="opt" data-i="${i}" ${A ? 'disabled' : ''}>${t}${cls === 'ok' ? CHECK : ''}</button>`;
+    })
+    .join('');
+  return `<p class="ask2">${Q.type === 'drep' ? TD.askRep : TD.askSens}</p><div class="opts1">${choix}</div>`;
+}
+
+/** Panneau de réponse d'un exercice : juste ou faux, avec la bonne réponse. @param {import('../core/dialogues.js').QD} Q */
+function retour(Q) {
+  const A = ui.ses.ans;
+  if (!A) return '';
+  const l = LIGNE[Q.c],
+    bon = bonneD(Q);
+  const note = A.ok
+    ? ''
+    : Q.type === 'drep'
+      ? TD.bonneRep(`<span lang="ja">${bon}</span>`, l.f)
+      : TD.bonne(Q.type === 'dfill' ? `<span lang="ja">${bon}</span>` : `«\u00a0${bon}\u00a0»`);
+  return `<div class="fb ${A.ok ? 'ok' : 'bad'}"><div class="fb-in"><div class="fb-m"><div class="msg"><b>${A.msg}</b>${note ? `<span class="note">${note}</span>` : ''}</div></div><button class="btn ${A.ok ? 'ac' : 'gh'}" data-act="next" id="nb">Continuer</button></div></div>`;
+}
+
+/**
+ * Écran d'une réplique de scène (ou d'une question de dialogue des révisions) : titre et œil, bulles déjà dites, la
+ * réplique courante (à trou avant la réponse pour « Complète », absente avant la réponse pour « Que réponds-tu ? »),
+ * la zone de réponse et le retour. `top` : la barre du haut du quiz.
+ * @param {import('../core/dialogues.js').QD} Q @param {string} top
+ */
+function sceneQV(Q, top) {
+  const A = ui.ses.ans,
+    l = LIGNE[Q.c];
+  const avant = (
+    ui.ses.kind === 'scene'
+      ? ui.ses.queue.slice(0, ui.ses.i).map((/** @type {{ c: string }} */ x) => x.c)
+      : Q.type === 'drep'
+        ? [precedente(Q.c)].filter(Boolean)
+        : []
+  ).map(id => ({ id: /** @type {string} */ (id) }));
+  const fait = !!A || Q.type === 'dline';
+  const courante =
+    Q.type === 'drep' && !A
+      ? []
+      : [
+          {
+            id: Q.c,
+            now: true,
+            trad: fait,
+            texte:
+              Q.type === 'dfill' && !A
+                ? trou(Q.c).replace('＿＿', `<span class="trou" aria-label="${TD.trou}">＿＿</span>`)
+                : undefined,
+          },
+        ];
+  const tete = `<div class="shead"><span></span><p class="scap">${SCENE[l.scene].t}</p><button class="oeil" data-act="trad" aria-pressed="${ui.trad}" aria-label="${ui.trad ? TD.masquer : TD.afficher}">${ui.trad ? OEIL : OEIL_OFF}</button></div>`;
+  return `${top}
+  <div class="qz dq${A ? ' ans' : ''}">${tete}<div class="chat">${bulles([...avant, ...courante])}</div>${zone(Q)}${retour(Q)}</div>`;
+}
+
+/** Récapitulatif « Tu sais dire » de la fin d'une scène : répliques clés, leur son, romaji et français. @param {string} id */
+function saisV(id) {
+  const ls = SCENE[id].sais
+    .map(x => {
+      const l = LIGNE[x],
+        r = romajiVu(l.j);
+      return `<div class="dsl"><button class="say" data-act="say" data-t="${dialKey(x)}" aria-label="Écouter">${SPK}</button><span class="tx"><span class="j" lang="ja">${l.j}</span>${r ? `<span class="r">${r}</span>` : ''}<span class="f">${l.f}</span></span></div>`;
+    })
+    .join('');
+  return `<div class="dsais"><h2>${TD.sais}</h2>${ls}</div>`;
+}
+
+export { scenesV, sceneQV, saisV };

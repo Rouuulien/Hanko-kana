@@ -53,6 +53,13 @@ function tuiles(mot, rnd = Math.random) {
   return shuffleWith([...d, ...pieges], rnd);
 }
 
+/** La réplique d'avant dans la scène (null pour la première ou une réplique inconnue). @param {string} id @returns {string | null} */
+function precedente(id) {
+  const s = SCENE[LIGNE[id]?.scene];
+  const i = s ? s.lignes.findIndex(l => l.id === id) : -1;
+  return i > 0 ? s.lignes[i - 1].id : null;
+}
+
 /** Exercice porté par une réplique. @param {string} id @returns {Exo | undefined} */
 const exo = id => SCENE[LIGNE[id]?.scene]?.exos.find(e => e.l === id);
 
@@ -135,4 +142,17 @@ function dialRevue(n = 2, rnd = Math.random) {
     .map(e => /** @type {QD} */ (question(e.l, rnd)));
 }
 
-export { ouvertes, decoupe, tuiles, exo, trou, sceneQueue, bonneD, romajiLigne, noteDial, finScene, dialRevue };
+export {
+  ouvertes,
+  decoupe,
+  tuiles,
+  exo,
+  trou,
+  precedente,
+  sceneQueue,
+  bonneD,
+  romajiLigne,
+  noteDial,
+  finScene,
+  dialRevue,
+};

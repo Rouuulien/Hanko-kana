@@ -79,3 +79,162 @@ test('toucher une carte lance la scène (vue quiz, kind scene)', async ({ hanko 
     8,
   ]);
 });
+
+/* ---------- jouer une scène ---------- */
+/** Note les fichiers joués (`__joue`), sans haut-parleur. */
+const espion = hanko =>
+  hanko.page.addInitScript(() => {
+    window.__joue = [];
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...a) {
+      window.__joue.push(this.__url);
+      return start.apply(this, a);
+    };
+  });
+const joue = page => page.evaluate(() => window.__joue);
+/** Fichier du son d'une réplique. */
+const fichier = id => 'audio/' + [...('@' + id)].map(c => c.codePointAt(0).toString(16)).join('-') + '.mp3';
+
+/** Répond à la question courante de la scène (juste, ou faux si son type est dans `faux`), puis continue. */
+async function etape(hanko, faux = new Set()) {
+  const page = hanko.page;
+  const Q = await hanko.run(H => {
+    const Q = H.ses.queue[H.ses.i];
+    return { ...Q, bon: Q.type === 'dline' ? '' : H.dialogues.bonneD(Q) };
+  });
+  if (Q.type === 'dline') {
+    await page.locator('[data-act="dsuite"]').click();
+    return Q;
+  }
+  if (Q.type === 'dfill') {
+    const mot = faux.has('dfill')
+      ? Q.o.filter(x => !Q.bon.includes(x)).slice(0, 1)
+      : await hanko.run((H, m) => H.dialogues.decoupe(m), Q.bon);
+    for (const k of mot) await page.locator('.tile:enabled', { hasText: k }).first().click();
+    await page.locator('[data-act="tval"]').click();
+  } else {
+    const i = faux.has(Q.type) ? Q.o.findIndex(x => x !== Q.bon) : Q.o.indexOf(Q.bon);
+    await page.locator(`.opt[data-i="${i}"]`).click();
+  }
+  await expect(page.locator('.fb')).toBeVisible();
+  await page.locator('#nb').click();
+  return Q;
+}
+
+test('scène Au konbini jouée sans faute : bulles, sons, récapitulatif, S.scenes ; aucun kana noté', async ({
+  hanko,
+}) => {
+  await espion(hanko);
+  const page = await dialogues(hanko);
+  const erreurs = [];
+  page.on('pageerror', e => erreurs.push(e.message));
+  const appris = await hanko.run(H => JSON.stringify(H.S.learned));
+  await page.locator('.sc[data-id="d-konbini"]').click();
+  await expect(page.locator('.scap')).toHaveText('Au konbini');
+  await expect(page.locator('.bl.autre .j')).toHaveText(['いらっしゃいませ。']);
+  await expect.poll(() => joue(page)).toContain(fichier('d-konbini-01'));
+  for (let n = 0; n < 4; n++) await etape(hanko);
+  await expect(page.locator('.bl.toi').first()).toContainText('いいえ、だいじょうぶ です。');
+  await expect(page.locator('.bl.toi .qui').first()).toHaveText('Toi');
+  while ((await hanko.run(H => H.view)) === 'quiz') await etape(hanko);
+  expect(await hanko.run(H => H.view)).toBe('res');
+  await expect(page.locator('.gres h1')).toHaveText('Scène terminée');
+  await expect(page.locator('.dsais h2')).toHaveText('Tu sais dire');
+  await expect(page.locator('.dsais .dsl')).toHaveCount(3);
+  await expect(page.locator('.dsais .dsl').first()).toContainText('Non, ça ira.');
+  await expect(page.locator('.gres')).toContainText('Sans faute, bravo !');
+  expect(await hanko.run(H => H.S.scenes['d-konbini'].n)).toBe(1);
+  expect(await hanko.run(H => JSON.stringify(H.S.learned))).toBe(appris);
+  const sons = await joue(page);
+  for (const id of ['d-konbini-01', 'd-konbini-04', 'd-konbini-08']) expect(sons).toContain(fichier(id));
+  await page.locator('[data-act="dautres"]').click();
+  expect(await hanko.run(H => [H.view, H.tab])).toEqual(['home', 'words']);
+  await expect(page.locator('.sc[data-id="d-konbini"] .fait')).toHaveText('Faite');
+  expect(erreurs).toEqual([]);
+});
+
+test('Complète : les tuiles dans l’ordre, Effacer retire la dernière, Valider juste', async ({ hanko }) => {
+  const page = await dialogues(hanko);
+  await page.locator('.sc[data-id="d-konbini"]').click();
+  await page.locator('[data-act="dsuite"]').click();
+  expect(await hanko.run(H => H.ses.queue[H.ses.i].type)).toBe('dfill');
+  await expect(page.locator('.ask2')).toHaveText('Complète ce que tu entends');
+  await expect(page.locator('.bl.now .j')).toContainText('は いりますか。');
+  await expect(page.locator('.bl.now .j')).not.toContainText('ふくろ');
+  await expect(page.locator('[data-act="tval"]')).toBeDisabled();
+  await page.locator('.tile', { hasText: 'ふ' }).first().click();
+  const piege = await hanko.run(H => H.ses.queue[H.ses.i].o.find(x => !'ふくろ'.includes(x)));
+  await page.locator('.tile', { hasText: piege }).first().click();
+  await expect(page.locator('.slot')).toHaveText('ふ' + piege);
+  await page.locator('[data-act="teff"]').click();
+  await expect(page.locator('.slot')).toHaveText('ふ');
+  await page.locator('.tile:enabled', { hasText: 'く' }).first().click();
+  await page.locator('.tile:enabled', { hasText: 'ろ' }).first().click();
+  await page.locator('[data-act="tval"]').click();
+  await expect(page.locator('.fb')).toHaveClass(/\bok\b/);
+  await expect(page.locator('.bl.now .j')).toContainText('ふくろ は いりますか。');
+});
+
+test('erreur sur Que réponds-tu ? : la bonne réplique s’affiche et est relue, S.dial noté, pas de reprise', async ({
+  hanko,
+}) => {
+  await espion(hanko);
+  const page = await dialogues(hanko);
+  await page.locator('.sc[data-id="d-konbini"]').click();
+  await etape(hanko);
+  await etape(hanko);
+  expect(await hanko.run(H => H.ses.queue[H.ses.i].type)).toBe('drep');
+  await expect(page.locator('.ask2')).toHaveText('Que réponds-tu ?');
+  await expect(page.locator('.bl.toi')).toHaveCount(0);
+  const Q = await hanko.run(H => H.ses.queue[H.ses.i]);
+  const avant = (await joue(page)).filter(u => u === fichier('d-konbini-03')).length;
+  await page.locator(`.opt[data-i="${Q.o.findIndex(x => x !== 'いいえ、だいじょうぶ です。')}"]`).click();
+  const fb = page.locator('.fb');
+  await expect(fb).toHaveClass(/\bbad\b/);
+  await expect(fb).toContainText('いいえ、だいじょうぶ です。');
+  await expect(fb).toContainText('Non, ça ira.');
+  await expect.poll(async () => (await joue(page)).filter(u => u === fichier('d-konbini-03')).length).toBe(avant + 1);
+  expect(await hanko.run(H => H.S.dial['d-konbini-03'].n)).toBe(1);
+  expect(await hanko.run(H => H.ses.queue.length)).toBe(8);
+});
+
+test('œil : traductions cachées au départ ; affichées, jamais sur une réplique d’exercice avant la réponse', async ({
+  hanko,
+}) => {
+  const page = await dialogues(hanko);
+  await page.locator('.sc[data-id="d-konbini"]').click();
+  await expect(page.locator('.oeil')).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('.bb .tr')).toHaveCount(0);
+  await page.locator('.oeil').click();
+  await expect(page.locator('.oeil')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.bl').first().locator('.tr')).toHaveText('irasshaimase · Bienvenue.');
+  await page.locator('[data-act="dsuite"]').click(); // Complète : la réplique à trou n'a pas de traduction
+  await expect(page.locator('.bl.now .tr')).toHaveCount(0);
+  await expect(page.locator('.bl').first().locator('.tr')).toBeVisible();
+  for (let n = 0; n < 5; n++) await etape(hanko);
+  expect(await hanko.run(H => H.ses.queue[H.ses.i].type)).toBe('dsens');
+  await expect(page.locator('.bl.now .tr')).toHaveCount(0);
+  await expect(page.locator('.opts1 .opt')).toHaveCount(3);
+});
+
+test('quitter au milieu : pas d’entrée dans S.scenes, S.dial gardé', async ({ hanko }) => {
+  const page = await dialogues(hanko);
+  await page.locator('.sc[data-id="d-konbini"]').click();
+  await etape(hanko);
+  await etape(hanko, new Set(['dfill']));
+  await page.locator('[data-act="quit"]').click();
+  expect(await hanko.run(H => H.view)).toBe('home');
+  expect(await hanko.run(H => [H.S.scenes['d-konbini'], H.S.dial['d-konbini-02'].n])).toEqual([undefined, 1]);
+});
+
+test('le temps passé dans une scène compte pour l’objectif du jour', async ({ hanko }) => {
+  const page = await dialogues(hanko);
+  await hanko.run(H => H.actif.stop());
+  await page.locator('.sc[data-id="d-konbini"]').click();
+  for (let i = 1; i <= 12; i++) {
+    await page.clock.setFixedTime(Date.now() + i * 5000);
+    await page.locator('body').dispatchEvent('pointerdown');
+    await hanko.run(H => H.actif.pas());
+  }
+  expect(await hanko.run(H => H.S.days[H.ld()] || 0)).toBeGreaterThanOrEqual(55);
+});

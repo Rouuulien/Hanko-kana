@@ -19,6 +19,7 @@ import {
   noteDial,
   finScene,
   dialRevue,
+  precedente,
 } from '../../src/core/dialogues.js';
 
 beforeEach(() => replaceState(fresh()));
@@ -155,4 +156,10 @@ test('dialRevue : vide sans scène faite ; sinon des dfill ou drep des scènes f
       assert.equal(LIGNE[x.c].scene, 'd-konbini');
     }
   }
+});
+
+test('precedente : la réplique d’avant dans la scène, null pour la première', () => {
+  assert.equal(precedente('d-konbini-03'), 'd-konbini-02');
+  assert.equal(precedente('d-konbini-01'), null);
+  assert.equal(precedente('inconnue'), null);
 });

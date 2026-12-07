@@ -209,6 +209,14 @@ const TD = {
   askSens: 'Que veut dire cette réplique ?',
   askRep: 'Que réponds-tu ?',
   suite: 'Continuer',
+  afficher: 'Afficher les traductions',
+  masquer: 'Masquer les traductions',
+  trou: 'mot à compléter',
+  termine: 'Scène terminée',
+  /** @param {string} x */
+  bonne: x => `La bonne réponse : ${x}`,
+  /** @param {string} j @param {string} f */
+  bonneRep: (j, f) => `La bonne réplique : ${j} «\u00a0${f}\u00a0»`,
   valider: 'Valider',
   effacer: 'Effacer',
   toi: 'Toi',

@@ -40,7 +40,7 @@ import {
 } from './icons.js';
 import { hintBtn, padHTML, padTools } from './pad.js';
 import { koiSeal } from './koi.js';
-import { scenesV } from './dialogues-view.js';
+import { saisV, sceneQV, scenesV } from './dialogues-view.js';
 import { logoSeal } from './logo.js';
 import { muteBtn } from './sounds.js';
 import { canHear } from './voice.js';
@@ -340,6 +340,13 @@ function partQV(Q) {
 }
 function quizV() {
   if (cur().type === 'part' || cur().type === 'pread') return partQV(cur());
+  if (['dline', 'dfill', 'dsens', 'drep'].includes(cur().type)) {
+    const pct = Math.round(((ui.ses.i + (ui.ses.ans ? 1 : 0)) / ui.ses.queue.length) * 100);
+    return sceneQV(
+      cur(),
+      `<div class="qtop">${quitBtn()}<div class="bar"><i style="width:${pct}%"></i></div>${ui.ses.combo >= 2 ? `<span class="combo">×${ui.ses.combo}</span>` : ''}${muteBtn()}</div>`,
+    );
+  }
   if (cur().type === 'wear' || (cur().type === 'ear' && cur().foe)) {
     const base = ui.ses.kind === 'lesson' ? 30 : 0,
       pct = base + Math.round(((ui.ses.i + (ui.ses.ans ? 1 : 0)) / ui.ses.queue.length) * (100 - base));
@@ -435,7 +442,9 @@ function resV() {
           ? 'Révision terminée'
           : k === 'duel'
             ? 'Duels terminés'
-            : 'Entraînement terminé';
+            : k === 'scene'
+              ? TD.termine
+              : 'Entraînement terminé';
   const sub =
     k === 'test' && !ui.ses.pass
       ? `Il faut 80 % pour valider le test. Tu as ${pc} %.`
@@ -445,6 +454,7 @@ function resV() {
     talk = `Nouveau ! Tu peux maintenant lire :<br>${nw.slice(0, 4).map(wordHTML).join('<br>')}${nw.length > 4 ? `<br>…et ${nw.length - 4} autres dans l’onglet Mots.` : ''}`;
   else if (k === 'lesson' && LES[ui.ses.id].part) talk = TP.finLecon(miss.length > 0);
   else if (k === 'part') talk = TP.finPartie(miss.length > 0);
+  else if (k === 'scene') talk = TD.fin(miss.length > 0);
   else if (k === 'lesson' && LES[ui.ses.id].notion)
     talk = miss.length
       ? 'Relis les mots ci-dessus à voix haute : la lecture se fixe en la répétant.'
@@ -472,9 +482,9 @@ function resV() {
   <div class="stamp ${ui.ses.pass ? 'on' : 'off'}">${ui.ses.pass ? koiSeal(96) : `<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="currentColor" stroke-width="6"/><circle cx="60" cy="60" r="43" fill="none" stroke="currentColor" stroke-width="2"/><text x="60" y="78" text-anchor="middle" font-size="52" fill="currentColor">再</text></svg>`}</div>
   <h1>${title}</h1>${k === 'test' && !ui.ses.pass ? `<p class="gsub">${sub}</p>` : ''}
   <div class="rfigs"><div class="fig1"><b>${pc} %</b><span>du premier coup</span></div><div class="fig1"><b>×${ui.ses.best}</b><span>meilleure série</span></div><div class="fig1"><b>+${ui.ses.xp}</b><span>XP</span></div></div>
-  ${miss.length ? `<div class="gmiss"><p>À retravailler</p><div class="mrow">${[...new Set(miss.map(missV))].join('')}</div></div>` : ''}
+  ${k === 'scene' ? saisV(ui.ses.id) : miss.length ? `<div class="gmiss"><p>À retravailler</p><div class="mrow">${[...new Set(miss.map(missV))].join('')}</div></div>` : ''}
   <p class="lead">${talk}</p>
-  <div class="gacts">${nl ? `<button class="btn ac" data-act="lesson" data-id="${nl.id}">Leçon suivante</button>` : ''}${k === 'test' && !ui.ses.pass ? `<button class="btn ac" data-act="test" data-id="${ui.ses.id}">Retenter</button>` : ''}${k === 'duel' ? '<button class="btn ac" data-act="dstart">Rejouer</button>' : ''}${k === 'part' ? '<button class="btn ac" data-act="pstart">Rejouer</button>' : ''}<button class="btn gh" data-act="home">Retour</button></div></div>`;
+  <div class="gacts">${nl ? `<button class="btn ac" data-act="lesson" data-id="${nl.id}">Leçon suivante</button>` : ''}${k === 'test' && !ui.ses.pass ? `<button class="btn ac" data-act="test" data-id="${ui.ses.id}">Retenter</button>` : ''}${k === 'duel' ? '<button class="btn ac" data-act="dstart">Rejouer</button>' : ''}${k === 'part' ? '<button class="btn ac" data-act="pstart">Rejouer</button>' : ''}${k === 'scene' ? `<button class="btn ac" data-act="scene" data-id="${ui.ses.id}">${TD.rejouer}</button><button class="btn gh" data-act="dautres">${TD.autres}</button>` : '<button class="btn gh" data-act="home">Retour</button>'}</div></div>`;
 }
 
 /** Section « Objectif du jour » des Réglages : choix, « Autre » (champ en minutes), « Aucun ». */
