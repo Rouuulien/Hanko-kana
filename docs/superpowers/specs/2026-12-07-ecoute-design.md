@@ -109,10 +109,10 @@ Aujourd'hui, « Quel kana entends-tu ? » a deux défauts :
 
 ## Sons
 
-- **Une seule voix par paire.** Les deux mots d'une paire sont dits par la même voix, sinon la voix trahit la réponse. Les sons de l'écoute des mots sont faits par la synthèse, avec la voix Kokoro déjà employée pour les autres mots (jf_alpha). Un mot qui a déjà un enregistrement (ゆき, とり, いえ, びょういん…) reçoit un second fichier, propre à l'écoute. L'onglet Mots garde l'enregistrement.
+- **Une seule voix par paire.** Les deux mots d'une paire sont dits par la même voix, sinon la voix trahit la réponse. ~~Les sons de l'écoute des mots sont faits par la synthèse (Kokoro, jf_alpha).~~ Révisé à l'exécution (voir « Révision du 07/12 ») : les deux mots d'une paire sont des enregistrements Lingua Libre d'une même personne (Fukujinzuke). Chaque mot reçoit un fichier propre à l'écoute (clé `~mot`) ; l'onglet Mots ne change pas.
 - **Les kana qui sonnent proche** gardent leurs sons actuels, enregistrés par une même personne.
-- **Fabrication :** `scripts/audio/fabriquer.mjs`, avec une version écrite en kanji pour la voix (comme `voix-particules.json`). Le contrôle des phonèmes vérifie que cette version se dit comme le mot en kana.
-- **Vérification de la différence :** dans chaque paire, le mot long (っ, voyelle longue) dure nettement plus que le mot court, et une transcription locale (faster-whisper) retrouve le bon mot. Une paire qui échoue est écartée et non publiée.
+- **Fabrication :** `scripts/audio/fabriquer.mjs`, avec le titre de chaque enregistrement (`scripts/audio/titres-ecoute.json`, en kanji quand il fixe le sens et l'accent). Le contrôle des phonèmes vérifie que ce titre se lit comme le mot en kana.
+- **Vérification de la différence :** dans chaque paire, le mot long ne dure pas moins que le court, et une transcription locale (faster-whisper medium) transcrit les deux mots différemment. Une paire qui échoue est écartée et non publiée.
 - **Crédits :** `audio/sources.json` et `audio/README.md`.
 
 ## Sauvegarde (ajouts seulement)
@@ -183,3 +183,11 @@ Aujourd'hui, « Quel kana entends-tu ? » a deux défauts :
   - la sortie après trois victoires.
 - **Sauvegarde :** défaut et réparation de `earMix`, fusion par l'entrée la plus récente.
 - **Références golden :** inchangées.
+
+## Révision du 07/12 (exécution, tâche 3)
+
+- **La synthèse ne marque pas assez les différences.** Avec Kokoro (jf_alpha), le mot long ne dure parfois que 3 à 11 % de plus que le court (おじさん/おじいさん, おと/おっと, ハト/ハート), et Whisper medium entend ねっこ comme 猫, おっと comme 音. Les quatre autres voix japonaises de Kokoro font pire.
+- **Enregistrements d'une même personne.** Fukujinzuke a enregistré les deux mots de nombreuses paires sur Lingua Libre (CC BY 4.0). Mesurés de la même façon, ils marquent nettement la différence (おと/おっと 1,29 au lieu de 1,06 ; おじさん/おじいさん 1,19 au lieu de 1,03). Toutes les paires de l'écoute sont donc des enregistrements ; sans enregistrement des deux mots, la paire n'est pas retenue.
+- **Critère de transcription.** Whisper préfère les mots fréquents, même sur une voix native (ビル entendu ビール, スキー entendu 好き). Comparer sa transcription au mot attendu écarterait de bons enregistrements. Le critère retenu : Whisper transcrit les deux mots d'une paire différemment. Le seuil de durée devient « le long ne dure pas moins que le court » (un enregistrement plus lent que l'autre fausse le rapport : いしょう/いっしょう 1,02, bien distingués par Whisper).
+- **Paires retenues** (`src/data/ecoute.js`) : っ : おと/おっと, あか/あっか, いしょう/いっしょう, いたい/いったい ; voyelles longues : おばさん/おばあさん, ゆき/ゆうき, とり/とおり, いえ/いいえ, ふくろ/ふくろう, おかし/おかしい ; petit ゃ ゅ ょ : じゅう/じゆう ; ー : かれ/カレー, さっか/サッカー, かど/カード, うる/ウール. Écartées faute d'enregistrement ou de distinction : きて/きって, さか/さっか, ねこ/ねっこ, かこ/かっこ, へや/へいや, くき/くうき, びょういん/びよういん, きょう/きよう, ビル/ビール, ハト/ハート, いか/いっか, りゅう/りゆう, et おじさん/おじいさん (sur les fichiers finaux, Whisper entend « おじいさん » deux fois).
+

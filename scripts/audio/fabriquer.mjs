@@ -19,6 +19,10 @@ const KOKORO = { src: 'kokoro', author: 'Kokoro-82M (hexgrad)', licence: 'Apache
 // Phrases de particules : la voix lit une version avec kanji (bonnes coupures de mots et bon accent), vérifiée par
 // scripts/audio/verifie-voix.mjs (mêmes phonèmes que la phrase en kana). Le japonais affiché reste en hiragana.
 const VOIX = JSON.parse(readFileSync(join(ROOT, 'scripts/audio/voix-particules.json'), 'utf8'));
+// Mots des paires de l'écoute (src/data/ecoute.js) : enregistrements de la même voix (Fukujinzuke) pour les deux mots
+// d'une paire (une différence de voix trahirait la réponse ; la synthèse marque trop peu っ et les voyelles longues).
+// titres-ecoute.json : mot → titre de son enregistrement chez Lingua Libre (kanji quand il fixe le sens et l'accent).
+const TITRE_E = JSON.parse(readFileSync(join(ROOT, 'scripts/audio/titres-ecoute.json'), 'utf8'));
 
 const arg = process.argv.indexOf('--seulement');
 const only = arg > 0 ? new Set(process.argv[arg + 1].split(',')) : null;
@@ -32,13 +36,16 @@ const all = soundList();
 const list = only ? all.filter(x => only.has(x.key)) : all;
 if (only && list.length !== only.size) throw new Error('Clé inconnue dans --seulement');
 
-/* 1. Choix de la source. Kana : seulement la voix Fukujinzuke (une voix unique). Mots : Fukujinzuke d'abord. */
+/* 1. Choix de la source. Kana et mots de l'écoute : seulement la voix Fukujinzuke (une voix unique). Mots : Fukujinzuke d'abord. */
 const idx = await index(join(CACHE, 'categorie-jpn.json'));
 const pick = new Map();
 for (const x of list) {
-  const recs = idx.get(x.text) || [];
+  if (x.kind === 'ecoute' && !TITRE_E[x.text])
+    throw new Error(`Mot de l'écoute sans titre d'enregistrement (titres-ecoute.json) : ${x.text}`);
+  const recs = idx.get(x.kind === 'ecoute' ? TITRE_E[x.text] : x.text) || [];
   const rec = recs.find(r => r.speaker === VOICE) || (x.kind === 'word' ? recs[0] : undefined);
-  if (x.kind === 'base' && !rec) throw new Error(`Kana simple sans enregistrement ${VOICE} : ${x.key}`);
+  if ((x.kind === 'base' || x.kind === 'ecoute') && !rec)
+    throw new Error(`${x.kind === 'base' ? 'Kana simple' : 'Mot de l’écoute'} sans enregistrement ${VOICE} : ${x.key}`);
   pick.set(x.key, rec || null);
 }
 const recs = [...pick.values()].filter(Boolean);

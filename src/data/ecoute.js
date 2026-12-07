@@ -31,26 +31,23 @@ const SONS = [
   },
 ];
 
-/** @type {Paire[]} */
+/** Paires enregistrées par une même personne (Lingua Libre, voir scripts/audio/titres-ecoute.json). @type {Paire[]} */
 const PAIRES = [
-  { k: ['きて', 'きって'], f: ['viens', 'timbre'], sorte: 'tsu', l: 'h-sokuon' },
   { k: ['おと', 'おっと'], f: ['son, bruit', 'mari'], sorte: 'tsu', l: 'h-sokuon' },
-  { k: ['さか', 'さっか'], f: ['pente', 'écrivain'], sorte: 'tsu', l: 'h-sokuon' },
-  { k: ['ねこ', 'ねっこ'], f: ['chat', 'racine'], sorte: 'tsu', l: 'h-sokuon' },
-  { k: ['かこ', 'かっこ'], f: ['passé', 'parenthèses'], sorte: 'tsu', l: 'h-sokuon' },
+  { k: ['あか', 'あっか'], f: ['rouge', 'aggravation'], sorte: 'tsu', l: 'h-sokuon' },
+  { k: ['いしょう', 'いっしょう'], f: ['costume', 'toute la vie'], sorte: 'tsu', l: 'h-sokuon' },
+  { k: ['いたい', 'いったい'], f: ['ça fait mal', 'mais enfin ?'], sorte: 'tsu', l: 'h-sokuon' },
   { k: ['おばさん', 'おばあさん'], f: ['tante', 'grand-mère'], sorte: 'long', l: 'h-long' },
-  { k: ['おじさん', 'おじいさん'], f: ['oncle', 'grand-père'], sorte: 'long', l: 'h-long' },
   { k: ['ゆき', 'ゆうき'], f: ['neige', 'courage'], sorte: 'long', l: 'h-long' },
   { k: ['とり', 'とおり'], f: ['oiseau', 'rue'], sorte: 'long', l: 'h-long' },
   { k: ['いえ', 'いいえ'], f: ['maison', 'non'], sorte: 'long', l: 'h-long' },
-  { k: ['へや', 'へいや'], f: ['chambre', 'plaine'], sorte: 'long', l: 'h-long' },
-  { k: ['くき', 'くうき'], f: ['tige', 'air'], sorte: 'long', l: 'h-long' },
-  { k: ['びょういん', 'びよういん'], f: ['hôpital', 'salon de coiffure'], sorte: 'yoon', l: 'h-long' },
+  { k: ['ふくろ', 'ふくろう'], f: ['sac', 'hibou'], sorte: 'long', l: 'h-long' },
+  { k: ['おかし', 'おかしい'], f: ['gâteaux, friandises', 'bizarre, drôle'], sorte: 'long', l: 'h-long' },
   { k: ['じゅう', 'じゆう'], f: ['dix', 'liberté'], sorte: 'yoon', l: 'h-long' },
-  { k: ['きょう', 'きよう'], f: ['aujourd’hui', 'adroit'], sorte: 'yoon', l: 'h-long' },
-  { k: ['ビル', 'ビール'], f: ['immeuble', 'bière'], sorte: 'bar', l: 'k-bar' },
-  { k: ['ハト', 'ハート'], f: ['pigeon', 'cœur'], sorte: 'bar', l: 'k-bar' },
-  { k: ['セル', 'セール'], f: ['cellule', 'soldes'], sorte: 'bar', l: 'k-bar' },
+  { k: ['かれ', 'カレー'], f: ['il, lui', 'curry'], sorte: 'bar', l: 'k-bar' },
+  { k: ['さっか', 'サッカー'], f: ['écrivain', 'football'], sorte: 'bar', l: 'k-bar' },
+  { k: ['かど', 'カード'], f: ['coin, angle', 'carte'], sorte: 'bar', l: 'k-bar' },
+  { k: ['うる', 'ウール'], f: ['vendre', 'laine'], sorte: 'bar', l: 'k-bar' },
 ];
 
 /** Mot d'une paire → son sens et sa paire. @type {Record<string, { j: string, f: string, p: Paire }>} */
@@ -69,7 +66,7 @@ const SORTE = {
 const CARTE = {
   'h-sokuon': {
     x: `À l’oreille, ${ja('っ')} s’entend comme un petit silence : le mot prend un temps de plus. Écoute la différence :`,
-    k: ['きて', 'きって'],
+    k: ['おと', 'おっと'],
   },
   'h-long': {
     x: 'À l’oreille, une voyelle longue se tient deux temps, et le mot change de sens. Écoute la différence :',
@@ -77,7 +74,7 @@ const CARTE = {
   },
   'k-bar': {
     x: `À l’oreille, ${ja('ー')} tient la voyelle d’avant deux temps, et le mot change. Écoute la différence :`,
-    k: ['ビル', 'ビール'],
+    k: ['かれ', 'カレー'],
   },
 };
 
