@@ -105,7 +105,7 @@ const SCENES = [
       ['toi', 'すみません、だいじょうぶ ですか。', 'Pardon, ça va ?'],
       ['autre', 'はい、だいじょうぶ です。', 'Oui, ça va.'],
       ['toi', 'ほんとう に すみません。', 'Je suis vraiment désolé(e).'],
-      ['autre', 'いえいえ。', 'Mais non, ce n’est rien.'],
+      ['autre', 'いえいえ、だいじょうぶ です よ。', 'Mais non, ce n’est rien.'],
     ],
     exos: [
       [2, 'reponse', 'いいえ、どういたしまして。', 'はじめまして。'],
@@ -126,7 +126,7 @@ const SCENES = [
       ['autre', 'いらっしゃいませ。', 'Bienvenue.'],
       ['autre', 'ふくろ は いりますか。', 'Il vous faut un sac ?'],
       ['toi', 'いいえ、だいじょうぶ です。', 'Non, ça ira.'],
-      ['autre', 'あたためますか。', 'Je vous le réchauffe ?'],
+      ['autre', 'おべんとう、あたためますか。', 'Je vous réchauffe le bento ?'],
       ['toi', 'はい、おねがいします。', 'Oui, s’il vous plaît.'],
       ['autre', 'ろっぴゃく はちじゅう えん です。', '680 yens.'],
       ['toi', 'カード で おねがいします。', 'Par carte, s’il vous plaît.'],
@@ -170,8 +170,8 @@ const SCENES = [
     id: 'd-prix',
     t: 'Combien ça coûte ?',
     cle: 'これ は いくら ですか。',
-    autre: 'Le vendeur',
-    voix: 'jm_kumo',
+    autre: 'La vendeuse',
+    voix: 'jf_gongitsune',
     icone: 'prix',
     lignes: [
       ['toi', 'すみません、これ は いくら ですか。', 'Pardon, c’est combien ?'],

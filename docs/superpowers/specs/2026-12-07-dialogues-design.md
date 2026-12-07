@@ -83,13 +83,13 @@ Ensuite : demander son chemin, à la gare, à l'hôtel. Exemple du niveau visé,
 | Employé | いらっしゃいませ。 | Bienvenue. |
 | Employé | ふくろ は いりますか。 | Il vous faut un sac ? |
 | Toi | いいえ、だいじょうぶ です。 | Non, ça ira. |
-| Employé | あたためますか。 | Je vous le réchauffe ? |
+| Employé | おべんとう、あたためますか。 | Je vous réchauffe le bento ? |
 | Toi | はい、おねがいします。 | Oui, s'il vous plaît. |
 | Employé | ろっぴゃく はちじゅう えん です。 | 680 yens. |
 | Toi | カード で おねがいします。 | Par carte, s'il vous plaît. |
 | Employé | ありがとう ございました。 | Merci beaucoup. |
 
-Exercices : *Complète* sur ふくろ (pièges ぶ, ほ) ; *Que réponds-tu ?* après あたためますか (はい、おねがいします / いらっしゃいませ / はじめまして) ; *Que veut dire* カード で おねがいします.
+Exercices : *Complète* sur ふくろ (pièges ぶ, ほ) ; *Que réponds-tu ?* après おべんとう、あたためますか (はい、おねがいします / いらっしゃいませ / はじめまして) ; *Que veut dire* カード で おねがいします.
 
 ### Sons
 

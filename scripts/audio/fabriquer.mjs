@@ -4,6 +4,7 @@
 //   node scripts/audio/fabriquer.mjs --seulement あ,きゃ   refait seulement ces sons (clés de sources.json)
 //   node scripts/audio/fabriquer.mjs --attente 20      au plus 20 min de téléchargement : les mots restants passent à Kokoro
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync, existsSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -23,6 +24,8 @@ const VOIX = JSON.parse(readFileSync(join(ROOT, 'scripts/audio/voix-particules.j
 // d'une paire (une différence de voix trahirait la réponse ; la synthèse marque trop peu っ et les voyelles longues).
 // titres-ecoute.json : mot → titre de son enregistrement chez Lingua Libre (kanji quand il fixe le sens et l'accent).
 const TITRE_E = JSON.parse(readFileSync(join(ROOT, 'scripts/audio/titres-ecoute.json'), 'utf8'));
+// Répliques des dialogues : la voix lit une version avec kanji (clé = id de réplique), vérifiée par verifie-voix.mjs.
+const VOIX_D = JSON.parse(readFileSync(join(ROOT, 'scripts/audio/voix-dialogues.json'), 'utf8'));
 
 const arg = process.argv.indexOf('--seulement');
 const only = arg > 0 ? new Set(process.argv[arg + 1].split(',')) : null;
@@ -37,9 +40,14 @@ const list = only ? all.filter(x => only.has(x.key)) : all;
 if (only && list.length !== only.size) throw new Error('Clé inconnue dans --seulement');
 
 /* 1. Choix de la source. Kana et mots de l'écoute : seulement la voix Fukujinzuke (une voix unique). Mots : Fukujinzuke d'abord. */
-const idx = await index(join(CACHE, 'categorie-jpn.json'));
+// les répliques des dialogues ne viennent jamais de Lingua Libre : sans autre son à faire, pas d'index à charger
+const idx = list.some(x => x.kind !== 'dialogue') ? await index(join(CACHE, 'categorie-jpn.json')) : new Map();
 const pick = new Map();
 for (const x of list) {
+  if (x.kind === 'dialogue') {
+    pick.set(x.key, null); // une voix de synthèse par personne : jamais un enregistrement
+    continue;
+  }
   if (x.kind === 'ecoute' && !TITRE_E[x.text])
     throw new Error(`Mot de l'écoute sans titre d'enregistrement (titres-ecoute.json) : ${x.text}`);
   const recs = idx.get(x.kind === 'ecoute' ? TITRE_E[x.text] : x.text) || [];
@@ -49,7 +57,7 @@ for (const x of list) {
   pick.set(x.key, rec || null);
 }
 const recs = [...pick.values()].filter(Boolean);
-const meta = await info(recs.map(r => r.title));
+const meta = recs.length ? await info(recs.map(r => r.title)) : new Map();
 
 /* 2. Fichiers bruts : téléchargés (Lingua Libre) ou synthétisés (Kokoro). */
 const raw = new Map();
@@ -68,10 +76,15 @@ for (const x of list) {
       pick.set(x.key, null);
     }
   }
-  const kk = join(CACHE, 'kk', x.file.replace('.mp3', '.wav'));
   if (x.kind === 'phrase' && !VOIX[x.key])
     throw new Error(`Phrase sans version pour la voix (voix-particules.json) : ${x.key}`);
-  if (!existsSync(kk)) synth.push({ key: x.key, spoken: x.kind === 'phrase' ? VOIX[x.key] : x.spoken, out: kk });
+  if (x.kind === 'dialogue' && !VOIX_D[x.key.slice(1)])
+    throw new Error(`Réplique sans version pour la voix (voix-dialogues.json) : ${x.key}`);
+  const spoken = x.kind === 'phrase' ? VOIX[x.key] : x.kind === 'dialogue' ? VOIX_D[x.key.slice(1)] : x.spoken;
+  // réplique : la voix et le texte lu entrent dans le nom du fichier en cache (une réplique corrigée est refaite)
+  const empreinte = x.voice ? `-${createHash('sha1').update(`${x.voice}|${spoken}`).digest('hex').slice(0, 8)}` : '';
+  const kk = join(CACHE, 'kk', x.file.replace('.mp3', `${empreinte}.wav`));
+  if (!existsSync(kk)) synth.push({ key: x.key, spoken, out: kk, voice: x.voice });
   raw.set(x.key, kk);
 }
 if (synth.length) {
@@ -122,7 +135,7 @@ for (const x of list) {
         licence: meta.get(r.title).licence,
         url: meta.get(r.title).page,
       }
-    : { file: x.file, ...KOKORO };
+    : { file: x.file, ...KOKORO, ...(x.voice ? { voice: x.voice } : {}) };
   console.log(r ? 'lingualibre' : 'kokoro', x.key);
 }
 const sorted = Object.fromEntries(Object.entries(sources).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
