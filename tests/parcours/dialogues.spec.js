@@ -238,3 +238,59 @@ test('le temps passé dans une scène compte pour l’objectif du jour', async (
   }
   expect(await hanko.run(H => H.S.days[H.ld()] || 0)).toBeGreaterThanOrEqual(55);
 });
+
+/* ---------- révisions ---------- */
+/** Vraie sauvegarde, kana tous à réviser, scènes faites et répliques ratées ; lance les révisions du jour. */
+async function revisions(hanko, { scenes = {}, dial = {} } = {}) {
+  const learned = Object.fromEntries(Object.entries(REAL.learned).map(([c, L]) => [c, { ...L, due: 0 }]));
+  const page = (await hanko.open({ state: { ...REAL, learned, scenes, dial } })).page;
+  await page.locator('[data-act="review"]').first().click();
+  return page;
+}
+const D_TYPES = ['dfill', 'dsens', 'drep'];
+
+test('révisions : deux questions de dialogue en fin de séance après une scène faite, la réplique ratée d’abord', async ({
+  hanko,
+}) => {
+  await revisions(hanko, { scenes: { 'd-konbini': { n: 1, at: 1 } }, dial: { 'd-konbini-05': { n: 2, at: 1 } } });
+  const q = await hanko.run(H => H.ses.queue);
+  const d = q.filter(x => ['dfill', 'dsens', 'drep', 'dline'].includes(x.type));
+  expect(d.map(x => x.type).every(t => t === 'dfill' || t === 'drep')).toBe(true);
+  expect(d.length).toBe(2);
+  expect(q.slice(-2)).toEqual(d);
+  expect(d[0].c).toBe('d-konbini-05');
+});
+
+test('révisions sans scène faite : aucune question de dialogue', async ({ hanko }) => {
+  await revisions(hanko);
+  const q = await hanko.run(H => H.ses.queue);
+  expect(q.some(x => D_TYPES.includes(x.type) || x.type === 'dline')).toBe(false);
+});
+
+test('révisions : Que réponds-tu ? montre ce que l’autre vient de dire ; ratée, elle va dans « À retravailler » ; aucun kana noté', async ({
+  hanko,
+}) => {
+  const page = await revisions(hanko, { scenes: { 'd-konbini': { n: 1, at: 1 } } });
+  const erreurs = [];
+  page.on('pageerror', e => erreurs.push(e.message));
+  const appris = await hanko.run(H => JSON.stringify(H.S.learned));
+  await hanko.run(H => {
+    H.ses.queue = [
+      { c: 'd-konbini-05', type: 'drep', o: ['いらっしゃいませ。', 'はい、おねがいします。', 'はじめまして。'] },
+    ];
+    H.ses.i = 0;
+    H.render();
+  });
+  await expect(page.locator('.bl.autre .j')).toHaveText(['おべんとう、あたためますか。']);
+  await expect(page.locator('.ask2')).toHaveText('Que réponds-tu ?');
+  await page.locator('.opt[data-i="0"]').click();
+  await expect(page.locator('.fb')).toHaveClass(/\bbad\b/);
+  await page.locator('#nb').click();
+  expect(await hanko.run(H => H.view)).toBe('res');
+  const mk = page.locator('.mk[data-t="@d-konbini-05"]');
+  await expect(mk).toContainText('はい、おねがいします。');
+  await expect(mk).toContainText('Oui, s’il vous plaît.');
+  expect(await hanko.run(H => JSON.stringify(H.S.learned))).toBe(appris);
+  expect(await hanko.run(H => H.S.dial['d-konbini-05'].n)).toBe(1);
+  expect(erreurs).toEqual([]);
+});

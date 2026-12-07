@@ -11,7 +11,7 @@ import { NOTE_P, NOTE_S } from '../data/notes.js';
 import { NOTIONS } from '../data/notions.js';
 import { PHRASE, TP } from '../data/particules.js';
 import { bonne, notePart, partQueue } from '../core/particules.js';
-import { bonneD, finScene, noteDial } from '../core/dialogues.js';
+import { bonneD, dialRevue, finScene, noteDial } from '../core/dialogues.js';
 import { WORD, WORDS } from '../data/words.js';
 import { choiceReading, readingOk } from '../core/wordquiz.js';
 import { KS, canDraw, drawOK } from '../draw/strokes.js';
@@ -139,8 +139,13 @@ function startReview(practice) {
   const cs = practice ? sample(Object.keys(S.learned), 15) : dueList().slice(0, 20);
   if (!cs.length) return;
   ui.ses = { kind: practice ? 'practice' : 'review', set: new Set(cs) };
-  // en fin de séance, deux « Quel mot entends-tu ? » (paires des leçons faites) : sans effet sur les niveaux
-  initQuiz([...shuffle(cs).map(c => ({ c, type: pickType(S.learned[c].box, c) })), ...(earOK() ? wearRevue(2) : [])]);
+  // en fin de séance, deux « Quel mot entends-tu ? » (paires des leçons faites), puis deux questions de dialogue
+  // (scènes faites, répliques ratées d'abord) : sans effet sur les niveaux
+  initQuiz([
+    ...shuffle(cs).map(c => ({ c, type: pickType(S.learned[c].box, c) })),
+    ...(earOK() ? wearRevue(2) : []),
+    ...dialRevue(2),
+  ]);
   render();
 }
 const cur = () => ui.ses.queue[ui.ses.i];

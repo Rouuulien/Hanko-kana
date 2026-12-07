@@ -11,7 +11,8 @@ import { ITEMS, LES, TOTAL, UNITS, lineCue, unitItems } from '../data/kana.js';
 import { tipsFor } from '../data/notes.js';
 import { NOTIONS } from '../data/notions.js';
 import { PHRASE, PLECONS, TP } from '../data/particules.js';
-import { TD } from '../data/dialogues.js';
+import { LIGNE, TD } from '../data/dialogues.js';
+import { dialKey } from '../core/sound.js';
 import { LECTURE, bonne, frQ, sonQ, texteQ } from '../core/particules.js';
 import { WORD, WORDS } from '../data/words.js';
 import { choiceReading, readingChoices } from '../core/wordquiz.js';
@@ -423,6 +424,9 @@ function missV(c) {
   if (q)
     return `<button class="mk mkp" data-act="say" data-t="${sonQ(q)}"><span lang="ja">${texteQ(q)}</span><small>${frQ(q)}</small></button>`;
   if (MOT_E[c] && !ITEMS[c] && !WORD[c]) return missEar(c);
+  // réplique de dialogue ratée : la réplique, son français, son son
+  if (LIGNE[c])
+    return `<button class="mk mkp" data-act="say" data-t="${dialKey(c)}"><span lang="ja">${LIGNE[c].j}</span><small>${LIGNE[c].f}</small></button>`;
   return `<button class="mk" data-act="say" data-t="${c}"><span lang="ja">${c}</span><small>${ITEMS[c] ? ITEMS[c].r : WORD[c].r}</small></button>`;
 }
 function resV() {
