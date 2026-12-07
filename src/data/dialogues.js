@@ -1,0 +1,224 @@
+// @ts-check
+/* ---------- données : les dialogues (docs/superpowers/specs/2026-12-07-dialogues-design.md) ----------
+   Scènes du quotidien entre toi et une autre personne : répliques en kana (un espace entre les mots, katakana pour les
+   mots étrangers), exercices glissés dans la scène et textes des écrans. Dialogues écrits pour Hanko et relus par
+   Claude ; un natif reste le meilleur relecteur. Identifiants de scènes et de répliques gardés dans la sauvegarde
+   (S.scenes, S.dial) : ne jamais les renommer. */
+
+/** @typedef {'toi' | 'autre'} Qui */
+/** @typedef {{ id: string, qui: Qui, j: string, f: string }} Ligne */
+/** @typedef {{ t: 'complete', l: string, mot: string } | { t: 'sens', l: string } | { t: 'reponse', l: string, pieges: [string, string] }} Exo */
+/** @typedef {{ id: string, t: string, cle: string, autre: string, voix: string, icone: string, lignes: Ligne[], exos: Exo[], sais: string[] }} Scene */
+
+/** Voix de synthèse (Kokoro) de toi, dans toutes les scènes. */
+const VOIX_TOI = 'jf_alpha';
+
+/**
+ * Une scène écrite à la main : répliques [qui, japonais, français] numérotées dans l'ordre (01, 02…), exercices et
+ * récapitulatif désignés par ces numéros.
+ * @param {{ id: string, t: string, cle: string, autre: string, voix: string, icone: string,
+ *   lignes: [Qui, string, string][],
+ *   exos: ([number, 'complete', string] | [number, 'sens'] | [number, 'reponse', string, string])[],
+ *   sais: number[] }} s
+ * @returns {Scene}
+ */
+function scene(s) {
+  const id = (/** @type {number} */ n) => `${s.id}-${String(n).padStart(2, '0')}`;
+  return {
+    ...s,
+    lignes: s.lignes.map(([qui, j, f], i) => ({ id: id(i + 1), qui, j, f })),
+    exos: s.exos.map(e =>
+      e[1] === 'complete'
+        ? { t: 'complete', l: id(e[0]), mot: e[2] }
+        : e[1] === 'sens'
+          ? { t: 'sens', l: id(e[0]) }
+          : { t: 'reponse', l: id(e[0]), pieges: [e[2], e[3]] },
+    ),
+    sais: s.sais.map(id),
+  };
+}
+
+/** Les scènes, dans l'ordre de la grille (tronc « Survivre » de « Prêt pour le Japon »). */
+const SCENES = [
+  scene({
+    id: 'd-bonjour',
+    t: 'Bonjour !',
+    cle: 'おはよう ございます。',
+    autre: 'Ton hôte',
+    voix: 'jf_gongitsune',
+    icone: 'soleil',
+    lignes: [
+      ['autre', 'おはよう ございます。', 'Bonjour (le matin) !'],
+      ['toi', 'おはよう ございます。', 'Bonjour (le matin) !'],
+      ['autre', 'いってらっしゃい。', 'Bonne journée !'],
+      ['toi', 'いってきます。', 'J’y vais, à plus tard !'],
+      ['autre', 'おかえりなさい。', 'Bon retour !'],
+      ['toi', 'ただいま。', 'Me revoilà !'],
+      ['toi', 'おやすみなさい。', 'Bonne nuit !'],
+      ['autre', 'おやすみなさい。', 'Bonne nuit !'],
+    ],
+    exos: [
+      [1, 'complete', 'おはよう'],
+      [4, 'reponse', 'ただいま。', 'おやすみなさい。'],
+      [6, 'reponse', 'いってきます。', 'おはよう ございます。'],
+      [7, 'sens'],
+    ],
+    sais: [2, 4, 6, 7],
+  }),
+  scene({
+    id: 'd-connaitre',
+    t: 'Faire connaissance',
+    cle: 'はじめまして。',
+    autre: 'Haruka',
+    voix: 'jf_nezumi',
+    icone: 'salut',
+    lignes: [
+      ['autre', 'はじめまして。', 'Enchantée !'],
+      ['autre', 'ハルカ です。', 'Je m’appelle Haruka.'],
+      ['toi', 'はじめまして。', 'Enchanté(e) !'],
+      ['autre', 'どこ から きましたか。', 'Tu viens d’où ?'],
+      ['toi', 'フランス から きました。', 'Je viens de France.'],
+      ['autre', 'にほんご が じょうず です ね。', 'Tu parles bien japonais !'],
+      ['toi', 'いいえ、まだまだ です。', 'Oh non, j’ai encore beaucoup à apprendre.'],
+      ['toi', 'よろしく おねがいします。', 'Ravi(e) de faire ta connaissance.'],
+      ['autre', 'こちらこそ、よろしく おねがいします。', 'Moi de même !'],
+    ],
+    exos: [
+      [3, 'reponse', 'おやすみなさい。', 'ただいま。'],
+      [5, 'complete', 'フランス'],
+      [7, 'reponse', 'はい、じょうず です。', 'こちらこそ。'],
+      [9, 'sens'],
+    ],
+    sais: [3, 5, 7, 8],
+  }),
+  scene({
+    id: 'd-merci',
+    t: 'Merci, pardon',
+    cle: 'ありがとう ございます。',
+    autre: 'Un passant',
+    voix: 'jm_kumo',
+    icone: 'merci',
+    lignes: [
+      ['autre', 'あの、これ、おとしましたよ。', 'Pardon, vous avez fait tomber ça.'],
+      ['toi', 'あ、ありがとう ございます。', 'Oh, merci beaucoup !'],
+      ['autre', 'いいえ、どういたしまして。', 'Je vous en prie.'],
+      ['toi', 'すみません、だいじょうぶ ですか。', 'Pardon, ça va ?'],
+      ['autre', 'はい、だいじょうぶ です。', 'Oui, ça va.'],
+      ['toi', 'ほんとう に すみません。', 'Je suis vraiment désolé(e).'],
+      ['autre', 'いえいえ。', 'Mais non, ce n’est rien.'],
+    ],
+    exos: [
+      [2, 'reponse', 'いいえ、どういたしまして。', 'はじめまして。'],
+      [5, 'complete', 'だいじょうぶ'],
+      [6, 'reponse', 'どういたしまして。', 'いってきます。'],
+      [7, 'sens'],
+    ],
+    sais: [2, 4, 6],
+  }),
+  scene({
+    id: 'd-konbini',
+    t: 'Au konbini',
+    cle: 'いらっしゃいませ。',
+    autre: 'L’employé',
+    voix: 'jm_kumo',
+    icone: 'konbini',
+    lignes: [
+      ['autre', 'いらっしゃいませ。', 'Bienvenue.'],
+      ['autre', 'ふくろ は いりますか。', 'Il vous faut un sac ?'],
+      ['toi', 'いいえ、だいじょうぶ です。', 'Non, ça ira.'],
+      ['autre', 'あたためますか。', 'Je vous le réchauffe ?'],
+      ['toi', 'はい、おねがいします。', 'Oui, s’il vous plaît.'],
+      ['autre', 'ろっぴゃく はちじゅう えん です。', '680 yens.'],
+      ['toi', 'カード で おねがいします。', 'Par carte, s’il vous plaît.'],
+      ['autre', 'ありがとう ございました。', 'Merci beaucoup.'],
+    ],
+    exos: [
+      [2, 'complete', 'ふくろ'],
+      [3, 'reponse', 'ありがとう ございました。', 'いらっしゃいませ。'],
+      [5, 'reponse', 'いらっしゃいませ。', 'はじめまして。'],
+      [7, 'sens'],
+    ],
+    sais: [3, 5, 7],
+  }),
+  scene({
+    id: 'd-resto',
+    t: 'Au restaurant',
+    cle: 'なんめいさま ですか。',
+    autre: 'La serveuse',
+    voix: 'jf_tebukuro',
+    icone: 'resto',
+    lignes: [
+      ['autre', 'いらっしゃいませ。', 'Bienvenue !'],
+      ['autre', 'なんめいさま ですか。', 'Vous êtes combien ?'],
+      ['toi', 'ふたり です。', 'Deux personnes.'],
+      ['autre', 'こちら へ どうぞ。', 'Par ici, je vous prie.'],
+      ['toi', 'すみません、メニュー を ください。', 'Pardon, la carte, s’il vous plaît.'],
+      ['autre', 'はい、どうぞ。', 'Voilà.'],
+      ['toi', 'これ を ください。', 'Ceci, s’il vous plaît.'],
+      ['autre', 'かしこまりました。', 'Très bien, c’est noté.'],
+      ['toi', 'おかいけい おねがいします。', 'L’addition, s’il vous plaît.'],
+    ],
+    exos: [
+      [3, 'reponse', 'ひとつ です。', 'こちら へ どうぞ。'],
+      [5, 'complete', 'メニュー'],
+      [8, 'sens'],
+      [9, 'sens'],
+    ],
+    sais: [3, 5, 7, 9],
+  }),
+  scene({
+    id: 'd-prix',
+    t: 'Combien ça coûte ?',
+    cle: 'これ は いくら ですか。',
+    autre: 'Le vendeur',
+    voix: 'jm_kumo',
+    icone: 'prix',
+    lignes: [
+      ['toi', 'すみません、これ は いくら ですか。', 'Pardon, c’est combien ?'],
+      ['autre', 'せん えん です。', '1 000 yens.'],
+      ['toi', 'これ は？', 'Et ça ?'],
+      ['autre', 'それ は ごひゃく えん です。', 'Ça, c’est 500 yens.'],
+      ['toi', 'じゃあ、これ を ください。', 'Alors je prends ça.'],
+      ['toi', 'カード は つかえますか。', 'Je peux payer par carte ?'],
+      ['autre', 'はい、つかえます。', 'Oui, bien sûr.'],
+      ['autre', 'ありがとう ございます。', 'Merci beaucoup !'],
+    ],
+    exos: [
+      [1, 'complete', 'いくら'],
+      [4, 'complete', 'ごひゃく'],
+      [5, 'reponse', 'せん えん です。', 'いらっしゃいませ。'],
+      [6, 'sens'],
+    ],
+    sais: [1, 3, 5, 6],
+  }),
+];
+
+/** @type {Record<string, Scene>} */
+const SCENE = Object.fromEntries(SCENES.map(s => [s.id, s]));
+/** Réplique → elle-même et sa scène. @type {Record<string, Ligne & { scene: string }>} */
+const LIGNE = Object.fromEntries(SCENES.flatMap(s => s.lignes.map(l => [l.id, { ...l, scene: s.id }])));
+
+/** Textes des écrans des dialogues. */
+const TD = {
+  onglet: 'Dialogues',
+  scenes: 'Scènes',
+  mots: 'Mots',
+  lead: 'De vraies répliques du quotidien : écoute, complète, réponds.',
+  ferme: 'Termine « Hiragana · les bases » dans le Parcours pour ouvrir les scènes.',
+  askComplete: 'Complète ce que tu entends',
+  askSens: 'Que veut dire cette réplique ?',
+  askRep: 'Que réponds-tu ?',
+  suite: 'Continuer',
+  valider: 'Valider',
+  effacer: 'Effacer',
+  toi: 'Toi',
+  sais: 'Tu sais dire',
+  rejouer: 'Rejouer',
+  autres: 'Autres scènes',
+  /** @param {boolean} miss */
+  fin: miss => (miss ? 'Les répliques ratées reviendront dans tes révisions.' : 'Sans faute, bravo !'),
+  /** @param {number} n */
+  faite: n => (n > 1 ? `Faite ${n} fois` : 'Faite'),
+};
+
+export { VOIX_TOI, SCENES, SCENE, LIGNE, TD };
