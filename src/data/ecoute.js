@@ -86,6 +86,8 @@ const TE = {
   askMot: 'Quel mot entends-tu ?',
   askDuel: 'Duel · qu’entends-tu ?',
   diff: 'Écoute la différence',
+  confAbord: 'Tes confusions d’abord',
+  paires: (/** @type {boolean} */ puis) => (puis ? 'Puis tes paires' : 'Tes paires'),
   entendu: (/** @type {string} */ j, /** @type {string} */ f) => `Tu as entendu ${ja(j)}, « ${f} ».`,
   confondu: (/** @type {string} */ c) =>
     `Tu l’as confondu à l’oreille avec ${ja(c)} : ils iront dans tes duels à l’oreille.`,

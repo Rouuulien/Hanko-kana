@@ -43,7 +43,7 @@ import { logoSeal } from './logo.js';
 import { muteBtn } from './sounds.js';
 import { canHear } from './voice.js';
 import { earQV, missEar, nexEar, notionCards } from './ecoute-view.js';
-import { MOT_E } from '../data/ecoute.js';
+import { MOT_E, TE } from '../data/ecoute.js';
 import { esc, pick } from '../util.js';
 import { CREDITS } from '../data/credits.js';
 /** Libellé du bouton d'effacement de la progression (deux clics : armer, puis confirmer). */
@@ -442,7 +442,12 @@ function resV() {
       ? `Ces kana apparaissent dans ${wordHTML(pick(ws))}<br>Encore quelques leçons et tu pourras le lire.`
       : `Ces kana sont rares dans les mots courants, mais tu les croiseras.`;
   } else if (k === 'duel')
-    talk = miss.length ? 'Ces paires reviendront dans tes prochains duels.' : 'Sans faute, bravo !';
+    talk =
+      ui.ses.face === 'oreille'
+        ? TE.finDuel(miss.length > 0)
+        : miss.length
+          ? 'Ces paires reviendront dans tes prochains duels.'
+          : 'Sans faute, bravo !';
   else
     talk = ui.ses.pass
       ? miss.length

@@ -191,10 +191,11 @@ function settle(ok, extra) {
     save();
   }
   if (ui.ses.kind === 'duel') {
-    // duel : victoire ou erreur sur la paire ; en cas d'erreur, l'aide de la paire
-    noteMix(Q.c, Q.foe, ok);
+    // duel : victoire ou erreur sur la paire (à l'œil : S.mix ; à l'oreille : S.earMix) ; en cas d'erreur, son aide
+    const oreille = ui.ses.face === 'oreille';
+    (oreille ? noteEar : noteMix)(Q.c, Q.foe, ok);
     save();
-    tip = ok ? '' : pairHint(Q.c, Q.foe);
+    tip = ok ? '' : oreille ? earHint(Q.c, Q.foe) : pairHint(Q.c, Q.foe);
   }
   // piège : le kana choisi ressemble au bon → la confusion est retenue pour les duels
   const chosen = !ok && extra && extra.i != null && (Q.type === 'r2k' || Q.type === 'k2r') ? Q.o[extra.i] : null;
