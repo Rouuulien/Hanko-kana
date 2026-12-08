@@ -33,7 +33,7 @@ const CREDITS = [
   },
   {
     what: 'Voix de synthèse',
-    who: 'Kokoro-82M (きゃ, ファ… et autres mots)',
+    who: 'Kokoro-82M (mots sans enregistrement ; きゃ, ファ… sur un appareil sans voix japonaise)',
     licences: [{ name: 'Apache 2.0', url: 'https://www.apache.org/licenses/LICENSE-2.0' }],
     url: 'https://huggingface.co/hexgrad/Kokoro-82M',
   },

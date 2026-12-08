@@ -45,6 +45,31 @@ test('Tableau : toucher un katakana joue le fichier de son hiragana, sans voix d
   expect(erreurs).toEqual([]);
 });
 
+test('combinaison ou son étranger : la voix de l’appareil, pas le fichier de synthèse ; un kana enregistré garde son fichier', async ({
+  hanko,
+}) => {
+  const { page, erreurs, joue, dit } = await ecoute(hanko, { voix: true });
+  await ouvrir(page, 'sheet');
+  await page.locator('.cell[data-t="きゃ"]').click();
+  await expect.poll(dit).toEqual(['きゃ']);
+  await page.locator('.cell[data-t="あ"]').click();
+  await expect.poll(joue).toEqual(['audio/3042.mp3']);
+  await page.locator('.sheet [data-act="tab"][data-id="k"]').click();
+  await page.locator('.cell[data-t="ファ"]').click();
+  await expect.poll(dit).toEqual(['きゃ', 'ファ']);
+  expect(await joue()).toEqual(['audio/3042.mp3']);
+  expect(erreurs).toEqual([]);
+});
+
+test('combinaison sans voix japonaise sur l’appareil : son fichier en secours', async ({ hanko }) => {
+  const { page, erreurs, joue, dit } = await ecoute(hanko);
+  await ouvrir(page, 'sheet');
+  await page.locator('.cell[data-t="きゃ"]').click();
+  await expect.poll(joue).toEqual(['audio/304d-3083.mp3']);
+  expect(await dit()).toEqual([]);
+  expect(erreurs).toEqual([]);
+});
+
 test('fichier introuvable : la voix de l’appareil prend le relais', async ({ hanko }) => {
   await hanko.page.route('**/audio/**', r => r.fulfill({ status: 404, body: '' }));
   const { page, erreurs, joue, dit } = await ecoute(hanko, { voix: true });
@@ -139,5 +164,18 @@ test('iPhone : les voix passent même interrupteur silencieux (session audio « 
   await ouvrir(page, 'sheet');
   await page.locator('.cell[data-t="あ"]').click();
   await expect.poll(joue).toEqual(['audio/3042.mp3']);
+  expect(await page.evaluate(() => navigator.audioSession.type)).toBe('playback');
+});
+
+test('iPhone : une combinaison dite par la voix de l’appareil demande aussi la session audio « playback »', async ({
+  hanko,
+}) => {
+  await hanko.page.addInitScript(() => {
+    Object.defineProperty(navigator, 'audioSession', { value: { type: 'auto' } });
+  });
+  const { page, dit } = await ecoute(hanko, { voix: true });
+  await ouvrir(page, 'sheet');
+  await page.locator('.cell[data-t="きゃ"]').click();
+  await expect.poll(dit).toEqual(['きゃ']);
   expect(await page.evaluate(() => navigator.audioSession.type)).toBe('playback');
 });

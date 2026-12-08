@@ -1,8 +1,9 @@
 /* ---------- voix : fichiers audio enregistrés (audio/*.mp3), voix japonaise de l'appareil en secours ----------
+   (et d'abord pour les kana sans enregistrement, que la synthèse dit mal : parAppareil, src/core/sound.js).
    Lecture par Web Audio plutôt que par une balise <audio> : Safari demande des plages d'octets que le service worker
    sert mal depuis son cache, et un contexte débloqué par un appui joue ensuite sans délai. */
 import { S } from '../core/state.js';
-import { sayText, soundPath } from '../core/sound.js';
+import { parAppareil, sayText, soundPath } from '../core/sound.js';
 import { ui } from './app-state.js';
 import { remember } from '../util.js';
 import { render } from './render.js';
@@ -85,10 +86,13 @@ function say(t) {
   const url = soundPath(t),
     n = ++asked;
   stop();
-  if (!url || !AC) return deviceSay(t);
   try {
     // iPhone : jouer même interrupteur silencieux, comme une vidéo (Safari 16.4+) ; le son est demandé par le joueur.
     if (navigator.audioSession) navigator.audioSession.type = 'playback';
+  } catch (e) {} // sans session audio : jouer quand même
+  // kana sans enregistrement (combinaisons, sons étrangers) : la voix de l'appareil d'abord, son fichier de synthèse en secours
+  if (!url || !AC || (tts && parAppareil(t))) return deviceSay(t);
+  try {
     ctx ||= new AC();
     // dans le geste : débloque le son sur iPhone, et le relance après un appel ou un passage en arrière-plan (« interrupted »)
     if (ctx.state !== 'running') ctx.resume();

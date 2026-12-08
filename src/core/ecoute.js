@@ -183,12 +183,12 @@ const piege = (a, b) => !!MOT_E[a] || !!groupe(a, b);
 /** Note une question à l'oreille (`a` la bonne réponse, `b` le piège) dans S.earMix. @param {string} a @param {string} b @param {boolean} ok */
 const noteEar = (a, b, ok) => notePair(S.earMix, a, b, ok);
 
-/** Paires confondues à l'oreille (deux kana ou deux mots), la plus fréquente puis la plus récente d'abord. @returns {{ a: string, b: string, n: number }[]} */
+/** Paires confondues à l'oreille (deux kana enregistrés ou deux mots), la plus fréquente puis la plus récente d'abord. @returns {{ a: string, b: string, n: number }[]} */
 function earConfusions() {
   return Object.entries(S.earMix)
     .filter(([k, v]) => {
       const p = k.split('|');
-      return v && v.n > 0 && p.length === 2 && (p.every(c => ITEMS[c]) || p.every(j => MOT_E[j]));
+      return v && v.n > 0 && p.length === 2 && (p.every(c => ITEMS[c] && fiche(c).voix) || p.every(j => MOT_E[j]));
     })
     .sort(([, x], [, y]) => y.n - x.n || (y.at || 0) - (x.at || 0))
     .map(([k, v]) => {
@@ -199,7 +199,7 @@ function earConfusions() {
 
 /**
  * Paires disponibles : les pièges d'abord (kana d'un groupe de SONS appris tous les deux, en hiragana puis en katakana ;
- * mots des leçons faites), puis chaque kana appris face à ses adversaires appris. @returns {[string, string][]}
+ * mots des leçons faites), puis chaque kana enregistré appris face à ses adversaires appris. @returns {[string, string][]}
  */
 function earPairs() {
   /** @type {[string, string][]} */
@@ -216,7 +216,9 @@ function earPairs() {
       if (S.learned[a] && S.learned[b]) ajoute(a, b);
     }
   for (const p of PAIRES) if (S.done[p.l]) ajoute(p.k[0], p.k[1]);
-  for (const c of Object.keys(ITEMS)) if (S.learned[c]) for (const x of adversaires(c)) if (S.learned[x]) ajoute(c, x);
+  // kana enregistrés seulement (leurs adversaires le sont aussi) : la synthèse dit mal une combinaison seule
+  for (const c of Object.keys(ITEMS))
+    if (S.learned[c] && fiche(c).voix) for (const x of adversaires(c)) if (S.learned[x]) ajoute(c, x);
   return out;
 }
 

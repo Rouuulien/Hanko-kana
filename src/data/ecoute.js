@@ -42,7 +42,8 @@ const SONS = [
 ];
 
 /** Sons de kana enregistrés par une personne (Lingua Libre, Fukujinzuke), en hiragana ; les autres sont de synthèse
- *  (audio/sources.json). Deux adversaires d'un Duel à l'oreille sont toujours de la même voix. */
+ *  (audio/sources.json), que Kokoro dit mal : la voix de l'appareil les dit à sa place (parAppareil, src/core/sound.js), et
+ *  ils sont hors des Duels à l'oreille. Deux adversaires sont toujours de la même voix. */
 const ENREGISTRES = new Set([
   ...'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん',
   ...'がぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽ',
