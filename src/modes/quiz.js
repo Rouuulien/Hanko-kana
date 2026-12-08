@@ -11,6 +11,7 @@ import { NOTE_P, NOTE_S } from '../data/notes.js';
 import { NOTIONS } from '../data/notions.js';
 import { PHRASE, TP } from '../data/particules.js';
 import { bonne, notePart, partQueue } from '../core/particules.js';
+import { bonneD, dialRevue, finScene, noteDial } from '../core/dialogues.js';
 import { WORD, WORDS } from '../data/words.js';
 import { choiceReading, readingOk } from '../core/wordquiz.js';
 import { KS, canDraw, drawOK } from '../draw/strokes.js';
@@ -138,8 +139,13 @@ function startReview(practice) {
   const cs = practice ? sample(Object.keys(S.learned), 15) : dueList().slice(0, 20);
   if (!cs.length) return;
   ui.ses = { kind: practice ? 'practice' : 'review', set: new Set(cs) };
-  // en fin de séance, deux « Quel mot entends-tu ? » (paires des leçons faites) : sans effet sur les niveaux
-  initQuiz([...shuffle(cs).map(c => ({ c, type: pickType(S.learned[c].box, c) })), ...(earOK() ? wearRevue(2) : [])]);
+  // en fin de séance, deux « Quel mot entends-tu ? » (paires des leçons faites), puis deux questions de dialogue
+  // (scènes faites, répliques ratées d'abord) : sans effet sur les niveaux
+  initQuiz([
+    ...shuffle(cs).map(c => ({ c, type: pickType(S.learned[c].box, c) })),
+    ...(earOK() ? wearRevue(2) : []),
+    ...dialRevue(2),
+  ]);
   render();
 }
 const cur = () => ui.ses.queue[ui.ses.i];
@@ -163,6 +169,8 @@ function ungrade() {
   A.graded = null;
   save();
 }
+/** Exercices des dialogues (une réplique qui arrive, `dline`, n'est pas une question). */
+const DIAL = new Set(['dfill', 'dsens', 'drep']);
 function settle(ok, extra) {
   const Q = cur();
   if (ok) {
@@ -188,6 +196,11 @@ function settle(ok, extra) {
   if (part) tip = Q.type === 'part' ? PHRASE[Q.c].why : TP.lecture[bonne(Q)];
   if (Q.type === 'part' && ui.ses.kind === 'part' && !Q.retry) {
     notePart(S, Q.c, ok);
+    save();
+  }
+  // dialogues : la réplique ratée pèse dans S.dial (scène ou révisions)
+  if (DIAL.has(Q.type)) {
+    noteDial(Q.c, ok);
     save();
   }
   if (ui.ses.kind === 'duel') {
@@ -246,7 +259,8 @@ function settle(ok, extra) {
     }
   }
   const again = { type: 'k2r', wtype: 'w2r' }[Q.type] || Q.type; // une question tapée revient en choix
-  if (!ok)
+  // une erreur revient en fin de série, sauf dans les dialogues : la bonne réponse est montrée, on continue
+  if (!ok && !DIAL.has(Q.type))
     ui.ses.queue.push(
       Q.foe || part
         ? { c: Q.c, foe: Q.foe, type: Q.type, o: [...Q.o], retry: true }
@@ -257,8 +271,30 @@ function settle(ok, extra) {
 function answer(i) {
   if (ui.ses.ans) return;
   const Q = cur();
-  const bon = Q.type === 'part' || Q.type === 'pread' ? bonne(Q) : Q.type === 'w2r' ? choiceReading(WORD[Q.c]) : Q.c;
+  if (Q.type === 'dline' || Q.type === 'dfill') return; // une réplique qui arrive, des tuiles : pas de choix
+  const bon =
+    Q.type === 'dsens' || Q.type === 'drep'
+      ? bonneD(Q)
+      : Q.type === 'part' || Q.type === 'pread'
+        ? bonne(Q)
+        : Q.type === 'w2r'
+          ? choiceReading(WORD[Q.c])
+          : Q.c;
   settle(Q.o[i] === bon, { i });
+}
+/** « Complète ce que tu entends » : les tuiles touchées, dans l'ordre, forment-elles le mot ? */
+function answerTiles() {
+  const Q = cur();
+  if (ui.ses.ans || Q.type !== 'dfill' || !ui.ses.tuiles || !ui.ses.tuiles.length) return;
+  const v = ui.ses.tuiles.map(i => Q.o[i]).join('');
+  settle(v === bonneD(Q), { v });
+}
+/** Une réplique qui arrive : on passe à la suivante, sans note. */
+function lineNext() {
+  if (!ui.ses || ui.ses.ans || cur().type !== 'dline') return;
+  ui.ses.i++;
+  if (ui.ses.i >= ui.ses.queue.length) return finish();
+  render();
 }
 function answerTyped(v) {
   if (ui.ses.ans) return;
@@ -273,6 +309,7 @@ function next() {
   if (!ui.ses || !ui.ses.ans) return;
   commitGrade();
   ui.ses.ans = null;
+  if (ui.ses.tuiles) ui.ses.tuiles = [];
   ui.ses.i++;
   if (ui.ses.i >= ui.ses.queue.length) return finish();
   render();
@@ -292,6 +329,7 @@ function finish() {
     S.tests[ui.ses.id] = Math.max(S.tests[ui.ses.id] || 0, Math.round(sc * 100));
     if (pass) ui.ses.xp += 20;
   }
+  if (ui.ses.kind === 'scene') finScene(ui.ses.id);
   ui.ses.score = sc;
   ui.ses.pass = pass;
   sfx(pass ? 'done' : 'bad');
@@ -313,6 +351,8 @@ export {
   ungrade,
   settle,
   answer,
+  answerTiles,
+  lineNext,
   answerTyped,
   next,
 };

@@ -9,6 +9,7 @@ import { K2H } from '../util.js';
 import { PHRASES } from '../data/particules.js';
 import { parlee, pleine } from './particules.js';
 import { MOT_E } from '../data/ecoute.js';
+import { LIGNE, SCENE, VOIX_TOI } from '../data/dialogues.js';
 /** Clé du son d'une phrase de particules : la phrase pleine, sans espaces. @param {import('../data/particules.js').Phrase} ph */
 const phraseKey = ph => pleine(ph).replace(/ /g, '');
 const PHRASE_SON = new Set(PHRASES.map(phraseKey));
@@ -22,6 +23,7 @@ const PHRASE_SON = new Set(PHRASES.map(phraseKey));
 function soundKey(t) {
   if (typeof t !== 'string') return null;
   if (t[0] === '~') return MOT_E[t.slice(1)] ? t : null; // mot d'une paire de l'écoute (src/data/ecoute.js)
+  if (t[0] === '@') return LIGNE[t.slice(1)] ? t : null; // réplique d'un dialogue (src/data/dialogues.js)
   if (ITEMS[t]) return K2H(t);
   if (WORD[t]) return t;
   if (PHRASE_SON.has(t)) return t; // phrase de particules (src/data/particules.js)
@@ -32,6 +34,22 @@ function soundKey(t) {
 const earKey = j => '~' + j;
 /** Texte d'une clé d'écoute (sans le « ~ »), pour la voix de l'appareil. @param {string} key */
 const earText = key => (key[0] === '~' ? key.slice(1) : key);
+/** Clé du son d'une réplique de dialogue : à elle, dite par la voix de la personne qui parle. @param {string} id */
+const dialKey = id => '@' + id;
+/** Texte d'une clé pour la voix de l'appareil : mot d'écoute sans « ~ », réplique en kana sans « @ » ni espaces. @param {string} key */
+const sayText = key => (key[0] === '@' ? (LIGNE[key.slice(1)]?.j || key.slice(1)).replace(/ /g, '') : earText(key));
+/** Particules seules dites autrement qu'écrites. @type {Record<string, string>} */
+const DITES = { は: 'わ', へ: 'え', を: 'お' };
+/** Texte donné à la synthèse pour une réplique : sans espaces, particules は, へ, を écrites comme elles se disent. @param {string} j */
+const diteLigne = j =>
+  j
+    .replace(/、/g, '、 ')
+    .split(' ')
+    .map(t => {
+      const [, mot, p] = /** @type {RegExpExecArray} */ (/^(.*?)([。、？]?)$/.exec(t));
+      return (DITES[mot] || mot) + p;
+    })
+    .join('');
 
 /** Nom de fichier d'une clé. @param {string} key */
 const fileOf = key => [...key].map(c => /** @type {number} */ (c.codePointAt(0)).toString(16)).join('-') + '.mp3';
@@ -63,12 +81,12 @@ function spokenText(w) {
 /**
  * Tous les sons à produire, une entrée par clé. `base` : hiragana simples (enregistrés par une même voix) ; `kana` :
  * combinaisons, katakana étendus, ゔ ; `word` : mots ; `phrase` : phrases de particules (synthèse Kokoro) ; `ecoute` : mots des
- * paires de l'écoute (synthèse Kokoro, clé « ~mot »). `text` : texte d'origine (recherche chez Lingua Libre) ;
- * `spoken` : texte à faire dire à la synthèse.
- * @returns {{ key: string, file: string, kind: 'base' | 'kana' | 'word' | 'phrase' | 'ecoute', spoken: string, text: string }[]}
+ * paires de l'écoute (clé « ~mot ») ; `dialogue` : répliques des dialogues (synthèse Kokoro, clé « @id », `voice` : la voix
+ * de la personne qui parle). `text` : texte d'origine (recherche chez Lingua Libre) ; `spoken` : texte à faire dire à la synthèse.
+ * @returns {{ key: string, file: string, kind: 'base' | 'kana' | 'word' | 'phrase' | 'ecoute' | 'dialogue', spoken: string, text: string, voice?: string }[]}
  */
 function soundList() {
-  /** @type {Map<string, { key: string, file: string, kind: 'base' | 'kana' | 'word' | 'phrase' | 'ecoute', spoken: string, text: string }>} */
+  /** @type {Map<string, { key: string, file: string, kind: 'base' | 'kana' | 'word' | 'phrase' | 'ecoute' | 'dialogue', spoken: string, text: string, voice?: string }>} */
   const m = new Map();
   for (const c in ITEMS) {
     const key = K2H(c);
@@ -86,7 +104,20 @@ function soundList() {
     const key = earKey(j);
     m.set(key, { key, file: fileOf(key), kind: 'ecoute', spoken: j, text: j });
   }
+  for (const id in LIGNE) {
+    const l = LIGNE[id],
+      key = dialKey(id),
+      voice = l.qui === 'toi' ? VOIX_TOI : SCENE[l.scene].voix;
+    m.set(key, {
+      key,
+      file: fileOf(key),
+      kind: 'dialogue',
+      spoken: diteLigne(l.j),
+      text: l.j.replace(/ /g, ''),
+      voice,
+    });
+  }
   return [...m.values()];
 }
 
-export { phraseKey, soundKey, soundPath, spokenText, soundList, earKey, earText };
+export { phraseKey, soundKey, soundPath, spokenText, soundList, earKey, earText, dialKey, sayText };

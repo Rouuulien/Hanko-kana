@@ -4,8 +4,9 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { ITEMS } from '../../src/data/kana.js';
 import { WORD, WORDS } from '../../src/data/words.js';
-import { soundKey, soundPath, spokenText, soundList, earKey, earText } from '../../src/core/sound.js';
+import { soundKey, soundPath, spokenText, soundList, earKey, earText, dialKey, sayText } from '../../src/core/sound.js';
 import { MOT_E, PAIRES } from '../../src/data/ecoute.js';
+import { LIGNE, SCENE, VOIX_TOI } from '../../src/data/dialogues.js';
 
 test('soundKey : kana en hiragana, mots tels quels, inconnu → null', () => {
   assert.equal(soundKey('ア'), 'あ');
@@ -126,4 +127,38 @@ test('titres-ecoute.json : un titre d’enregistrement pour chaque mot de paire,
   const V = JSON.parse(readFileSync(new URL('../../scripts/audio/titres-ecoute.json', import.meta.url), 'utf8'));
   assert.deepEqual(Object.keys(V).sort(), Object.keys(MOT_E).sort());
   for (const [j, v] of Object.entries(V)) assert.ok(typeof v === 'string' && v && !/\s/.test(v), j);
+});
+
+// Dialogues (docs/superpowers/specs/2026-12-07-dialogues-design.md) : un son par réplique, clé « @id », dit par la voix
+// de la personne qui parle (toi : VOIX_TOI ; l'autre : la voix de la scène).
+test('dialogues : clé « @id », inconnue → null', () => {
+  assert.equal(dialKey('d-konbini-01'), '@d-konbini-01');
+  assert.equal(soundKey('@d-konbini-01'), '@d-konbini-01');
+  assert.equal(soundKey('@inconnu'), null);
+});
+
+test('sayText : texte dit par la voix de l’appareil, sans préfixe ni espaces', () => {
+  assert.equal(sayText('@d-konbini-02'), 'ふくろはいりますか。');
+  assert.equal(sayText('~きって'), 'きって');
+  assert.equal(sayText('す'), 'す');
+});
+
+test('dialogues : une entrée par réplique, la voix de la personne qui parle, un fichier pour chacune', () => {
+  const L = soundList().filter(x => x.kind === 'dialogue');
+  assert.equal(L.length, Object.keys(LIGNE).length);
+  for (const x of L) {
+    const l = LIGNE[x.key.slice(1)];
+    assert.ok(l, x.key);
+    assert.equal(x.voice, l.qui === 'toi' ? VOIX_TOI : SCENE[l.scene].voix, x.key);
+    assert.equal(x.text, l.j.replace(/ /g, ''), x.key);
+    assert.ok(existsSync(new URL('../../' + soundPath(x.key), import.meta.url)), x.key);
+    assert.equal(SRC_AUDIO[x.key]?.voice, x.voice, x.key);
+  }
+  const k = L.find(x => x.key === '@d-prix-03');
+  assert.equal(k?.spoken, 'これわ？', 'particule は lue わ, même avant ？');
+});
+
+test('voix-dialogues.json : une version avec kanji pour chaque réplique, rien de plus', () => {
+  const V = JSON.parse(readFileSync(new URL('../../scripts/audio/voix-dialogues.json', import.meta.url), 'utf8'));
+  assert.deepEqual(Object.keys(V).sort(), Object.keys(LIGNE).sort());
 });

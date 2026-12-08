@@ -9,6 +9,7 @@ for (const [c, box] of Object.entries({ あ: 3, い: 3, か: 3, き: 2 })) ETAT.
 async function onglet(hanko, id, state = ETAT) {
   const page = (await hanko.open({ state })).page;
   await page.locator(`.tabbar [data-act="page"][data-id="${id}"]`).click();
+  if (id === 'words') await page.locator('[data-act="wface"][data-v="mots"]').click(); // onglet Dialogues, face Mots
   return page;
 }
 

@@ -11,6 +11,8 @@ import { ITEMS, LES, TOTAL, UNITS, lineCue, unitItems } from '../data/kana.js';
 import { tipsFor } from '../data/notes.js';
 import { NOTIONS } from '../data/notions.js';
 import { PHRASE, PLECONS, TP } from '../data/particules.js';
+import { LIGNE, TD } from '../data/dialogues.js';
+import { dialKey } from '../core/sound.js';
 import { LECTURE, bonne, frQ, sonQ, texteQ } from '../core/particules.js';
 import { WORD, WORDS } from '../data/words.js';
 import { choiceReading, readingChoices } from '../core/wordquiz.js';
@@ -35,10 +37,11 @@ import {
   TAB_PATH,
   TAB_SHEET,
   TAB_TRAIN,
-  TAB_WORDS,
+  TAB_DIAL,
 } from './icons.js';
 import { hintBtn, padHTML, padTools } from './pad.js';
 import { koiSeal } from './koi.js';
+import { saisV, sceneQV, scenesV } from './dialogues-view.js';
 import { logoSeal } from './logo.js';
 import { muteBtn } from './sounds.js';
 import { canHear } from './voice.js';
@@ -72,7 +75,7 @@ const TABS = [
   ['home', 'Accueil', TAB_HOME],
   ['path', 'Parcours', TAB_PATH],
   ['sheet', 'Tableau', TAB_SHEET],
-  ['words', 'Mots', TAB_WORDS],
+  ['words', TD.onglet, TAB_DIAL], // onglet Dialogues (id words gardé) : scènes et mots
   ['train', 'Entraîner', TAB_TRAIN],
 ];
 function tabbar() {
@@ -210,14 +213,25 @@ function sheetV() {
   <div class="leg">Nouveau <i></i> Maîtrisé</div></div>`;
 }
 
-function wordsV() {
+/** Face Mots de l'onglet Dialogues : la liste des mots, lisibles d'abord. */
+function motsV() {
   const r = WORDS.filter(w => canRead(w)),
     l = WORDS.filter(w => !canRead(w));
   const card = (w, ok) =>
     `<button class="wd ${ok ? '' : 'locked'}" data-act="say" data-t="${w.j}" aria-label="${w.j}, ${w.r}, ${w.f}"><span class="j" lang="ja">${w.j}</span><span class="r${hideRomaji(w.t) ? ' rh' : ''}">${w.r}</span><span class="f">${w.f}</span></button>`;
-  return `<div class="words"><p class="lead">${r.length ? `Tu peux lire <b>${r.length} mots</b>. Les autres se dévoileront au fil des leçons.` : `Aucun mot lisible pour l’instant. Après les voyelles, tu liras déjà <span class="w" lang="ja">あい</span> !`}</p>
+  return `<p class="lead">${r.length ? `Tu peux lire <b>${r.length} mots</b>. Les autres se dévoileront au fil des leçons.` : `Aucun mot lisible pour l’instant. Après les voyelles, tu liras déjà <span class="w" lang="ja">あい</span> !`}</p>
   <details class="aide" data-aide="wlong"${ui.aide.wlong ? ' open' : ''}><summary>${AIDE.longues}</summary><p class="mut wlong">Un «&nbsp;ou&nbsp;» après un son en «&nbsp;o&nbsp;», ou le trait <span lang="ja">ー</span>, allonge la voyelle. <span lang="ja">ぎんこう</span> (ginkou) se dit «&nbsp;ginkō&nbsp;», <span lang="ja">コーヒー</span> «&nbsp;kōhī&nbsp;».</p></details>
-  <div class="wgrid">${r.map(w => card(w, true)).join('')}${l.map(w => card(w, false)).join('')}</div></div>`;
+  <div class="wgrid">${r.map(w => card(w, true)).join('')}${l.map(w => card(w, false)).join('')}</div>`;
+}
+/** Onglet Dialogues : deux faces, Scènes (par défaut) et Mots ; la face choisie n'est pas sauvegardée. */
+function wordsV() {
+  const faces = [
+    ['scenes', TD.scenes],
+    ['mots', TD.mots],
+  ]
+    .map(([v, t]) => `<button data-act="wface" data-v="${v}" aria-pressed="${ui.wface === v}">${t}</button>`)
+    .join('');
+  return `<div class="words"><nav class="seg" aria-label="${TD.onglet}">${faces}</nav>${ui.wface === 'mots' ? motsV() : scenesV()}</div>`;
 }
 
 /** Bouton Quitter de la fiche et du quiz. */
@@ -327,6 +341,13 @@ function partQV(Q) {
 }
 function quizV() {
   if (cur().type === 'part' || cur().type === 'pread') return partQV(cur());
+  if (['dline', 'dfill', 'dsens', 'drep'].includes(cur().type)) {
+    const pct = Math.round(((ui.ses.i + (ui.ses.ans ? 1 : 0)) / ui.ses.queue.length) * 100);
+    return sceneQV(
+      cur(),
+      `<div class="qtop">${quitBtn()}<div class="bar"><i style="width:${pct}%"></i></div>${ui.ses.combo >= 2 ? `<span class="combo">×${ui.ses.combo}</span>` : ''}${muteBtn()}</div>`,
+    );
+  }
   if (cur().type === 'wear' || (cur().type === 'ear' && cur().foe)) {
     const base = ui.ses.kind === 'lesson' ? 30 : 0,
       pct = base + Math.round(((ui.ses.i + (ui.ses.ans ? 1 : 0)) / ui.ses.queue.length) * (100 - base));
@@ -403,6 +424,9 @@ function missV(c) {
   if (q)
     return `<button class="mk mkp" data-act="say" data-t="${sonQ(q)}"><span lang="ja">${texteQ(q)}</span><small>${frQ(q)}</small></button>`;
   if (MOT_E[c] && !ITEMS[c] && !WORD[c]) return missEar(c);
+  // réplique de dialogue ratée : la réplique, son français, son son
+  if (LIGNE[c])
+    return `<button class="mk mkp" data-act="say" data-t="${dialKey(c)}"><span lang="ja">${LIGNE[c].j}</span><small>${LIGNE[c].f}</small></button>`;
   return `<button class="mk" data-act="say" data-t="${c}"><span lang="ja">${c}</span><small>${ITEMS[c] ? ITEMS[c].r : WORD[c].r}</small></button>`;
 }
 function resV() {
@@ -422,7 +446,9 @@ function resV() {
           ? 'Révision terminée'
           : k === 'duel'
             ? 'Duels terminés'
-            : 'Entraînement terminé';
+            : k === 'scene'
+              ? TD.termine
+              : 'Entraînement terminé';
   const sub =
     k === 'test' && !ui.ses.pass
       ? `Il faut 80 % pour valider le test. Tu as ${pc} %.`
@@ -432,6 +458,7 @@ function resV() {
     talk = `Nouveau ! Tu peux maintenant lire :<br>${nw.slice(0, 4).map(wordHTML).join('<br>')}${nw.length > 4 ? `<br>…et ${nw.length - 4} autres dans l’onglet Mots.` : ''}`;
   else if (k === 'lesson' && LES[ui.ses.id].part) talk = TP.finLecon(miss.length > 0);
   else if (k === 'part') talk = TP.finPartie(miss.length > 0);
+  else if (k === 'scene') talk = TD.fin(miss.length > 0);
   else if (k === 'lesson' && LES[ui.ses.id].notion)
     talk = miss.length
       ? 'Relis les mots ci-dessus à voix haute : la lecture se fixe en la répétant.'
@@ -459,9 +486,9 @@ function resV() {
   <div class="stamp ${ui.ses.pass ? 'on' : 'off'}">${ui.ses.pass ? koiSeal(96) : `<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="currentColor" stroke-width="6"/><circle cx="60" cy="60" r="43" fill="none" stroke="currentColor" stroke-width="2"/><text x="60" y="78" text-anchor="middle" font-size="52" fill="currentColor">再</text></svg>`}</div>
   <h1>${title}</h1>${k === 'test' && !ui.ses.pass ? `<p class="gsub">${sub}</p>` : ''}
   <div class="rfigs"><div class="fig1"><b>${pc} %</b><span>du premier coup</span></div><div class="fig1"><b>×${ui.ses.best}</b><span>meilleure série</span></div><div class="fig1"><b>+${ui.ses.xp}</b><span>XP</span></div></div>
-  ${miss.length ? `<div class="gmiss"><p>À retravailler</p><div class="mrow">${[...new Set(miss.map(missV))].join('')}</div></div>` : ''}
+  ${k === 'scene' ? saisV(ui.ses.id) : miss.length ? `<div class="gmiss"><p>À retravailler</p><div class="mrow">${[...new Set(miss.map(missV))].join('')}</div></div>` : ''}
   <p class="lead">${talk}</p>
-  <div class="gacts">${nl ? `<button class="btn ac" data-act="lesson" data-id="${nl.id}">Leçon suivante</button>` : ''}${k === 'test' && !ui.ses.pass ? `<button class="btn ac" data-act="test" data-id="${ui.ses.id}">Retenter</button>` : ''}${k === 'duel' ? '<button class="btn ac" data-act="dstart">Rejouer</button>' : ''}${k === 'part' ? '<button class="btn ac" data-act="pstart">Rejouer</button>' : ''}<button class="btn gh" data-act="home">Retour</button></div></div>`;
+  <div class="gacts">${nl ? `<button class="btn ac" data-act="lesson" data-id="${nl.id}">Leçon suivante</button>` : ''}${k === 'test' && !ui.ses.pass ? `<button class="btn ac" data-act="test" data-id="${ui.ses.id}">Retenter</button>` : ''}${k === 'duel' ? '<button class="btn ac" data-act="dstart">Rejouer</button>' : ''}${k === 'part' ? '<button class="btn ac" data-act="pstart">Rejouer</button>' : ''}${k === 'scene' ? `<button class="btn ac" data-act="scene" data-id="${ui.ses.id}">${TD.rejouer}</button><button class="btn gh" data-act="dautres">${TD.autres}</button>` : '<button class="btn gh" data-act="home">Retour</button>'}</div></div>`;
 }
 
 /** Section « Objectif du jour » des Réglages : choix, « Autre » (champ en minutes), « Aucun ». */

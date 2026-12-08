@@ -104,6 +104,22 @@ function merge(a, b) {
       const p = r.part[k];
       if (!p || (v.at || 0) >= (p.at || 0)) r.part[k] = v;
     }
+  // dialogues : scène faite des deux côtés → le plus grand nombre de fois et la date la plus récente ; réplique ratée
+  // connue des deux côtés → l'entrée la plus récente (comme les particules)
+  r.scenes = {};
+  for (const m of [o.scenes, n.scenes])
+    for (const [k, v] of Object.entries(m || {})) {
+      if (!v || typeof v !== 'object') continue;
+      const p = r.scenes[k];
+      r.scenes[k] = p ? { n: Math.max(p.n || 0, v.n || 0), at: Math.max(p.at || 0, v.at || 0) } : v;
+    }
+  r.dial = {};
+  for (const m of [o.dial, n.dial])
+    for (const [k, v] of Object.entries(m || {})) {
+      if (!v || typeof v !== 'object') continue;
+      const p = r.dial[k];
+      if (!p || (v.at || 0) >= (p.at || 0)) r.dial[k] = v;
+    }
   // objectif du jour : temps actif par jour au maximum (deux appareils le même jour : rien compté deux fois),
   // sceaux réunis (un sceau gagné ne se perd pas) ; l'objectif est un réglage (version la plus récente)
   r.days = {};

@@ -146,6 +146,7 @@ test('fiches : le h se prononce, う et ー allongent la voyelle', async ({ hank
 test('onglet Mots : les voyelles longues sont expliquées', async ({ hanko }) => {
   const page = (await hanko.open({ state: REAL })).page;
   await page.locator('.tabbar [data-act="page"][data-id="words"]').click();
+  await page.locator('[data-act="wface"][data-v="mots"]').click();
   await expect(page.locator('.wlong')).toContainText('ぎんこう (ginkou) se dit « ginkō »');
 });
 

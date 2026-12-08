@@ -6,7 +6,9 @@ import { modelSVG } from '../draw/svg.js';
 import { bCheck, bClock, bNext, startBrush, stopBrush } from '../modes/brush.js';
 import {
   answer,
+  answerTiles,
   answerTyped,
+  lineNext,
   commitGrade,
   ungrade,
   cur,
@@ -21,6 +23,7 @@ import {
 import { rKey, startRush, stopRush } from '../modes/rush.js';
 import { startDuel } from '../modes/duel.js';
 import { startPart } from '../modes/particules.js';
+import { startScene } from '../modes/dialogues.js';
 import { cloud, resetProgress, save, sbDelete, sbLogin, sbSetPw } from '../sync/cloud.js';
 import { deleteLabel } from './account.js';
 import { ui } from './app-state.js';
@@ -132,6 +135,44 @@ app.addEventListener('click', e => {
       break;
     case 'dstart':
       startDuel();
+      break;
+    case 'wface': // onglet Dialogues : Scènes ou Mots ; état d'interface, non sauvegardé
+      ui.wface = b.dataset.v === 'mots' ? 'mots' : 'scenes';
+      render();
+      break;
+    case 'scene':
+      startScene(/** @type {string} */ (b.dataset.id));
+      break;
+    case 'dsuite': // dialogue : réplique suivante
+      lineNext();
+      break;
+    case 'tuile': // « Complète » : une tuile de plus, une seule fois chacune
+      if (ui.ses && !ui.ses.ans) {
+        const t = (ui.ses.tuiles ||= []),
+          i = Number(b.dataset.i);
+        if (!t.includes(i)) t.push(i);
+        render();
+      }
+      break;
+    case 'teff': // « Complète » : retire la dernière tuile
+      if (ui.ses && !ui.ses.ans && ui.ses.tuiles) {
+        ui.ses.tuiles.pop();
+        render();
+      }
+      break;
+    case 'tval':
+      answerTiles();
+      break;
+    case 'trad': // œil des dialogues : romaji et français sous les bulles ; état d'interface, non sauvegardé
+      ui.trad = !ui.trad;
+      render();
+      break;
+    case 'dautres': // fin de scène : retour à la grille des scènes
+      ui.ses = null;
+      ui.view = 'home';
+      ui.tab = 'words';
+      ui.wface = 'scenes';
+      render();
       break;
     case 'pstart':
       startPart();
@@ -458,6 +499,11 @@ document.addEventListener('keydown', e => {
   }
   if (ui.view !== 'quiz' || !ui.ses) return;
   if (e.target.tagName === 'BUTTON' || e.target.tagName === 'INPUT') return;
+  if (!ui.ses.ans && cur().type === 'dline' && e.key === 'Enter') {
+    e.preventDefault();
+    lineNext();
+    return;
+  }
   if (ui.ses.ans) {
     if (e.key === 'Enter') {
       e.preventDefault();

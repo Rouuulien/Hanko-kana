@@ -11,7 +11,7 @@ test('« Hanko » sur l’Accueil seulement, le titre de l’onglet dans l’en-
   for (const [id, titre] of [
     ['path', 'Parcours'],
     ['sheet', 'Tableau'],
-    ['words', 'Mots'],
+    ['words', 'Dialogues'],
     ['train', 'Entraîner'],
   ]) {
     await ouvrir(page, id);
@@ -94,6 +94,7 @@ test('Tableau : une phrase d’aide, le reste sous « Comment ça marche ? », q
 test('Mots : les voyelles longues sous « Lire les voyelles longues »', async ({ hanko }) => {
   const page = (await hanko.open({ state: REAL })).page;
   await ouvrir(page, 'words');
+  await page.locator('[data-act="wface"][data-v="mots"]').click(); // onglet Dialogues, face Mots
   const aide = page.locator('.words details.aide');
   await expect(aide).not.toHaveAttribute('open');
   await expect(aide.locator('summary')).toHaveText('Lire les voyelles longues');

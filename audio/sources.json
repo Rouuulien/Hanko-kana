@@ -1,4 +1,347 @@
 {
+ "@d-bonjour-01": {
+  "file": "40-64-2d-62-6f-6e-6a-6f-75-72-2d-30-31.mp3",
+  "src": "kokoro",
+  "author": "Kokoro-82M (hexgrad)",
+  "licence": "Apache 2.0",
+  "voice": "jf_gongitsune"
+ },
+ "@d-bonjour-02": {
+  "file": "40-64-2d-62-6f-6e-6a-6f-75-72-2d-30-32.mp3",
+  "src": "kokoro",
+  "author": "Kokoro-82M (hexgrad)",
+  "licence": "Apache 2.0",
+  "voice": "jf_alpha"
+ },
+ "@d-bonjour-03": {
+  "file": "40-64-2d-62-6f-6e-6a-6f-75-72-2d-30-33.mp3",
+  "src": "kokoro",
+  "author": "Kokoro-82M (hexgrad)",
+  "licence": "Apache 2.0",
+  "voice": "jf_gongitsune"
+ },
+ "@d-bonjour-04": {
+  "file": "40-64-2d-62-6f-6e-6a-6f-75-72-2d-30-34.mp3",
+  "src": "kokoro",
+  "author": "Kokoro-82M (hexgrad)",
+  "licence": "Apache 2.0",
+  "voice": "jf_alpha"
+ },
+ "@d-bonjour-05": {
+  "file": "40-64-2d-62-6f-6e-6a-6f-75-72-2d-30-35.mp3",
+  "src": "kokoro",
+  "author": "Kokoro-82M (hexgrad)",
+  "licence": "Apache 2.0",
+  "voice": "jf_gongitsune"
+ },
+ "@d-bonjour-06": {
+  "file": "40-64-2d-62-6f-6e-6a-6f-75-72-2d-30-36.mp3",
+  "src": "kokoro",
+  "author": "Kokoro-82M (hexgrad)",
+  "licence": "Apache 2.0",
+  "voice": "jf_alpha"
+ },
+ "@d-bonjour-07": {
+  "file": "40-64-2d-62-6f-6e-6a-6f-75-72-2d-30-37.mp3",
+  "src": "kokoro",
+  "author": "Kokoro-82M (hexgrad)",
+  "licence": "Apache 2.0",
+  "voice": "jf_alpha"
+ },
+ "@d-bonjour-08": {
+  "file": "40-64-2d-62-6f-6e-6a-6f-75-72-2d-30-38.mp3",
+  "src": "kokoro",
+  "author": "Kokoro-82M (hexgrad)",
+  "licence": "Apache 2.0",
+  "voice": "jf_gongitsune"
+ },
+ "@d-connaitre-01": {
+  "file": "40-64-2d-63-6f-6e-6e-61-69-74-72-65-2d-30-31.mp3",
+  "src": "kokoro",
+  "author": "Kokoro-82M (hexgrad)",
+  "licence": "Apache 2.0",
+  "voice": "jf_nezumi"
+ },
+ "@d-connaitre-02": {
+  "file": "40-64-2d-63-6f-6e-6e-61-69-74-72-65-2d-30-32.mp3",
+  "src": "kokoro",
+  "author": "Kokoro-82M (hexgrad)",
+  "licence": "Apache 2.0",
+  "voice": "jf_nezumi"
+ },
+ "@d-connaitre-03": {
+  "file": "40-64-2d-63-6f-6e-6e-61-69-74-72-65-2d-30-33.mp3",
+  "src": "kokoro",
+  "author": "Kokoro-82M (hexgrad)",
+  "licence": "Apache 2.0",
+  "voice": "jf_alpha"
+ },
+ "@d-connaitre-04": {
+  "file": "40-64-2d-63-6f-6e-6e-61-69-74-72-65-2d-30-34.mp3",
+  "src": "kokoro",
+  "author": "Kokoro-82M (hexgrad)",
+  "licence": "Apache 2.0",
+  "voice": "jf_nezumi"
+ },
+ "@d-connaitre-05": {
+  "file": "40-64-2d-63-6f-6e-6e-61-69-74-72-65-2d-30-35.mp3",
+  "src": "kokoro",
+  "author": "Kokoro-82M (hexgrad)",
+  "licence": "Apache 2.0",
+  "voice": "jf_alpha"
+ },
+ "@d-connaitre-06": {
+  "file": "40-64-2d-63-6f-6e-6e-61-69-74-72-65-2d-30-36.mp3",
+  "src": "kokoro",
+  "author": "Kokoro-82M (hexgrad)",
+  "licence": "Apache 2.0",
+  "voice": "jf_nezumi"
+ },
+ "@d-connaitre-07": {
+  "file": "40-64-2d-63-6f-6e-6e-61-69-74-72-65-2d-30-37.mp3",
+  "src": "kokoro",
+  "author": "Kokoro-82M (hexgrad)",
+  "licence": "Apache 2.0",
+  "voice": "jf_alpha"
+ },
+ "@d-connaitre-08": {
+  "file": "40-64-2d-63-6f-6e-6e-61-69-74-72-65-2d-30-38.mp3",
+  "src": "kokoro",
+  "author": "Kokoro-82M (hexgrad)",
+  "licence": "Apache 2.0",
+  "voice": "jf_alpha"
+ },
+ "@d-connaitre-09": {
+  "file": "40-64-2d-63-6f-6e-6e-61-69-74-72-65-2d-30-39.mp3",
+  "src": "kokoro",
+  "author": "Kokoro-82M (hexgrad)",
+  "licence": "Apache 2.0",
+  "voice": "jf_nezumi"
+ },
+ "@d-konbini-01": {
+  "file": "40-64-2d-6b-6f-6e-62-69-6e-69-2d-30-31.mp3",
+  "src": "kokoro",
+  "author": "Kokoro-82M (hexgrad)",
+  "licence": "Apache 2.0",
+  "voice": "jm_kumo"
+ },
+ "@d-konbini-02": {
+  "file": "40-64-2d-6b-6f-6e-62-69-6e-69-2d-30-32.mp3",
+  "src": "kokoro",
+  "author": "Kokoro-82M (hexgrad)",
+  "licence": "Apache 2.0",
+  "voice": "jm_kumo"
+ },
+ "@d-konbini-03": {
+  "file": "40-64-2d-6b-6f-6e-62-69-6e-69-2d-30-33.mp3",
+  "src": "kokoro",
+  "author": "Kokoro-82M (hexgrad)",
+  "licence": "Apache 2.0",
+  "voice": "jf_alpha"
+ },
+ "@d-konbini-04": {
+  "file": "40-64-2d-6b-6f-6e-62-69-6e-69-2d-30-34.mp3",
+  "src": "kokoro",
+  "author": "Kokoro-82M (hexgrad)",
+  "licence": "Apache 2.0",
+  "voice": "jm_kumo"
+ },
+ "@d-konbini-05": {
+  "file": "40-64-2d-6b-6f-6e-62-69-6e-69-2d-30-35.mp3",
+  "src": "kokoro",
+  "author": "Kokoro-82M (hexgrad)",
+  "licence": "Apache 2.0",
+  "voice": "jf_alpha"
+ },
+ "@d-konbini-06": {
+  "file": "40-64-2d-6b-6f-6e-62-69-6e-69-2d-30-36.mp3",
+  "src": "kokoro",
+  "author": "Kokoro-82M (hexgrad)",
+  "licence": "Apache 2.0",
+  "voice": "jm_kumo"
+ },
+ "@d-konbini-07": {
+  "file": "40-64-2d-6b-6f-6e-62-69-6e-69-2d-30-37.mp3",
+  "src": "kokoro",
+  "author": "Kokoro-82M (hexgrad)",
+  "licence": "Apache 2.0",
+  "voice": "jf_alpha"
+ },
+ "@d-konbini-08": {
+  "file": "40-64-2d-6b-6f-6e-62-69-6e-69-2d-30-38.mp3",
+  "src": "kokoro",
+  "author": "Kokoro-82M (hexgrad)",
+  "licence": "Apache 2.0",
+  "voice": "jm_kumo"
+ },
+ "@d-merci-01": {
+  "file": "40-64-2d-6d-65-72-63-69-2d-30-31.mp3",
+  "src": "kokoro",
+  "author": "Kokoro-82M (hexgrad)",
+  "licence": "Apache 2.0",
+  "voice": "jm_kumo"
+ },
+ "@d-merci-02": {
+  "file": "40-64-2d-6d-65-72-63-69-2d-30-32.mp3",
+  "src": "kokoro",
+  "author": "Kokoro-82M (hexgrad)",
+  "licence": "Apache 2.0",
+  "voice": "jf_alpha"
+ },
+ "@d-merci-03": {
+  "file": "40-64-2d-6d-65-72-63-69-2d-30-33.mp3",
+  "src": "kokoro",
+  "author": "Kokoro-82M (hexgrad)",
+  "licence": "Apache 2.0",
+  "voice": "jm_kumo"
+ },
+ "@d-merci-04": {
+  "file": "40-64-2d-6d-65-72-63-69-2d-30-34.mp3",
+  "src": "kokoro",
+  "author": "Kokoro-82M (hexgrad)",
+  "licence": "Apache 2.0",
+  "voice": "jf_alpha"
+ },
+ "@d-merci-05": {
+  "file": "40-64-2d-6d-65-72-63-69-2d-30-35.mp3",
+  "src": "kokoro",
+  "author": "Kokoro-82M (hexgrad)",
+  "licence": "Apache 2.0",
+  "voice": "jm_kumo"
+ },
+ "@d-merci-06": {
+  "file": "40-64-2d-6d-65-72-63-69-2d-30-36.mp3",
+  "src": "kokoro",
+  "author": "Kokoro-82M (hexgrad)",
+  "licence": "Apache 2.0",
+  "voice": "jf_alpha"
+ },
+ "@d-merci-07": {
+  "file": "40-64-2d-6d-65-72-63-69-2d-30-37.mp3",
+  "src": "kokoro",
+  "author": "Kokoro-82M (hexgrad)",
+  "licence": "Apache 2.0",
+  "voice": "jm_kumo"
+ },
+ "@d-prix-01": {
+  "file": "40-64-2d-70-72-69-78-2d-30-31.mp3",
+  "src": "kokoro",
+  "author": "Kokoro-82M (hexgrad)",
+  "licence": "Apache 2.0",
+  "voice": "jf_alpha"
+ },
+ "@d-prix-02": {
+  "file": "40-64-2d-70-72-69-78-2d-30-32.mp3",
+  "src": "kokoro",
+  "author": "Kokoro-82M (hexgrad)",
+  "licence": "Apache 2.0",
+  "voice": "jf_gongitsune"
+ },
+ "@d-prix-03": {
+  "file": "40-64-2d-70-72-69-78-2d-30-33.mp3",
+  "src": "kokoro",
+  "author": "Kokoro-82M (hexgrad)",
+  "licence": "Apache 2.0",
+  "voice": "jf_alpha"
+ },
+ "@d-prix-04": {
+  "file": "40-64-2d-70-72-69-78-2d-30-34.mp3",
+  "src": "kokoro",
+  "author": "Kokoro-82M (hexgrad)",
+  "licence": "Apache 2.0",
+  "voice": "jf_gongitsune"
+ },
+ "@d-prix-05": {
+  "file": "40-64-2d-70-72-69-78-2d-30-35.mp3",
+  "src": "kokoro",
+  "author": "Kokoro-82M (hexgrad)",
+  "licence": "Apache 2.0",
+  "voice": "jf_alpha"
+ },
+ "@d-prix-06": {
+  "file": "40-64-2d-70-72-69-78-2d-30-36.mp3",
+  "src": "kokoro",
+  "author": "Kokoro-82M (hexgrad)",
+  "licence": "Apache 2.0",
+  "voice": "jf_alpha"
+ },
+ "@d-prix-07": {
+  "file": "40-64-2d-70-72-69-78-2d-30-37.mp3",
+  "src": "kokoro",
+  "author": "Kokoro-82M (hexgrad)",
+  "licence": "Apache 2.0",
+  "voice": "jf_gongitsune"
+ },
+ "@d-prix-08": {
+  "file": "40-64-2d-70-72-69-78-2d-30-38.mp3",
+  "src": "kokoro",
+  "author": "Kokoro-82M (hexgrad)",
+  "licence": "Apache 2.0",
+  "voice": "jf_gongitsune"
+ },
+ "@d-resto-01": {
+  "file": "40-64-2d-72-65-73-74-6f-2d-30-31.mp3",
+  "src": "kokoro",
+  "author": "Kokoro-82M (hexgrad)",
+  "licence": "Apache 2.0",
+  "voice": "jf_tebukuro"
+ },
+ "@d-resto-02": {
+  "file": "40-64-2d-72-65-73-74-6f-2d-30-32.mp3",
+  "src": "kokoro",
+  "author": "Kokoro-82M (hexgrad)",
+  "licence": "Apache 2.0",
+  "voice": "jf_tebukuro"
+ },
+ "@d-resto-03": {
+  "file": "40-64-2d-72-65-73-74-6f-2d-30-33.mp3",
+  "src": "kokoro",
+  "author": "Kokoro-82M (hexgrad)",
+  "licence": "Apache 2.0",
+  "voice": "jf_alpha"
+ },
+ "@d-resto-04": {
+  "file": "40-64-2d-72-65-73-74-6f-2d-30-34.mp3",
+  "src": "kokoro",
+  "author": "Kokoro-82M (hexgrad)",
+  "licence": "Apache 2.0",
+  "voice": "jf_tebukuro"
+ },
+ "@d-resto-05": {
+  "file": "40-64-2d-72-65-73-74-6f-2d-30-35.mp3",
+  "src": "kokoro",
+  "author": "Kokoro-82M (hexgrad)",
+  "licence": "Apache 2.0",
+  "voice": "jf_alpha"
+ },
+ "@d-resto-06": {
+  "file": "40-64-2d-72-65-73-74-6f-2d-30-36.mp3",
+  "src": "kokoro",
+  "author": "Kokoro-82M (hexgrad)",
+  "licence": "Apache 2.0",
+  "voice": "jf_tebukuro"
+ },
+ "@d-resto-07": {
+  "file": "40-64-2d-72-65-73-74-6f-2d-30-37.mp3",
+  "src": "kokoro",
+  "author": "Kokoro-82M (hexgrad)",
+  "licence": "Apache 2.0",
+  "voice": "jf_alpha"
+ },
+ "@d-resto-08": {
+  "file": "40-64-2d-72-65-73-74-6f-2d-30-38.mp3",
+  "src": "kokoro",
+  "author": "Kokoro-82M (hexgrad)",
+  "licence": "Apache 2.0",
+  "voice": "jf_tebukuro"
+ },
+ "@d-resto-09": {
+  "file": "40-64-2d-72-65-73-74-6f-2d-30-39.mp3",
+  "src": "kokoro",
+  "author": "Kokoro-82M (hexgrad)",
+  "licence": "Apache 2.0",
+  "voice": "jf_alpha"
+ },
  "~あか": {
   "file": "7e-3042-304b.mp3",
   "src": "lingualibre",
