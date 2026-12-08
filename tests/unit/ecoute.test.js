@@ -90,16 +90,31 @@ test('adversaires : piège, gorge qui vibre, voyelle voisine, consonne voisine ;
   assert.ok(!adversaires('しゃ').includes('ちゃ'), 'deux voix différentes');
 });
 
-test("earPairs : tous les kana appris, chaque kana est dans une paire ; les pièges d'abord", () => {
+/** Le son du kana est un enregistrement (pas la synthèse). @param {string} c */
+const enregistre = c => ENREGISTRES.has(K2H(c));
+
+test("earPairs : tous les kana appris, chaque kana enregistré est dans une paire ; les pièges d'abord", () => {
   apprends(Object.keys(ITEMS));
   const ps = earPairs();
   const vus = new Set(ps.flat());
   assert.deepEqual(
-    Object.keys(ITEMS).filter(c => !vus.has(c)),
+    Object.keys(ITEMS).filter(c => enregistre(c) && !vus.has(c)),
     [],
   );
   const n = SONS.length * 2;
   assert.ok(ps.slice(0, n).every(([x, y]) => SONS.some(g => g.k.includes(K2H(x)) && g.k.includes(K2H(y)))));
+});
+
+test('earPairs : jamais un kana sans enregistrement (combinaisons de synthèse : きゃ, りょ…) ; ちゃ, enregistré, reste', () => {
+  apprends(Object.keys(ITEMS));
+  const kana = earPairs()
+    .flat()
+    .filter(c => ITEMS[c]);
+  assert.deepEqual(
+    kana.filter(c => !enregistre(c)),
+    [],
+  );
+  assert.ok(kana.includes('ちゃ') && kana.includes('チャ'));
 });
 
 test('earDuelQueue : tous les kana appris, au moins trois paires pièges par séance', () => {
@@ -184,12 +199,13 @@ test('noteEar : une erreur dans earMix, rien dans mix ; trois victoires la font 
   assert.deepEqual(earConfusions(), []);
 });
 
-test('earConfusions : kana avec kana, mots avec mots, la plus fréquente d’abord ; clé abîmée ignorée', () => {
+test('earConfusions : kana avec kana, mots avec mots, la plus fréquente d’abord ; clé abîmée ou kana sans enregistrement ignorés', () => {
   noteEar('おと', 'おっと', false);
   noteEar('す', 'つ', false);
   noteEar('す', 'つ', false);
   S.earMix['す|おと'] = { n: 4, w: 0, at: 1 };
   S.earMix['x'] = { n: 4, w: 0, at: 1 };
+  S.earMix['きゃ|きゅ'] = { n: 9, w: 0, at: 1 }; // combinaisons de synthèse : plus dans les Duels à l'oreille
   assert.deepEqual(
     earConfusions().map(p => [p.a, p.b, p.n]),
     [

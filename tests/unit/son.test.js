@@ -4,8 +4,19 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { ITEMS } from '../../src/data/kana.js';
 import { WORD, WORDS } from '../../src/data/words.js';
-import { soundKey, soundPath, spokenText, soundList, earKey, earText, dialKey, sayText } from '../../src/core/sound.js';
-import { MOT_E, PAIRES } from '../../src/data/ecoute.js';
+import {
+  soundKey,
+  soundPath,
+  spokenText,
+  soundList,
+  earKey,
+  earText,
+  dialKey,
+  sayText,
+  parAppareil,
+} from '../../src/core/sound.js';
+import { ENREGISTRES, MOT_E, PAIRES } from '../../src/data/ecoute.js';
+import { K2H } from '../../src/util.js';
 import { LIGNE, SCENE, VOIX_TOI } from '../../src/data/dialogues.js';
 
 test('soundKey : kana en hiragana, mots tels quels, inconnu → null', () => {
@@ -23,6 +34,24 @@ test('soundPath : points de code', () => {
   assert.equal(soundPath('あ'), 'audio/3042.mp3');
   assert.equal(soundPath('キャ'), 'audio/304d-3083.mp3');
   assert.equal(soundPath(undefined), null);
+});
+
+test('parAppareil : un kana sans enregistrement (きゃ, キャ, ファ, ヴ…), dit par la voix de l’appareil ; pas les autres sons', () => {
+  for (const c of ['きゃ', 'キャ', 'りょ', 'ぴゅ', 'ジョ', 'ファ', 'ティ', 'ヴ']) assert.equal(parAppareil(c), true, c);
+  for (const t of [
+    'か',
+    'カ',
+    'ちゃ',
+    'チャ',
+    'が',
+    'こんにちは',
+    earKey(PAIRES[0].k[0]),
+    dialKey(Object.keys(LIGNE)[0]),
+    'xyz',
+    undefined,
+  ])
+    assert.equal(parAppareil(t), false, String(t));
+  for (const c of Object.keys(ITEMS)) assert.equal(parAppareil(c), !ENREGISTRES.has(K2H(c)), c);
 });
 
 test('spokenText : particules dites comme elles se lisent', () => {

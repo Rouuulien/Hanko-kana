@@ -8,7 +8,7 @@ import { wordTokens } from './romaji.js';
 import { K2H } from '../util.js';
 import { PHRASES } from '../data/particules.js';
 import { parlee, pleine } from './particules.js';
-import { MOT_E } from '../data/ecoute.js';
+import { ENREGISTRES, MOT_E } from '../data/ecoute.js';
 import { LIGNE, SCENE, VOIX_TOI } from '../data/dialogues.js';
 /** Clé du son d'une phrase de particules : la phrase pleine, sans espaces. @param {import('../data/particules.js').Phrase} ph */
 const phraseKey = ph => pleine(ph).replace(/ /g, '');
@@ -63,6 +63,14 @@ function soundPath(t) {
   const k = soundKey(t);
   return k ? 'audio/' + fileOf(k) : null;
 }
+
+/**
+ * Un kana sans enregistrement (les combinaisons きゃ, しゅ… sauf ちゃ, les sons étrangers ファ, ティ, ヴ…) : la synthèse
+ * Kokoro dit mal une syllabe seule (consonne avalée : きゅ, きょ, りょ entendus « よ »), la voix de l'appareil le dit
+ * à sa place quand elle existe, en attendant de vrais enregistrements.
+ * @param {unknown} t
+ */
+const parAppareil = t => typeof t === 'string' && !!ITEMS[t] && !ENREGISTRES.has(K2H(t));
 
 /** Particules lues autrement que leur kana, et le kana qui se dit ainsi. */
 const SPOKEN = /** @type {Record<string, string>} */ ({ 'は wa': 'わ', 'へ e': 'え', 'を o': 'お', 'を wo': 'お' });
@@ -120,4 +128,4 @@ function soundList() {
   return [...m.values()];
 }
 
-export { phraseKey, soundKey, soundPath, spokenText, soundList, earKey, earText, dialKey, sayText };
+export { phraseKey, soundKey, soundPath, spokenText, soundList, earKey, earText, dialKey, sayText, parAppareil };

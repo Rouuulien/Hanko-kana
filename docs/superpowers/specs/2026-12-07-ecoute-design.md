@@ -207,3 +207,10 @@ Aujourd'hui, « Quel kana entends-tu ? » a deux défauts :
 - **Un piège sur deux.** Une séance prend les confusions d'abord, puis alterne une paire piège (groupe de SONS ou paire de mots) et une autre paire. Sinon, parmi environ 225 paires, les pièges ne sortiraient presque jamais.
 - **Une aide par sorte de paire** (`AIDE`, `src/data/ecoute.js`), dans l'écriture des kana.
 - **Prix :** certaines paires sont faciles (い/え) ; elles font réviser l'écoute de chaque kana plus qu'elles ne piègent.
+
+## Révision du 08/12 (son des combinaisons)
+
+- **Le son des combinaisons ne marchait pas** (Julien : « on confond presque alors qu'on choisit des combinaisons différentes »). Seule ちゃ est enregistrée ; les 32 autres combinaisons et les 16 sons étrangers (ファ, ティ, ヴ…) viennent de Kokoro, qui dit mal une syllabe seule. Transcription Whisper medium : きゅ, きょ, にょ, ぴゅ entendus « よっ », ぎゃ et ぎゅ « いや », ファ « 1 », ティ « ていや » ; les vrais enregistrements de Fukujinzuke servent d'étalon et sont pour la plupart bien reconnus. Phonèmes imposés (`generate_from_tokens`), débit 0,8, voyelle tenue et deux autres voix : au mieux un tiers juste.
+- **Hors des Duels à l'oreille** (choix de Julien) : `earPairs` ne prend que les kana enregistrés, et `earConfusions` ignore les confusions déjà notées sur des kana de synthèse (elles restent dans `S.earMix`, rien n'est effacé). `adversaires` ne change pas : il sert aussi aux pièges des tuiles des dialogues, qui ne se jouent pas.
+- **Voix de l'appareil d'abord** pour ces 48 kana (choix de Julien, « en attendant de trouver une meilleure solution ») : `parAppareil` (`src/core/sound.js`), `say` (`src/ui/voice.js`). Sans voix japonaise sur l'appareil, le fichier de synthèse reste joué en secours.
+- **Meilleure solution à venir :** de vrais enregistrements (Lingua Libre n'en a pas, sauf ちゃ).
