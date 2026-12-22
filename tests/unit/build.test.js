@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { build, PUBLISHED } from '../../scripts/build.mjs';
 import { buildClaude } from '../../scripts/build-claude.mjs';
+import { buildNatif } from '../../scripts/build-natif.mjs';
 
 const ROOT = new URL('../../', import.meta.url).pathname;
 const copie = () => {
@@ -106,4 +107,15 @@ test('version claude.ai : les sons sont des fichiers voisins', async () => {
   await buildClaude({ root: ROOT, out });
   assert.ok(existsSync(join(out, 'audio/3042.mp3')));
   assert.ok(!existsSync(join(out, 'audio/README.md')));
+});
+
+test('appli iPhone : même jeu que le site, sans service worker, sans bibliothèque de connexion, sans serveur autorisé', () => {
+  const out = mkdtempSync(join(tmpdir(), 'hanko-natif-'));
+  buildNatif({ root: ROOT, out });
+  for (const f of ['src/main.js', 'audio/3042.mp3', 'data/KANJIVG-LICENSE.txt', 'confidentialite.html'])
+    assert.ok(existsSync(join(out, f)), f);
+  for (const f of ['sw.js', 'vendor', 'manifest.webmanifest']) assert.equal(existsSync(join(out, f)), false, f);
+  const html = readFileSync(join(out, 'index.html'), 'utf8');
+  assert.match(html, /connect-src 'self';/);
+  assert.doesNotMatch(html, /https?:\/\/|manifest|web-app/);
 });

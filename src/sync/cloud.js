@@ -8,6 +8,8 @@
    Le module ne connaît pas l'interface : elle lui est branchée par bindUI() (afficher, écran courant, changer d'écran). */
 import { KEY, S, fresh, replaceState, readSave, saveLocal, stockage } from '../core/state.js';
 import { merge } from '../core/merge.js';
+import { TN } from '../data/natif.js';
+import { natif } from '../native/pont.js';
 const ui = { render() {}, view: () => 'home', go() {}, home() {} };
 /** Branche l'interface : { render, view: () => écran courant, go: écran => void, home }. */
 function bindUI(o) {
@@ -189,6 +191,11 @@ async function cloudPull() {
   paintCloud();
 }
 async function cloudInit() {
+  if (natif) {
+    // appli iPhone : pas de compte pour l'instant (natif/README.md), la progression reste sur l'appareil
+    cloud.mode = cloud.st = 'natif';
+    return paintCloud();
+  }
   if (window.claude && typeof window.claude.use === 'function') {
     cloud.mode = 'claude';
     const to = setTimeout(() => {
@@ -475,6 +482,7 @@ const etats = () => ({
     ? 'Progression enregistrée sur cet appareil uniquement. Attention : Safari efface les données d’un site que tu n’as pas ouvert depuis 7 jours. Pour la garder, ajoute Hanko à ton écran d’accueil (Partager, puis « Sur l’écran d’accueil ») ou crée un compte gratuit dans Réglages.'
     : 'Progression enregistrée sur cet appareil uniquement. Crée un compte gratuit dans Réglages pour la sauvegarder en ligne.',
   off: 'Hors ligne : progression gardée sur cet appareil.',
+  natif: TN.sauvegarde,
   local: 'Progression enregistrée sur cet appareil uniquement.',
 });
 function paintCloud() {

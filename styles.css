@@ -232,6 +232,16 @@ button {
   outline: 3px solid color-mix(in srgb, var(--ac) 60%, transparent);
   outline-offset: 2px;
 }
+/* appli iPhone : comme une appli, un appui long ne sélectionne pas les textes de l'interface (les champs, si) */
+.natif body {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.natif :is(input, textarea) {
+  -webkit-user-select: text;
+  user-select: text;
+}
 /* titre annoncé à l'ouverture d'un écran (src/ui/render.js) : repère de lecture, pas un bouton */
 [tabindex='-1']:focus {
   outline: none;
@@ -1783,6 +1793,16 @@ button {
   color: var(--ink);
   font: var(--t-body);
 }
+.rheure {
+  flex: none;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--r-s);
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  font: var(--t-body);
+}
 .goal-n {
   margin: 12px 0 0;
   font: var(--t-sec);
@@ -1916,7 +1936,7 @@ button {
   font: var(--t-sec);
   letter-spacing: var(--ls-label);
 }
-.tg input {
+.tg [type='checkbox'] {
   appearance: none;
   -webkit-appearance: none;
   flex: none;
@@ -1929,7 +1949,7 @@ button {
   cursor: pointer;
   transition: background-color 0.2s;
 }
-.tg input::after {
+.tg [type='checkbox']::after {
   content: '';
   position: absolute;
   top: 2px;
@@ -1941,25 +1961,25 @@ button {
   box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
   transition: transform 0.2s;
 }
-.tg input:not(:checked):not(:disabled) {
+.tg [type='checkbox']:not(:checked):not(:disabled) {
   /* liseré : un interrupteur éteint doit se détacher de la carte (3:1) */
   box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 55%, transparent);
 }
-.tg input:checked {
+.tg [type='checkbox']:checked {
   background: var(--ok);
 }
-.tg input:checked::after {
+.tg [type='checkbox']:checked::after {
   transform: translateX(20px);
 }
-.tg input:disabled {
+.tg [type='checkbox']:disabled {
   background: var(--sand);
   cursor: default;
 }
-.tg input:disabled::after {
+.tg [type='checkbox']:disabled::after {
   background: var(--bg);
   box-shadow: none;
 }
-.tg input:focus-visible {
+.tg [type='checkbox']:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
@@ -2743,8 +2763,8 @@ textarea {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tg input,
-  .tg input::after {
+  .tg [type='checkbox'],
+  .tg [type='checkbox']::after {
     transition: none;
   }
 }

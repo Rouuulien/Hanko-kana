@@ -152,13 +152,19 @@ function loadLocal() {
 }
 /** L'appareil accepte-t-il les sauvegardes ? Faux après une écriture refusée (stockage plein ou interdit). */
 const stockage = { ok: true };
+/** Copies de la sauvegarde tenues ailleurs sur l'appareil (appli iPhone : src/native/coffre.js). @type {((texte: string) => void)[]} */
+const copies = [];
+/** @param {(texte: string) => void} f appelée à chaque sauvegarde, avec son texte */
+const surSauvegarde = f => void copies.push(f);
 const saveLocal = () => {
+  const texte = JSON.stringify(S);
   try {
-    localStorage.setItem(KEY, JSON.stringify(S));
+    localStorage.setItem(KEY, texte);
     stockage.ok = true;
   } catch (e) {
     stockage.ok = false;
   }
+  for (const f of copies) f(texte);
 };
 
-export { KEY, ILLISIBLE, fresh, S, replaceState, readSave, loadLocal, saveLocal, stockage };
+export { KEY, ILLISIBLE, fresh, S, replaceState, readSave, loadLocal, saveLocal, surSauvegarde, stockage };
