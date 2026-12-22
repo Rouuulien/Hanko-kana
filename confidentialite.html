@@ -4,6 +4,7 @@
 <link rel="icon" href="icons/favicon-32.png"><meta name="theme-color" content="#d9e4df" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#102220" media="(prefers-color-scheme: dark)">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#d9e4df,#102220);--ink:light-dark(#1d2826,#e6eeeb);--mut:light-dark(#4f5e5a,#9fb4ae);--ac:light-dark(#a83a26,#f08a70);--line:light-dark(#cbd8d2,#24403b)}
+@supports not (color:light-dark(#000,#fff)){:root{--bg:#d9e4df;--ink:#1d2826;--mut:#4f5e5a;--ac:#a83a26;--line:#cbd8d2}@media (prefers-color-scheme:dark){:root{--bg:#102220;--ink:#e6eeeb;--mut:#9fb4ae;--ac:#f08a70;--line:#24403b}}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
 main{max-width:680px;margin:0 auto;padding:calc(28px + env(safe-area-inset-top)) 20px 48px}
