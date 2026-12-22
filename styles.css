@@ -238,6 +238,15 @@ button {
   user-select: none;
   -webkit-touch-callout: none;
 }
+/* l'appli va jusqu'en haut de l'écran : un texte qui défile passe sous cette bande d'eau, jamais derrière l'heure */
+.natif body::before {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto;
+  height: env(safe-area-inset-top);
+  background: var(--bg);
+  z-index: 18;
+}
 .natif :is(input, textarea) {
   -webkit-user-select: text;
   user-select: text;

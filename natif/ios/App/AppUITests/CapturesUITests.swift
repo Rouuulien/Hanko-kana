@@ -17,7 +17,8 @@ final class CapturesUITests: XCTestCase {
         app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", debut)).firstMatch
     }
 
-    private func attendre(_ debut: String, _ s: TimeInterval = 30) -> XCUIElement {
+    /// Attente large : au premier lancement, une machine de test partagée peut mettre plus d'une minute à démarrer WebKit.
+    private func attendre(_ debut: String, _ s: TimeInterval = 120) -> XCUIElement {
         let e = element(debut)
         XCTAssertTrue(e.waitForExistence(timeout: s), "« \(debut) » absent de l'écran")
         return e
@@ -29,12 +30,38 @@ final class CapturesUITests: XCTestCase {
 
     private func onglet(_ nom: String) {
         let b = app.webViews.buttons.matching(NSPredicate(format: "label == %@", nom)).firstMatch
-        XCTAssertTrue(b.waitForExistence(timeout: 30), "onglet \(nom) absent")
+        XCTAssertTrue(b.waitForExistence(timeout: 60), "onglet \(nom) absent")
         b.tap()
     }
 
+    /// Vrai si l'écran montre autre chose qu'un fond uni (sous l'heure, une couleur différente dans une ligne sur vingt).
+    private func peint() -> Bool {
+        guard let image = XCUIScreen.main.screenshot().image.cgImage else { return false }
+        let l = 40, h = 80
+        var px = [UInt8](repeating: 0, count: l * h * 4)
+        guard let c = CGContext(data: &px, width: l, height: h, bitsPerComponent: 8, bytesPerRow: l * 4,
+                                space: CGColorSpaceCreateDeviceRGB(),
+                                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
+        c.draw(image, in: CGRect(x: 0, y: 0, width: l, height: h))
+        let fond = (h / 2) * l * 4
+        var autres = 0
+        for i in stride(from: 8 * l * 4, to: px.count, by: 4)
+        where abs(Int(px[i]) - Int(px[fond])) + abs(Int(px[i + 1]) - Int(px[fond + 1])) > 24 { autres += 1 }
+        return autres > l * h / 20
+    }
+
+    /// Attend que le jeu soit vraiment dessiné, et garde le temps mis depuis `debut` avec les captures.
+    private func attendrePeint(depuis debut: Date, _ nom: String) {
+        while !peint(), Date().timeIntervalSince(debut) < 180 { Thread.sleep(forTimeInterval: 0.25) }
+        XCTAssertTrue(peint(), "l'écran est resté vide")
+        let a = XCTAttachment(string: String(format: "%.1f s entre le lancement et le premier écran dessiné", Date().timeIntervalSince(debut)))
+        a.name = "temps-" + nom
+        a.lifetime = .keepAlways
+        add(a)
+    }
+
     private func capture(_ nom: String) {
-        Thread.sleep(forTimeInterval: 1.2) // fin des animations
+        Thread.sleep(forTimeInterval: 2) // fin des animations
         let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         a.name = nom
         a.lifetime = .keepAlways
@@ -68,8 +95,10 @@ final class CapturesUITests: XCTestCase {
     // MARK: - Tests
 
     func testPremierLancementEtProgressionGardee() {
+        var debut = Date()
         app.launch()
         _ = attendre("Commencer la leçon")
+        attendrePeint(depuis: debut, "premier-lancement")
         capture("premier-lancement")
         toucher("10 min") // objectif du jour : la première chose enregistrée
         _ = attendre("Objectif du jour")
@@ -79,8 +108,10 @@ final class CapturesUITests: XCTestCase {
         _ = attendre("Comment se lit ce kana")
         app.terminate()
 
+        debut = Date()
         app.launch()
         _ = attendre("Objectif du jour")
+        attendrePeint(depuis: debut, "deuxieme-lancement")
         XCTAssertFalse(element("Un objectif pour chaque jour").exists, "l'objectif choisi a été oublié")
     }
 
@@ -101,8 +132,10 @@ final class CapturesUITests: XCTestCase {
 
     func testCapturesAppStore() throws {
         app.launchArguments = langue + ["-CapacitorStorage.hanko-kana-v1", try progression()]
+        let debut = Date()
         app.launch()
         _ = attendre("Commencer la leçon")
+        attendrePeint(depuis: debut, "captures")
         XCTAssertTrue(element("12 jours de suite").exists, "progression pas relue depuis les préférences")
         capture("1-accueil")
 
