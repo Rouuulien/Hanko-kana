@@ -172,6 +172,10 @@ button {
   outline: 3px solid color-mix(in srgb, var(--ac) 60%, transparent);
   outline-offset: 2px;
 }
+/* titre annoncé à l'ouverture d'un écran (src/ui/render.js) : repère de lecture, pas un bouton */
+[tabindex='-1']:focus {
+  outline: none;
+}
 .btn {
   min-height: 52px;
   padding: 0 24px;
@@ -2481,7 +2485,7 @@ textarea {
 }
 .rbar {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 190px) minmax(0, 1fr);
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, 190px) minmax(max-content, 1fr);
   align-items: center;
   gap: 14px;
   padding: 6px 16px 12px;

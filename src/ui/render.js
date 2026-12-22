@@ -15,6 +15,7 @@ import { showPond } from './pond.js';
 import { cardsV, homeV, quizV, resV, setV } from './views.js';
 import { snapshot, transitionFor } from './transition.js';
 import { say } from './voice.js';
+import { insecables } from '../util.js';
 const app = document.getElementById('app');
 /** Pose la classe d'animation d'entrée (CSS) : l'écran est déjà affiché, seule son arrivée est animée. */
 function enter(t) {
@@ -36,20 +37,46 @@ function enter(t) {
   if (t === 'next') app.querySelector('.qz, .bstage')?.classList.add('tr-next');
   if (t === 'panel') app.querySelector('.fb')?.classList.add('tr-up');
 }
+/** Sélecteur de l'élément actif, pour le retrouver après un réaffichage du même écran (null : rien d'actif). */
+function reperer() {
+  const e = document.activeElement;
+  if (!(e instanceof HTMLElement) || !e.dataset.act || !app.contains(e)) return null;
+  return ['act', 'id', 'k', 'v', 'i', 'n', 't']
+    .filter(k => e.dataset[k] != null)
+    .map(k => `[data-${k}="${CSS.escape(e.dataset[k])}"]`)
+    .join('');
+}
+/**
+ * Repère de lecture après un affichage (VoiceOver, clavier) : le titre d'un nouvel écran ou d'une nouvelle question est
+ * annoncé ; sur le même écran, le bouton touché reste actif. Une zone déjà active (réponse à taper, Continuer) est gardée.
+ * @param {string | null} touche @param {boolean} neuf
+ */
+function replacer(touche, neuf) {
+  if (document.activeElement && document.activeElement !== document.body) return;
+  const e = /** @type {HTMLElement | null} */ (
+    neuf ? app.querySelector('h1, [role="heading"][aria-level="1"]') : touche && app.querySelector(touche)
+  );
+  if (!e) return;
+  if (neuf) e.tabIndex = -1;
+  e.focus({ preventScroll: true });
+}
 function render() {
   // L'écran affiché était un onglet : on retient sa position de défilement avant de le remplacer.
   if (ui.lastView.startsWith('home:')) ui.scroll[ui.lastView.split(':')[1]] = window.scrollY;
-  app.innerHTML = {
-    home: homeV,
-    cards: cardsV,
-    quiz: quizV,
-    res: resV,
-    set: setV,
-    rush: rushV,
-    rushres: rushResV,
-    brush: brushV,
-    brushres: brushResV,
-  }[ui.view]();
+  const touche = reperer();
+  app.innerHTML = insecables(
+    {
+      home: homeV,
+      cards: cardsV,
+      quiz: quizV,
+      res: resV,
+      set: setV,
+      rush: rushV,
+      rushres: rushResV,
+      brush: brushV,
+      brushres: brushResV,
+    }[ui.view](),
+  );
   if (!KS && !ksP && (ui.view === 'cards' || (ui.view === 'home' && ui.tab === 'train' && ui.train === 'brush')))
     loadKS()
       .then(() => {
@@ -85,7 +112,8 @@ function render() {
   const fb = app.querySelector('.fb'),
     qz = app.querySelector('.qz');
   if (fb && qz) qz.style.setProperty('--fb-h', `${fb.offsetHeight}px`);
-  const shot = snapshot(ui);
+  const shot = snapshot(ui),
+    neuf = !!ui.shot && ['view', 'tab', 'train', 'step'].some(k => ui.shot[k] !== shot[k]);
   enter(transitionFor(ui.shot, shot));
   showPond(ui.view === 'home'); // Koï nage derrière les onglets, pas en leçon, en jeu ni en réglages
   ui.shot = shot;
@@ -94,6 +122,11 @@ function render() {
   if (where !== ui.lastView) {
     window.scrollTo(0, ui.view === 'home' ? ui.scroll[ui.tab] || 0 : 0); // le navigateur borne si l'onglet a raccourci
     ui.lastView = where;
+  }
+  // mode choisi (Entraîner, Dialogues) : visible même quand la barre défile, sur un petit écran
+  for (const b of app.querySelectorAll('.seg [aria-pressed="true"]')) {
+    const s = b.parentElement;
+    s.scrollLeft = b.offsetLeft - s.offsetLeft - (s.clientWidth - b.offsetWidth) / 2;
   }
   if (ui.view === 'cards') say(LES[ui.ses.id].items[ui.ses.ci]);
   if (ui.view === 'quiz') {
@@ -124,6 +157,7 @@ function render() {
       if (id) say(dialKey(id));
     }
   }
+  replacer(touche, neuf);
 }
 
 export { app, render };

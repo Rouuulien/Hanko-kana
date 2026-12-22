@@ -121,7 +121,7 @@ function brushV() {
       : R.ok
         ? `<div class="ptools"><button class="btn ac" data-act="bnext" id="bnb">Suivant</button></div>`
         : `<div class="ptools"><button class="btn gh sm" data-act="bretry">Réessayer</button><button class="btn ac sm" data-act="bnext" id="bnb">Suivant</button>${R.self ? '' : `<button class="link" data-act="bself">J’avais juste</button>`}</div>`;
-  return `<div class="rz bz"><div class="rz-top"><button class="x" data-act="bquit" aria-label="Quitter">${CLOSE}</button><span class="rz-tag">Pinceau · ${LVL[ui.bs.lvl][0]} · ${left} restant${left > 1 ? 's' : ''}</span>${muteBtn()}</div>
+  return `<div class="rz bz"><div class="rz-top"><button class="x" data-act="bquit" aria-label="Quitter">${CLOSE}</button><span class="rz-tag" role="heading" aria-level="1">Pinceau · ${LVL[ui.bs.lvl][0]} · ${left} restant${left > 1 ? 's' : ''}</span>${muteBtn()}</div>
   <div class="bstage"><div class="bprompt"><span class="bro">${it.r}</span>${lineCue(c) ? `<span class="bcount">${lineCue(c)}</span>` : ''}${ui.bs.lvl < 3 || ui.bs.h >= 1 ? `<span class="bcount">${KS[c].d.length} trait${KS[c].d.length > 1 ? 's' : ''}</span>` : ''}${canHear ? `<button class="say rnd" data-act="say" data-t="${c}" aria-label="Écouter">${SPK}</button>` : ''}</div>
   ${padHTML('bp', null).replace('class="pad"', `class="pad" data-key="${ui.bs.u}"`)}${fb}${acts}</div>
   <div class="rbar"><span class="t" id="bt">${bClock()}</span><div class="typed bscore"><b${ui.bs.ok ? '' : ' class="z"'}>${ui.bs.ok}</b>&nbsp;juste${ui.bs.ok > 1 ? 's' : ''}</div><span class="c">${ui.bs.u + 1}<small>/${ui.bs.q.length}</small></span></div></div>`;
@@ -194,7 +194,7 @@ function brushResV() {
             : 'Courage : chaque tracé grave le kana un peu plus.';
   const best = ui.bs.record && ui.bs.ok;
   return `<div class="gres"><div class="gres-top"><button class="x" data-act="home" aria-label="Fermer">${CLOSE}</button></div>
-  <p class="gcap">Pinceau · ${ui.bs.q.length} kana</p><div class="big-n">${ui.bs.ok}/${ui.bs.q.length}</div><p class="gsub">tracés justes du premier coup${ui.bs.hinted.size ? `, dont ${ui.bs.hinted.size} avec indice` : ''} · niveau ${LVL[ui.bs.lvl][0]}</p>${best ? '<p class="grec">Nouveau record</p>' : ''}
+  <p class="gcap" role="heading" aria-level="1">Pinceau · ${ui.bs.q.length} kana</p><div class="big-n">${ui.bs.ok}/${ui.bs.q.length}</div><p class="gsub">tracés justes du premier coup${ui.bs.hinted.size ? `, dont ${ui.bs.hinted.size} avec indice` : ''} · niveau ${LVL[ui.bs.lvl][0]}</p>${best ? '<p class="grec">Nouveau record</p>' : ''}
   <div class="rfigs"><div class="fig1"><b>${fmtT(ui.bs.ms)}</b><span>temps</span></div><div class="fig1"><b>${ui.bs.acc} %</b><span>précision</span></div><div class="fig1"><b>${ui.bs.err}</b><span>à revoir</span></div></div>
   ${m.length ? `<div class="gmiss"><p>À retravailler</p><div class="mrow">${m.map(c => `<button class="mk mkm" data-act="say" data-t="${c}"><span class="mm">${modelSVG(c, { anim: false })}</span><small>${ITEMS[c].r}</small></button>`).join('')}</div></div>` : ''}
   <p class="lead">${talk}</p>

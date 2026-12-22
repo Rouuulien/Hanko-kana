@@ -161,3 +161,20 @@ test('mise à jour du code seul : sons et polices ne sont pas re-téléchargés,
   ).toBe(true);
   await context.setOffline(false);
 });
+
+test('réseau présent mais muet (métro) : le jeu s’ouvre depuis le cache au bout de quelques secondes', async ({
+  hanko,
+  request,
+}, info) => {
+  site(info.outputPath('a'));
+  await serve(request, 'muet', info.outputPath('a'));
+  const page = hanko.page;
+  await page.goto('/maj/muet/');
+  await installe(page);
+  await request.get('/__majmuet?key=muet'); // le serveur accepte les demandes et ne répond plus
+  const t = Date.now();
+  await page.reload({ waitUntil: 'commit' });
+  await expect(page.locator('.hero')).toBeVisible({ timeout: 15000 });
+  expect(Date.now() - t).toBeLessThan(12000); // une seule attente pour toute la page, pas une par fichier
+  await request.get('/__majmuet?key=muet&fin=1');
+});

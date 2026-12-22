@@ -179,3 +179,20 @@ test('iPhone : une combinaison dite par la voix de l’appareil demande aussi la
   await expect.poll(dit).toEqual(['きゃ']);
   expect(await page.evaluate(() => navigator.audioSession.type)).toBe('playback');
 });
+
+test('iPhone : les petits sons du jeu reprennent aussi après un appel (contexte « interrupted »)', async ({
+  hanko,
+}) => {
+  await hanko.page.addInitScript(() => {
+    window.__relances = 0;
+    Object.defineProperty(AudioContext.prototype, 'state', { get: () => 'interrupted' });
+    AudioContext.prototype.resume = async function () {
+      window.__relances++;
+    };
+  });
+  const page = (await hanko.open({ state: { ...REAL, ear: false } })).page;
+  await ouvrir(page, 'rush');
+  await page.locator('[data-act="rstart"]').click();
+  await page.keyboard.press('ArrowRight'); // « Passer » : son d'erreur du jeu
+  expect(await page.evaluate(() => window.__relances)).toBeGreaterThan(0);
+});

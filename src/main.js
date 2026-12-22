@@ -2,6 +2,7 @@
 import './ui/events.js'; // écouteurs de clics, formulaires et clavier
 import { loadLocal } from './core/state.js';
 import { loadKS } from './draw/strokes.js';
+import { relancer, suspendre } from './modes/chrono.js';
 import { commitGrade } from './modes/quiz.js';
 import { bindUI, cloudFlush, cloudInit } from './sync/cloud.js';
 import { startActif } from './ui/actif.js';
@@ -31,7 +32,9 @@ loadKS()
 // appli mise en arrière-plan : sur iPhone, elle est souvent fermée ensuite sans autre signal. La réponse en attente
 // est notée et l'envoi en ligne part tout de suite.
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState !== 'hidden') return;
+  const partie = ui.view === 'rush' ? ui.rs : ui.view === 'brush' ? ui.bs : null;
+  if (document.visibilityState !== 'hidden') return relancer(partie);
+  suspendre(partie); // le chrono de Rafale ou du Pinceau attend le retour
   commitGrade();
   cloudFlush();
 });

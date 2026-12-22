@@ -166,7 +166,7 @@ function unitV(u, nx) {
   let k = 0;
   const node = (cls, act, id, dis, glyph, label, isCur) =>
     `<button class="stp ${cls}" style="--x:${XS[k++ % 8]}px" data-act="${act}" data-id="${id}" ${dis ? 'disabled' : ''}>${isCur ? '<span class="go">Commencer</span>' : ''}<span class="sk" lang="ja">${glyph}</span><span class="sl">${label}</span></button>`;
-  return `<div class="unit"><div class="uhead ${best >= 80 ? 'full' : ''}"><div class="ub"><h3>${u.t}</h3><div class="ubar"><i style="width:${Math.round((d / n) * 100)}%"></i></div></div><span class="mut">${d} / ${n}</span></div><div class="trail">
+  return `<div class="unit"><div class="uhead ${best >= 80 ? 'full' : ''}"><div class="ub"><h3 aria-level="2">${u.t}</h3><div class="ubar"><i style="width:${Math.round((d / n) * 100)}%"></i></div></div><span class="mut">${d} / ${n}</span></div><div class="trail">
   ${u.lessons
     .map(l => {
       const st = S.done[l.id] ? 'done' : unlocked(l) ? 'open' : 'lock',
@@ -252,7 +252,7 @@ function partCardsV(L) {
     k = P.cards[ui.ses.ci],
     last = ui.ses.ci === n - 1;
   return `<div class="qtop">${quitBtn()}<div class="bar"><i style="width:${Math.round(((ui.ses.ci + 1) / n) * 30)}%"></i></div></div>
-  <div class="qz"><p class="qcap">${L.t}</p><div class="card notion">
+  <div class="qz"><p class="qcap" role="heading" aria-level="1">${L.t}</p><div class="card notion">
   <div class="pk" lang="ja">${PHRASE[k.ex[0]].p}</div><p class="nx">${k.x}</p><div class="nexs nexs1">${k.ex.map(pexV).join('')}</div></div>
   <div class="dots">${P.cards.map((_, i) => `<i class="${i <= ui.ses.ci ? 'on' : ''}"></i>`).join('')}</div>
   <div class="cnav"><button class="btn gh" data-act="prev" ${ui.ses.ci ? '' : 'disabled'}>Précédent</button><button class="btn ac" data-act="${last ? 'go' : 'cnext'}">${last ? 'Passer au quiz' : 'Suivant'}</button></div>
@@ -268,7 +268,7 @@ function notionV(L) {
   const ex = j =>
     `<button class="nex" data-act="say" data-t="${j}"><span class="j" lang="ja">${j}</span><span class="r">${WORD[j].r}</span><span class="f">${WORD[j].f}</span></button>`;
   return `<div class="qtop">${quitBtn()}<div class="bar"><i style="width:${Math.round(((ui.ses.ci + 1) / n) * 30)}%"></i></div></div>
-  <div class="qz"><p class="qcap">${L.t}</p><div class="card notion">
+  <div class="qz"><p class="qcap" role="heading" aria-level="1">${L.t}</p><div class="card notion">
   <div class="pk" lang="ja">${N.g}</div><p class="nx">${k.x}</p><div class="nexs">${k.ex.map(k.ear ? nexEar : ex).join('')}</div></div>
   <div class="dots">${cards.map((_, i) => `<i class="${i <= ui.ses.ci ? 'on' : ''}"></i>`).join('')}</div>
   <div class="cnav"><button class="btn gh" data-act="prev" ${ui.ses.ci ? '' : 'disabled'}>Précédent</button><button class="btn ac" data-act="${last ? 'go' : 'cnext'}">${last ? 'Passer au quiz' : 'Suivant'}</button></div>
@@ -293,7 +293,7 @@ function cardsV() {
     ? `On retrouve <b lang="ja">${c}</b> dans ${wordHTML(cw.w)}${cw.now ? '<br>Tu pourras le lire dès la fin de cette leçon.' : ''}`
     : `Pas de mot facile avec <b lang="ja">${c}</b> pour l’instant, mais il reviendra vite.`;
   return `<div class="qtop">${quitBtn()}<div class="bar"><i style="width:${Math.round(((ui.ses.ci + 1) / n) * 30)}%"></i></div></div>
-  <div class="qz"><p class="qcap">${L.t}</p><div class="card">
+  <div class="qz"><p class="qcap" role="heading" aria-level="1">${L.t}</p><div class="card">
   <div class="pk" lang="ja">${c}</div><div class="ro">${it.r}</div>
   ${canHear ? `<button class="say" data-act="say" data-t="${c}">${SPK} Écouter</button>` : ''}
 </div>
@@ -328,17 +328,17 @@ function partQV(Q) {
   const choix = Q.o
     .map((o, i) => {
       const cls = A ? (o === bon ? 'ok' : i === A.i ? 'bad' : '') : '';
-      return `<button class="opt ${lect ? 'ro' : 'ka'} ${cls}" data-act="opt" data-i="${i}" ${A ? 'disabled' : ''}><kbd>${i + 1}</kbd>${lect ? o : `<span lang="ja">${o}</span>`}${cls === 'ok' ? CHECK : ''}</button>`;
+      return `<button class="opt ${lect ? 'ro' : 'ka'} ${cls}" data-act="opt" data-i="${i}" ${A ? 'disabled' : ''}><kbd aria-hidden="true">${i + 1}</kbd>${lect ? o : `<span lang="ja">${o}</span>`}${cls === 'ok' ? CHECK : ''}</button>`;
     })
     .join('');
   const ecoute = canHear
     ? `<button class="btn gh sm ecoute" data-act="say" data-t="${sonQ(Q)}">${SPK}<span lang="ja">${texteQ(Q)}</span></button>`
     : '';
   const fb = A
-    ? `<div class="fb ${A.ok ? 'ok' : 'bad'}"><div class="fb-in"><div class="fb-m"><div class="msg"><b>${A.msg}</b>${A.tip ? `<span class="note">${jaTxt(A.tip)}</span>` : ''}${ecoute}</div></div><button class="btn ${A.ok ? 'ac' : 'gh'}" data-act="next" id="nb">Continuer</button></div></div>`
+    ? `<div class="fb ${A.ok ? 'ok' : 'bad'}"><div class="fb-in"><div class="fb-m"><div class="msg" id="fbm"><b>${A.msg}</b>${A.tip ? `<span class="note">${jaTxt(A.tip)}</span>` : ''}${ecoute}</div></div><button class="btn ${A.ok ? 'ac' : 'gh'}" data-act="next" id="nb" aria-describedby="fbm">Continuer</button></div></div>`
     : '';
   return `<div class="qtop">${quitBtn()}<div class="bar"><i style="width:${pct}%"></i></div>${ui.ses.combo >= 2 ? `<span class="combo">×${ui.ses.combo}</span>` : ''}${muteBtn()}</div>
-  <div class="qz${A ? ' ans' : ''}"><p class="qcap"><span class="ask">${lect ? TP.askLecture : TP.ask}</span></p><div class="prompt pphr"><p class="psent" lang="ja">${phrase}</p><p class="ptr">${frQ(Q)}</p></div><div class="opts${lect ? '' : ' p3'}">${choix}</div>${fb}</div>`;
+  <div class="qz${A ? ' ans' : ''}"><p class="qcap" role="heading" aria-level="1"><span class="ask">${lect ? TP.askLecture : TP.ask}</span></p><div class="prompt pphr"><p class="psent" lang="ja">${phrase}</p><p class="ptr">${frQ(Q)}</p></div><div class="opts${lect ? '' : ' p3'}">${choix}</div>${fb}</div>`;
 }
 function quizV() {
   if (cur().type === 'part' || cur().type === 'pread') return partQV(cur());
@@ -393,7 +393,7 @@ function quizV() {
         : `<div class="opts">${Q.o
             .map((c, i) => {
               const cls = A ? (c === (w ? choiceReading(w) : Q.c) ? 'ok' : i === A.i ? 'bad' : '') : '';
-              return `<button class="opt ${w || Q.type === 'k2r' ? 'ro' : 'ka'} ${cls}" data-act="opt" data-i="${i}" ${A ? 'disabled' : ''}><kbd>${i + 1}</kbd>${w ? c : Q.type === 'k2r' ? ITEMS[c].r : `<span lang="ja">${c}</span>`}${cls === 'ok' ? CHECK : ''}</button>`;
+              return `<button class="opt ${w || Q.type === 'k2r' ? 'ro' : 'ka'} ${cls}" data-act="opt" data-i="${i}" ${A ? 'disabled' : ''}><kbd aria-hidden="true">${i + 1}</kbd>${w ? c : Q.type === 'k2r' ? ITEMS[c].r : `<span lang="ja">${c}</span>`}${cls === 'ok' ? CHECK : ''}</button>`;
             })
             .join('')}</div>`;
   const note =
@@ -408,7 +408,7 @@ function quizV() {
             : '';
   const draw = Q.type === 'draw';
   const fb = A
-    ? `<div class="fb ${A.ok ? 'ok' : 'bad'}${draw ? ' draw' : ''}"><div class="fb-in"><div class="fb-m"><div class="msg"><b>${A.msg}</b>${note ? `<span class="note">${note}</span>` : ''}${draw && !A.ok && !A.self ? `<button class="link qself" data-act="qself">J’avais juste</button>` : ''}</div></div><button class="btn ${A.ok ? 'ac' : 'gh'}" data-act="next" id="nb">Continuer</button></div></div>`
+    ? `<div class="fb ${A.ok ? 'ok' : 'bad'}${draw ? ' draw' : ''}"><div class="fb-in"><div class="fb-m"><div class="msg" id="fbm"><b>${A.msg}</b>${note ? `<span class="note">${note}</span>` : ''}${draw && !A.ok && !A.self ? `<button class="link qself" data-act="qself">J’avais juste</button>` : ''}</div></div><button class="btn ${A.ok ? 'ac' : 'gh'}" data-act="next" id="nb" aria-describedby="fbm">Continuer</button></div></div>`
     : '';
   // Écouter : avant la réponse seulement là où ça ne la donne pas (dessin ; l'écoute a son gros bouton), après sur tous les types.
   const listen =
@@ -416,7 +416,7 @@ function quizV() {
       ? `<button class="say rnd" data-act="say" data-t="${it.c}" aria-label="Écouter">${SPK}</button>`
       : '';
   return `<div class="qtop">${quitBtn()}<div class="bar"><i style="width:${pct}%"></i></div>${ui.ses.combo >= 2 ? `<span class="combo">×${ui.ses.combo}</span>` : ''}${muteBtn()}</div>
-  <div class="qz${A ? ' ans' : ''}${draw ? ' draw' : ''}"><p class="qcap"><span class="ask">${ask}</span></p><div class="prompt${draw ? ' short' : ''}">${pr}${listen}</div>${body}${fb}</div>`;
+  <div class="qz${A ? ' ans' : ''}${draw ? ' draw' : ''}"><p class="qcap" role="heading" aria-level="1"><span class="ask">${ask}</span></p><div class="prompt${draw ? ' short' : ''}">${pr}${listen}</div>${body}${fb}</div>`;
 }
 
 /** Un élément « à retravailler » : kana ou mot, ou phrase de particules (lecture de は comprise). @param {string} c */
@@ -456,7 +456,10 @@ function resV() {
       : `${pc} % du premier coup · meilleure série ×${ui.ses.best} · +${ui.ses.xp} XP`;
   let talk;
   if (nw.length)
-    talk = `Nouveau ! Tu peux maintenant lire :<br>${nw.slice(0, 4).map(wordHTML).join('<br>')}${nw.length > 4 ? `<br>…et ${nw.length - 4} autres dans l’onglet Mots.` : ''}`;
+    talk = `Nouveau ! Tu peux maintenant lire :<br>${nw
+      .slice(0, 4)
+      .map(w => wordHTML(w))
+      .join('<br>')}${nw.length > 4 ? `<br>…et ${nw.length - 4} autres dans l’onglet Dialogues, côté Mots.` : ''}`;
   else if (k === 'lesson' && LES[ui.ses.id].part) talk = TP.finLecon(miss.length > 0);
   else if (k === 'part') talk = TP.finPartie(miss.length > 0);
   else if (k === 'scene') talk = TD.fin(miss.length > 0);
@@ -482,7 +485,7 @@ function resV() {
         ? 'Revois les kana ci-dessus, ils reviendront bientôt dans tes révisions.'
         : 'Sans faute, bravo !'
       : 'Pas grave : refais un tour des leçons de l’unité et retente le test.';
-  if (allDone() && k === 'lesson' && !nl) talk = 'Tu as vu tous les kana. La cascade est remontée !';
+  if (allDone() && k === 'lesson' && !nl) talk = 'Tu as vu tous les kana, bravo ! Tes révisions feront le reste.';
   return `<div class="gres"><div class="gres-top"><button class="x" data-act="home" aria-label="Fermer">${CLOSE}</button></div>
   <div class="stamp ${ui.ses.pass ? 'on' : 'off'}">${ui.ses.pass ? koiSeal(96) : `<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="currentColor" stroke-width="6"/><circle cx="60" cy="60" r="43" fill="none" stroke="currentColor" stroke-width="2"/><text x="60" y="78" text-anchor="middle" font-size="52" fill="currentColor">再</text></svg>`}</div>
   <h1>${title}</h1>${k === 'test' && !ui.ses.pass ? `<p class="gsub">${sub}</p>` : ''}
@@ -508,15 +511,15 @@ function setV() {
   return `<section class="band"><div class="wrap narrow set"><header class="sethead"><button class="back" data-act="home">← Retour</button><h1>Réglages</h1></header>
   ${goalSetV()}
   <div class="sgroup">
-  <label class="tg"><span>Tout débloquer<small>Accède à n’importe quelle leçon, sans suivre l’ordre.</small></span><input type="checkbox" data-act="tog" data-k="unlock" ${S.unlock ? 'checked' : ''}></label>
+  <label class="tg"><span>Tout débloquer<small>Accède à n’importe quelle leçon ou scène, sans suivre l’ordre.</small></span><input type="checkbox" data-act="tog" data-k="unlock" ${S.unlock ? 'checked' : ''}></label>
   <label class="tg"><span>Exercices d’écoute<small>${canHear ? 'Voix enregistrées, aussi hors ligne.' : 'Aucun son possible sur cet appareil.'}</small></span><input type="checkbox" data-act="tog" data-k="ear" ${S.ear !== false ? 'checked' : ''} ${canHear ? '' : 'disabled'}></label>
   <label class="tg"><span>Exercices de dessin<small>Ajoute des « dessine ce kana » dans les leçons et les révisions.</small></span><input type="checkbox" data-act="tog" data-k="draw" ${S.draw !== false ? 'checked' : ''}></label>
   <label class="tg"><span>Toujours afficher le romaji<small>Sinon, il s’efface des kana que tu connais bien (Tableau, Mots).</small></span><input type="checkbox" data-act="tog" data-k="romaji" ${S.romaji ? 'checked' : ''}></label>
   <label class="tg"><span>Sons du jeu<small>Petits sons de bonne réponse, d’erreur, de série et de fin de leçon.</small></span><input type="checkbox" data-act="tog" data-k="snd" ${S.snd !== false ? 'checked' : ''}></label>
   </div>
   ${acc ? `<section class="scard">${acc}</section>` : ''}
-  <section class="scard"><h2>Sauvegarde</h2><p style="margin:0;font-weight:500" data-cloud>${cloudText()}</p><p class="mut" style="margin:0">Code de secours : copie-le pour garder une copie manuelle ou transférer ta progression hors de Claude (par exemple vers la version GitHub Pages).</p>
-  <textarea id="exp" readonly rows="3">${esc(JSON.stringify(S))}</textarea><button class="btn gh" data-act="copy">Copier le code</button>
+  <section class="scard"><h2>Sauvegarde</h2><p style="margin:0;font-weight:500" data-cloud>${cloudText()}</p><p class="mut" style="margin:0">Code de secours : copie-le pour garder ta progression à l’abri ou la retrouver sur un autre appareil. Importer un code n’efface rien : il complète ta progression.</p>
+  <textarea id="exp" readonly rows="3" aria-label="Code de secours">${esc(JSON.stringify(S))}</textarea><button class="btn gh" data-act="copy">Copier le code</button>
   <form id="imp"><textarea id="impt" rows="3" placeholder="Colle ici un code de sauvegarde" aria-label="Code de sauvegarde"></textarea><button class="btn gh">Importer</button><p id="impm" class="mut" style="margin:0"></p></form></section>
   <section class="scard"><h2>Remise à zéro</h2><button class="btn danger" data-act="reset">${resetLabel()}</button></section>
   <section class="scard"><h2>Sources</h2><dl class="src">${CREDITS.map(c => `<dt>${c.what}</dt><dd><a href="${c.url}">${c.who}</a> · ${c.licences.map(l => `<a href="${l.url}">${l.name}</a>${l.note ? ` (${l.note})` : ''}`).join(', ')}</dd>`).join('')}${cloud.mode === 'sb' ? `<dt>Confidentialité</dt><dd><a href="confidentialite.html">Politique de confidentialité</a></dd>` : ''}</dl></section></div></section>`;

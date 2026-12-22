@@ -14,7 +14,7 @@ function accountV() {
     return `<h2>Compte</h2><p style="margin:0">Connecté avec <b>${esc(cloud.email)}</b>.</p>
     ${cloud.recovery ? `<p style="margin:0"><b>Choisis ton nouveau mot de passe :</b></p>${pwForm}` : cloud.pwOpen ? pwForm : `<button class="link" style="justify-self:start" data-act="pwopen">Définir ou changer mon mot de passe</button>`}${msg}
     <div class="acts" style="justify-content:flex-start;margin:0"><button class="btn gh" data-act="logout">Se déconnecter</button><button class="btn danger" data-act="delacc">${deleteLabel()}</button></div>
-    <p class="mut" style="margin:0">La suppression efface définitivement ton compte et ta progression en ligne.</p>`;
+    <p class="mut" style="margin:0">La suppression efface définitivement ton compte, ta progression en ligne et celle de cet appareil.</p>`;
   }
   const tab = cloud.tab || 'pw';
   const body =
@@ -29,7 +29,7 @@ function accountV() {
           `<p style="margin:0">E-mail envoyé à <b>${esc(cloud.email)}</b>.</p><button type="button" class="link" data-act="lreset">Changer d’adresse e-mail</button>`
         : `<input id="lmail" class="rin" type="email" autocomplete="email" placeholder="ton@email.fr" required aria-label="Adresse e-mail" value="${esc(cloud.email)}"><button class="btn ac">Recevoir un lien de connexion</button>`;
   return `<h2>Compte</h2><p class="mut" style="margin:0">Crée un compte gratuit pour sauvegarder ta progression en ligne et la retrouver sur tous tes appareils.</p>
-    <div class="chips" role="tablist"><button data-act="atab" data-id="pw" aria-pressed="${tab === 'pw'}">E-mail et mot de passe</button><button data-act="atab" data-id="code" aria-pressed="${tab === 'code'}">Lien par e-mail</button></div>
+    <div class="chips" role="group" aria-label="Façon de se connecter"><button data-act="atab" data-id="pw" aria-pressed="${tab === 'pw'}">E-mail et mot de passe</button><button data-act="atab" data-id="code" aria-pressed="${tab === 'code'}">Lien par e-mail</button></div>
     <form id="login" class="lg">${body}${msg}</form>
     <p class="mut" style="margin:0;font:var(--t-sec)">En créant un compte, tu acceptes la <a href="confidentialite.html">politique de confidentialité</a>.</p>`;
 }

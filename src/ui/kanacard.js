@@ -11,6 +11,7 @@ import { save } from '../sync/cloud.js';
 import { ui } from './app-state.js';
 import { cardHTML, memoHTML, strokeTools, strokesHTML } from './kanacard-view.js';
 import { say } from './voice.js';
+import { insecables } from '../util.js';
 
 const HOLD = 450, // appui long (ms)
   PREP = 120, // la carte est construite pendant l'appui, jamais au moment de partir
@@ -80,7 +81,7 @@ function prepare(c, cell) {
   const w = cell.offsetWidth,
     h = cell.offsetHeight,
     box = (cell.className.match(/\bb(\d)\b/) || [])[1] || '0';
-  kc.innerHTML = `<div class="kc-in"><div class="kc-face kc-front" style="background:${getComputedStyle(cell).backgroundColor}"><div class="recto cell b${box}" aria-hidden="true" style="width:${w}px;height:${h}px;margin:${-h / 2}px 0 0 ${-w / 2}px">${cell.innerHTML}</div></div><div class="kc-face kc-back">${cardHTML(c)}</div></div>`;
+  kc.innerHTML = `<div class="kc-in"><div class="kc-face kc-front" style="background:${getComputedStyle(cell).backgroundColor}"><div class="recto cell b${box}" aria-hidden="true" style="width:${w}px;height:${h}px;margin:${-h / 2}px 0 0 ${-w / 2}px">${cell.innerHTML}</div></div><div class="kc-face kc-back">${insecables(cardHTML(c))}</div></div>`;
   document.body.append(kc);
   D = {
     kc,
@@ -195,7 +196,7 @@ function freePad(box) {
 function memo(edit) {
   const box = D?.kc.querySelector('#kc-mn');
   if (!box) return;
-  box.innerHTML = memoHTML(ui.card.c, edit);
+  box.innerHTML = insecables(memoHTML(ui.card.c, edit));
   if (edit) /** @type {HTMLTextAreaElement} */ (box.querySelector('#kc-mt')).focus({ preventScroll: true });
 }
 /** Champ de phrase touché ou modifié : Enregistrer et le compteur apparaissent. */

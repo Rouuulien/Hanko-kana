@@ -26,9 +26,11 @@ const TYPES = {
 const MARK = '</body></html>';
 // Sites construits (dist, dist-claude) : /maj/<clé>/… est servi depuis le dossier choisi par /__maj?key=<clé>&dir=…,
 // à l'intérieur de test-results/. Une clé par test : les tests en parallèle ne se gênent pas.
+// /__majmuet?key=<clé> : ce site ne répond plus (demandes gardées ouvertes), jusqu'à /__majmuet?key=<clé>&fin=1.
 // /__majlog?key=<clé> rend la liste des fichiers servis sous cette clé depuis le dernier appel, puis la vide.
 const majRoots = new Map(),
-  majLog = new Map();
+  majLog = new Map(),
+  majMuets = new Set();
 
 createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
@@ -47,6 +49,13 @@ createServer(async (req, res) => {
     res.writeHead(204).end();
     return;
   }
+  if (path === '/__majmuet') {
+    const k = url.searchParams.get('key') || '';
+    if (url.searchParams.has('fin')) majMuets.delete(k);
+    else majMuets.add(k);
+    res.writeHead(204).end();
+    return;
+  }
   if (path === '/__majlog') {
     const k = url.searchParams.get('key') || '';
     res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(majLog.get(k) || []));
@@ -55,6 +64,7 @@ createServer(async (req, res) => {
   }
   if (path.endsWith('/')) path += 'index.html';
   const m = path.match(/^\/maj\/([\w-]+)(\/.*)$/);
+  if (m && majMuets.has(m[1])) return;
   const base = m && majRoots.has(m[1]) ? majRoots.get(m[1]) : ROOT;
   if (base !== ROOT) {
     path = m[2];
