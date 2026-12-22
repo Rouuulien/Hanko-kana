@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   testflight:
-    runs-on: xcode-27
+    runs-on: macos-26
     timeout-minutes: 45
     environment: app-store
     steps:

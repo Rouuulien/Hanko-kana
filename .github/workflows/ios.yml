@@ -22,7 +22,8 @@ concurrency:
 
 jobs:
   simulateur:
-    runs-on: xcode-27
+    # Xcode 26, accepté par l'App Store jusqu'en avril 2027 ; ensuite : xcode-27 (ici et dans ios-publier.yml)
+    runs-on: macos-26
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
@@ -47,7 +48,7 @@ jobs:
         working-directory: natif/ios/App
         run: |
           xcodebuild -version
-          for modele in "iPhone 18 Pro" "iPhone 18 Pro Max"; do
+          for modele in "iPhone 17 Pro" "iPhone 17 Pro Max"; do
             id=$(xcrun simctl list devices available -j | jq -r --arg m "$modele" '[.devices[][] | select(.name == $m)] | last | .udid')
             xcrun simctl boot "$id"
             xcrun simctl bootstatus "$id" -b > /dev/null
