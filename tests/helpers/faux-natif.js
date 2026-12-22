@@ -6,10 +6,14 @@ export function fauxNatif({ prefs = {}, autorise = true } = {}) {
   const REPONSES = {
     'Preferences.get': o => ({ value: F.prefs[o.key] ?? null }),
     'Preferences.set': o => void (F.prefs[o.key] = o.value),
+    'LocalNotifications.checkPermissions': () => ({ display: autorise ? 'granted' : 'denied' }),
     'LocalNotifications.requestPermissions': () => ({ display: autorise ? 'granted' : 'denied' }),
-    'LocalNotifications.cancelAll': () => void (F.prevus = []),
+    'LocalNotifications.cancel': o => {
+      F.prevus = F.prevus.filter(n => !o.notifications.some(x => x.id === n.id));
+    },
     'LocalNotifications.schedule': o => {
-      F.prevus = o.notifications.map(n => ({ ...n, schedule: { at: n.schedule.at.toISOString() } }));
+      const neufs = o.notifications.map(n => ({ ...n, schedule: { at: n.schedule.at.toISOString() } }));
+      F.prevus = [...F.prevus.filter(n => !neufs.some(x => x.id === n.id)), ...neufs].sort((a, b) => a.id - b.id);
       return { notifications: [] };
     },
   };

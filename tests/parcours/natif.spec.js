@@ -96,6 +96,25 @@ test('rappel actif : reprogrammé à l’ouverture et en quittant l’appli', as
     document.dispatchEvent(new Event('visibilitychange'));
   });
   await expect.poll(async () => (await iphone(page)).prevus.length).toBe(6);
+  // un rappel resté d'avant, pour un jour où le joueur a déjà joué, est retiré
+  await page.evaluate(() => window.__iphone.prevus.unshift({ id: 1, body: 'ancien' }));
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await expect.poll(async () => (await iphone(page)).prevus.map(n => n.id)).toEqual([2, 3, 4, 5, 6, 7]);
+});
+
+test('notifications coupées depuis dans les réglages de l’iPhone : rappel éteint, rien de redemandé à l’ouverture', async ({
+  hanko,
+}) => {
+  const page = await appli(hanko, {
+    state: REAL,
+    autorise: false,
+    prefs: { 'hanko-appareil': JSON.stringify({ vib: true, rappel: '20:00', heure: '20:00' }) },
+  });
+  await page.locator('header [data-act="settings"]').click();
+  await expect(page.locator('[data-act="nrappel"]')).not.toBeChecked();
+  const f = await iphone(page);
+  expect(f.prevus).toEqual([]);
+  expect(f.appels).not.toContain('LocalNotifications.requestPermissions');
 });
 
 test('vibrations : une par réponse, même sons coupés ; coupées dans les Réglages', async ({ hanko }) => {
