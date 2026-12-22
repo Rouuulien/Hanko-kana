@@ -22,8 +22,9 @@ concurrency:
 
 jobs:
   simulateur:
-    # Xcode 26, accepté par l'App Store jusqu'en avril 2027 ; ensuite : xcode-27 (ici et dans ios-publier.yml)
-    runs-on: macos-26
+    # Machine Intel : plus lente que `macos-26`, mais les machines ARM de GitHub manquent souvent (tâche annulée après
+    # 15 min d'attente). Xcode 26, accepté par l'App Store jusqu'en avril 2027.
+    runs-on: macos-26-intel
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
@@ -48,7 +49,10 @@ jobs:
         working-directory: natif/ios/App
         run: |
           xcodebuild -version
-          for modele in "iPhone 17 Pro" "iPhone 17 Pro Max"; do
+          # à chaque PR, l'écran 6,3 pouces (captures obligatoires) ; à la main, aussi le 6,9 pouces (conseillées)
+          modeles=("iPhone 17 Pro")
+          [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] && modeles+=("iPhone 17 Pro Max")
+          for modele in "${modeles[@]}"; do
             id=$(xcrun simctl list devices available -j | jq -r --arg m "$modele" '[.devices[][] | select(.name == $m)] | last | .udid')
             xcrun simctl boot "$id"
             xcrun simctl bootstatus "$id" -b > /dev/null

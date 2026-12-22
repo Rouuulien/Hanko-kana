@@ -22,9 +22,9 @@ npm ci --ignore-scripts
 npm run sync        # copie le jeu dans l'appli (scripts/build-natif.mjs) et met à jour le projet Xcode
 ```
 
-Avec un Mac et Xcode 26 ou plus : ouvrir `ios/App/App.xcodeproj` et lancer. Sans Mac : GitHub s'en charge.
+Avec un Mac et Xcode 26 ou plus (Xcode 27 exigé par Apple à partir d'avril 2027) : ouvrir `ios/App/App.xcodeproj` et lancer. Sans Mac : GitHub s'en charge.
 
-- **Vérifier** : `.github/workflows/ios.yml` construit l'appli, la lance dans deux simulateurs et rend les captures d'écran (artefact `captures-iphone`), à chaque PR qui touche le jeu.
+- **Vérifier** : `.github/workflows/ios.yml` construit l'appli, la lance dans un simulateur et rend les captures d'écran (artefact `captures-iphone`), à chaque PR qui touche le jeu. Lancé à la main, il fait aussi les captures du grand écran.
 - **Envoyer sur TestFlight** : `.github/workflows/ios-publier.yml`, à lancer à la main une fois les secrets ci-dessous enregistrés.
 
 Images de l'appli (icône, logo d'ouverture) : `node scripts/icones-natif.mjs`, seulement si le logo change.
