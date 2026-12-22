@@ -5,7 +5,7 @@ import { AIDE } from '../data/aide.js';
 import { OBJ } from '../data/objectif.js';
 import { minutes, semaine } from '../core/objectif.js';
 import { TXT } from '../data/carte.js';
-import { dueList, nextDue } from '../core/srs.js';
+import { appris, dueList, nextDue } from '../core/srs.js';
 import { S } from '../core/state.js';
 import { ITEMS, LES, TOTAL, UNITS, lineCue, unitItems } from '../data/kana.js';
 import { tipsFor } from '../data/notes.js';
@@ -100,8 +100,9 @@ function homeV() {
 function todayV() {
   const nx = nextLesson(),
     due = dueList().length,
-    nl = Object.keys(S.learned).length,
-    ms = Object.values(S.learned).filter(L => L.box >= 4).length;
+    sus = appris(),
+    nl = sus.length,
+    ms = sus.filter(c => S.learned[c].box >= 4).length;
   const rw = WORDS.filter(w => canRead(w)).length;
   const fig = (b, t) => `<div class="fig1"><b>${b}</b><span>${t}</span></div>`;
   return `<section class="band"><div class="wrap today-g">

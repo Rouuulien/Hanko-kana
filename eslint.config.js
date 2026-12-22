@@ -3,7 +3,7 @@ import js from '@eslint/js';
 import globals from 'globals';
 
 export default [
-  { ignores: ['dist/', 'dist-claude/', 'test-results/', 'playwright-report/', 'node_modules/'] },
+  { ignores: ['dist/', 'dist-claude/', 'test-results/', 'playwright-report/', 'node_modules/', 'vendor/'] },
   js.configs.recommended,
   {
     files: ['src/**/*.js', 'sw.js'],

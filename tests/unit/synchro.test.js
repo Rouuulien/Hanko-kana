@@ -5,9 +5,9 @@ import assert from 'node:assert/strict';
 import { fauxStockage, fixture, T0, HOUR } from './_outils.js';
 
 globalThis.document = { addEventListener() {}, querySelectorAll: () => [], visibilityState: 'visible' };
-const { cloud, save, cloudPull, cloudPush, cloudFlush, cloudText, bindUI, resetProgress } =
+const { cloud, save, cloudPull, cloudPush, cloudFlush, cloudText, bindUI, resetProgress, ongletVoisin } =
   await import('../../src/sync/cloud.js');
-const { S, fresh, replaceState, loadLocal, KEY } = await import('../../src/core/state.js');
+const { S, fresh, replaceState, loadLocal, stockage, KEY } = await import('../../src/core/state.js');
 
 const REAL = fixture('vraie-sauvegarde');
 let renders, stock;
@@ -439,4 +439,44 @@ test('textes d’état', () => {
   } finally {
     delete globalThis.navigator.standalone;
   }
+});
+
+test('deux onglets ouverts : ce que l’un enregistre est réuni dans l’autre, qui ne l’écrase plus', () => {
+  replaceState({ ...fresh(), learned: { あ: { box: 2, due: T0 } }, xp: 10, at: T0 });
+  const autre = { ...fresh(), learned: { い: { box: 3, due: T0 } }, xp: 30, at: T0 + 1 };
+  ongletVoisin({ key: KEY, newValue: JSON.stringify(autre) });
+  assert.deepEqual(Object.keys(S.learned).sort(), ['あ', 'い']);
+  assert.equal(S.xp, 30);
+  assert.deepEqual(JSON.parse(stock.get(KEY)).learned, S.learned, 'la réunion est enregistrée');
+  assert.equal(renders, 1);
+});
+
+test('deux onglets : rien de neuf, autre clé ou texte illisible → ni écriture ni réaffichage', () => {
+  replaceState({ ...fresh(), learned: { あ: { box: 2, due: T0 } }, xp: 10, at: T0 });
+  const avant = JSON.stringify(S);
+  ongletVoisin({ key: KEY, newValue: avant });
+  ongletVoisin({ key: 'autre', newValue: '{"learned":{}}' });
+  ongletVoisin({ key: KEY, newValue: '{"learned":' });
+  ongletVoisin({ key: KEY, newValue: null }); // clé retirée à la main : la progression en mémoire reste
+  assert.equal(JSON.stringify(S), avant);
+  assert.equal(stock.has(KEY), false);
+  assert.equal(renders, 0);
+});
+
+test('deux onglets : « Effacer ma progression » dans l’un vide aussi l’autre', () => {
+  replaceState({ ...fresh(), learned: { あ: { box: 2, due: T0 } }, xp: 10, at: T0 });
+  ongletVoisin({ key: KEY, newValue: JSON.stringify({ ...fresh(), at: T0 + 5 }) });
+  assert.deepEqual(S.learned, {});
+  assert.equal(S.xp, 0);
+});
+
+test('stockage plein ou refusé : le texte d’état le dit, quel que soit le mode', () => {
+  Object.assign(cloud, { st: 'anon', mode: 'sb' });
+  stockage.ok = false;
+  try {
+    assert.match(cloudText(), /n’arrive pas à enregistrer/);
+  } finally {
+    stockage.ok = true;
+  }
+  assert.doesNotMatch(cloudText(), /n’arrive pas à enregistrer/);
 });

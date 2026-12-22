@@ -16,8 +16,8 @@ export function fauxSupabase({ session, remote }) {
         F.listeners.push(cb);
         return { data: { subscription: { unsubscribe() {} } } };
       },
-      signOut: async () => {
-        F.calls.push('signOut');
+      signOut: async o => {
+        F.calls.push('signOut' + (o && o.scope ? ':' + o.scope : ''));
         ses = null;
         emit('SIGNED_OUT', null);
         return { error: null };

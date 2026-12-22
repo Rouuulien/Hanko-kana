@@ -2,8 +2,8 @@ import { test, beforeEach, afterEach, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { horloge, fixture, T0, HOUR, DAY } from './_outils.js';
 import { S, fresh, replaceState } from '../../src/core/state.js';
-import { IV, grade, dueList, nextDue } from '../../src/core/srs.js';
-import { ld, streak, unlocked, nextLesson, allDone, testOpen } from '../../src/core/progress.js';
+import { IV, appris, grade, dueList, nextDue } from '../../src/core/srs.js';
+import { ld, streak, noteJour, unlocked, nextLesson, allDone, testOpen } from '../../src/core/progress.js';
 import { LES, UNITS } from '../../src/data/kana.js';
 
 beforeEach(() => {
@@ -76,4 +76,39 @@ test('déblocage du parcours', () => {
   for (const id of Object.keys(LES)) S.done[id] = true;
   assert.equal(allDone(), true);
   assert.equal(nextLesson(), null);
+});
+
+test('série : jouée chaque jour elle avance, un jour manqué la relance à 1', () => {
+  Object.assign(S, { streak: 4, last: '2026-01-14' }); // T0 : le 15 janvier
+  noteJour();
+  assert.deepEqual([S.streak, S.last, streak()], [5, '2026-01-15', 5]);
+  noteJour();
+  assert.equal(S.streak, 5, 'une seule fois par jour');
+  Object.assign(S, { streak: 4, last: '2026-01-13' });
+  noteJour();
+  assert.deepEqual([S.streak, S.last], [1, '2026-01-15']);
+});
+
+test('série : au retour d’un voyage vers l’ouest, la date de l’appareil recule d’un jour et la série tient', () => {
+  Object.assign(S, { streak: 9, last: '2026-01-16' }); // joué au Japon le 16, atterri le 15
+  assert.equal(streak(), 9, 'toujours affichée');
+  noteJour();
+  assert.deepEqual([S.streak, S.last], [9, '2026-01-16'], 'le jour déjà compté le reste');
+  horloge(T0 + 2 * DAY);
+  noteJour();
+  assert.deepEqual([S.streak, S.last], [10, '2026-01-17'], 'et elle continue ensuite');
+});
+
+test('série : une date loin dans le futur (horloge déréglée) ne bloque pas la série', () => {
+  Object.assign(S, { streak: 9, last: '2027-06-01' });
+  assert.equal(streak(), 0);
+  noteJour();
+  assert.deepEqual([S.streak, S.last], [1, '2026-01-15']);
+});
+
+test('un kana appris dans une version plus récente du jeu est ignoré ici, sans planter ni être effacé', () => {
+  S.learned = { あ: { box: 2, due: T0 - 1 }, 新: { box: 2, due: T0 - 5 } };
+  assert.deepEqual(dueList(), ['あ']);
+  assert.deepEqual(appris(), ['あ']);
+  assert.ok(S.learned.新, 'il reste dans la sauvegarde');
 });

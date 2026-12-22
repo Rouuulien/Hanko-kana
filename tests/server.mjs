@@ -1,6 +1,6 @@
 // Serveur statique de test, sans dépendance.
 // Sert le dépôt tel quel. Avec `?hook` dans l'URL de la page, ajoute après le script du jeu un petit module
-// (tests/helpers/hook.mjs) qui expose l'état interne sous `window.__hanko` : cela permet de tester la logique
+// (tests/helpers/hook.mjs, servi à /__hook.js : la politique de contenu refuse le code en ligne) qui expose l'état interne sous `window.__hanko` : cela permet de tester la logique
 // sans modifier le code (les variables d'un module ne sont pas visibles de l'extérieur).
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -33,6 +33,10 @@ const majRoots = new Map(),
 createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
   let path = decodeURIComponent(url.pathname);
+  if (path === '/__hook.js') {
+    res.writeHead(200, { 'content-type': TYPES['.js'], 'cache-control': 'no-store' }).end(HOOK);
+    return;
+  }
   if (path === '/__maj') {
     const dir = resolve(url.searchParams.get('dir') || '');
     if (!dir.startsWith(join(ROOT, 'test-results'))) {
@@ -66,7 +70,7 @@ createServer(async (req, res) => {
     if (url.searchParams.has('hook') && file.endsWith('index.html')) {
       const html = body.toString('utf8');
       if (!html.includes(MARK)) throw new Error('Point d’injection du hook introuvable dans index.html');
-      body = html.replace(MARK, '<script type="module">' + HOOK + '</script>' + MARK);
+      body = html.replace(MARK, '<script type="module" src="/__hook.js"></script>' + MARK);
     }
     res.writeHead(200, {
       'content-type': TYPES[extname(file)] || 'application/octet-stream',

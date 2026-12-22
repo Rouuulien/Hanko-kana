@@ -42,6 +42,9 @@ test("ouvertes : faux tant qu'une des dix leçons h1 manque, vrai ensuite", () =
   assert.equal(ouvertes(), false);
   S.done[ids[9]] = true;
   assert.equal(ouvertes(), true);
+  S.done = {};
+  S.unlock = true;
+  assert.equal(ouvertes(), true, '« Tout débloquer » ouvre aussi les scènes');
 });
 
 test('decoupe : combinaisons, petit っ et trait ー gardés', () => {

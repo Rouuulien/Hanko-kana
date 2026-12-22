@@ -1,5 +1,6 @@
 /* ---------- mode Pinceau : on entend ou lit le son, on dessine le kana ---------- */
 import { beats } from '../core/records.js';
+import { appris } from '../core/srs.js';
 import { S } from '../core/state.js';
 import { ITEMS, lineCue } from '../data/kana.js';
 import { judgeDraw } from '../draw/recognize.js';
@@ -16,7 +17,7 @@ import { canHear } from '../ui/voice.js';
 import { pick, shuffle } from '../util.js';
 /* état de l’interface : voir src/ui/app-state.js */
 function brushPool(sc) {
-  return Object.keys(S.learned).filter(c => canDraw(c) && KS && KS[c] && (sc === 'b' || ITEMS[c].s === sc));
+  return appris().filter(c => canDraw(c) && KS && KS[c] && (sc === 'b' || ITEMS[c].s === sc));
 }
 /** Nombre de kana d'une partie : 10, 20, ou 0 pour « Tous ». Absent (ancienne sauvegarde) : 10.
  * (Ne pas écrire `S.bn || 10` : le 0 de « Tous » deviendrait 10.) */

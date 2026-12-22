@@ -1,10 +1,10 @@
 /* ---------- leçons, quiz, tests d'unité et révisions : file de questions, réponses, notation, XP ---------- */
-import { ld } from '../core/progress.js';
+import { ld, noteJour } from '../core/progress.js';
 import { canRead, wordsWith } from '../core/reading.js';
 import { lookalikes, noteMix, pairHint } from '../core/duels.js';
 import { earHint, earOpts, noteEar, sosiesSon, wearQueue, wearRevue } from '../core/ecoute.js';
 import { TE } from '../data/ecoute.js';
-import { IV, dueList, grade } from '../core/srs.js';
+import { IV, appris, dueList, grade } from '../core/srs.js';
 import { S } from '../core/state.js';
 import { ITEMS, LES, UN, unitItems } from '../data/kana.js';
 import { NOTE_P, NOTE_S } from '../data/notes.js';
@@ -30,10 +30,7 @@ function addXp(n) {
   }
   S.todayXp += n;
   S.xp += n;
-  if (S.last !== t) {
-    S.streak = S.last === ld(-1) ? S.streak + 1 : 1;
-    S.last = t;
-  }
+  noteJour();
   save();
 }
 /* état de l’interface : voir src/ui/app-state.js */
@@ -108,7 +105,7 @@ function lessonQueue() {
     s = ITEMS[N[0]].s,
     cap = Math.min(N.length, 6);
   const rev = sample(
-    Object.keys(S.learned).filter(c => !ui.ses.set.has(c) && ITEMS[c].s === s),
+    appris().filter(c => !ui.ses.set.has(c) && ITEMS[c].s === s),
     3,
   );
   const p1 = shuffle(N).map(c => ({ c, type: 'k2r' }));
@@ -136,7 +133,7 @@ function startTest(uid) {
   render();
 }
 function startReview(practice) {
-  const cs = practice ? sample(Object.keys(S.learned), 15) : dueList().slice(0, 20);
+  const cs = practice ? sample(appris(), 15) : dueList().slice(0, 20);
   if (!cs.length) return;
   ui.ses = { kind: practice ? 'practice' : 'review', set: new Set(cs) };
   // en fin de séance, deux « Quel mot entends-tu ? » (paires des leçons faites), puis deux questions de dialogue

@@ -1,5 +1,6 @@
 /* ---------- événements : un seul écouteur de clics délégué (data-act), formulaires, clavier ---------- */
-import { S, fresh, replaceState, readSave } from '../core/state.js';
+import { merge } from '../core/merge.js';
+import { S, replaceState, readSave } from '../core/state.js';
 import { LES } from '../data/kana.js';
 import { judgeDraw } from '../draw/recognize.js';
 import { modelSVG } from '../draw/svg.js';
@@ -24,7 +25,7 @@ import { rKey, startRush, stopRush } from '../modes/rush.js';
 import { startDuel } from '../modes/duel.js';
 import { startPart } from '../modes/particules.js';
 import { startScene } from '../modes/dialogues.js';
-import { cloud, resetProgress, save, sbDelete, sbLogin, sbSetPw } from '../sync/cloud.js';
+import { cloud, resetProgress, save, sbDelete, sbLogin, sbLogout, sbSetPw } from '../sync/cloud.js';
 import { deleteLabel } from './account.js';
 import { ui } from './app-state.js';
 import { BASE_AID, strokesOf } from './pad.js';
@@ -342,7 +343,7 @@ app.addEventListener('click', e => {
       render();
       break;
     case 'logout':
-      cloud.sb && cloud.sb.auth.signOut();
+      sbLogout();
       cloud.msg = '';
       break;
     case 'delacc':
@@ -458,7 +459,7 @@ app.addEventListener('submit', e => {
     try {
       const v = readSave(JSON.parse(document.getElementById('impt').value));
       if (!v) throw 0;
-      replaceState(Object.assign(fresh(), v));
+      replaceState(merge(S, v)); // réunie avec la progression d'ici : un vieux code n'enlève rien
       save();
       render();
       document.getElementById('impm').textContent = 'Progression importée.';

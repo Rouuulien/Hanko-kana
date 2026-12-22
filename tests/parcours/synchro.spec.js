@@ -152,6 +152,16 @@ test.describe('Supabase', () => {
     expect((await hanko.fake()).calls).toEqual(['otp:joueur@example.test']);
   });
 
+  test('« Se déconnecter » ne ferme que la session de cet appareil', async ({ hanko }) => {
+    const page = (await hanko.open({ state: REAL, supabase: { session: SESSION, remote: REAL } })).page;
+    await synced(hanko);
+    await page.locator('header [data-act="settings"]').click();
+    await page.locator('[data-act="logout"]').click();
+    await expect(page.locator('#login')).toBeVisible();
+    expect((await hanko.fake()).calls).toContain('signOut:local');
+    expect((await hanko.stored()).learned).toEqual(REAL.learned); // la progression reste sur l'appareil
+  });
+
   test('suppression du compte désarmée par une autre action : libellé remis, rien n’est supprimé', async ({
     hanko,
   }) => {
@@ -190,7 +200,7 @@ test.describe('Supabase', () => {
     await page.locator('.set [data-act="home"]').click(); // Retour mène à l'Accueil, comme après « Effacer »
     await expect(page.locator('.tabbar [aria-current="page"]')).toHaveAttribute('data-id', 'home');
     const f = await hanko.fake();
-    expect(f.calls).toEqual(expect.arrayContaining(['rpc:delete_user', 'signOut']));
+    expect(f.calls).toEqual(expect.arrayContaining(['rpc:delete_user', 'signOut:local']));
     expect(f.rows['joueur-1']).toBeUndefined();
     expect((await hanko.stored()).learned).toEqual({});
   });

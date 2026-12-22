@@ -5,6 +5,8 @@
 /** @typedef {import('../../types/hanko').State} State @typedef {import('../../types/hanko').SavedState} SavedState */
 /** Clé de la sauvegarde locale : ne jamais la changer. */
 const KEY = 'hanko-kana-v1';
+/** Copie d'une sauvegarde que le jeu n'a pas su lire, mise de côté avant que la clé du jeu ne soit réécrite. */
+const ILLISIBLE = 'hanko-kana-v1-illisible';
 /** État neuf : valeur par défaut de chaque champ. @returns {State} */
 const fresh = () => ({
   learned: {},
@@ -63,31 +65,100 @@ const OBJECT_FIELDS = [
   'scenes',
   'dial',
 ];
+/** Champs simples de S et leur type : une valeur d'un autre type est retirée (valeur par défaut au chargement). */
+const NOMBRES = ['xp', 'streak', 'todayXp', 'rdu', 'bn', 'bl', 'at', 'goal'];
+const TEXTES = ['last', 'today', 'tab', 'page', 'rsc', 'rct', 'rfmt', 'bsc'];
+const OPTIONS = ['unlock', 'ear', 'snd', 'draw', 'romaji'];
+/** Nombre lisible (ou écrit en chiffres dans du texte), sinon null. @param {unknown} v @returns {number | null} */
+const nombre = v => {
+  const n = typeof v === 'string' && v.trim() ? Number(v) : v;
+  return typeof n === 'number' && Number.isFinite(n) ? n : null;
+};
+/** Entrées de `o` réparées par `f`, qui rend null pour celles à retirer. @param {any} o @param {(v: any) => unknown} f */
+const chaque = (o, f) => {
+  /** @type {Record<string, any>} */
+  const r = {};
+  for (const [k, v] of Object.entries(o)) {
+    const w = f(v);
+    if (w != null) r[k] = w;
+  }
+  return r;
+};
+const objet = (/** @type {unknown} */ v) => !!v && typeof v === 'object' && !Array.isArray(v);
+/** Un kana appris : niveau entre 1 et 6, échéance (à revoir maintenant si elle est illisible). @param {any} L */
+function kanaLu(L) {
+  const box = objet(L) ? nombre(L.box) : null;
+  if (box == null) return null;
+  const { lapse, ...r } = L,
+    l = nombre(lapse);
+  return {
+    ...r,
+    box: Math.min(6, Math.max(1, Math.round(box))),
+    due: nombre(L.due) ?? 0,
+    ...(l == null ? {} : { lapse: l }),
+  };
+}
+/** Une entrée comptée { n, at, … } : retirée si un de ses nombres est illisible. @param {any} v */
+const compteLu = v => {
+  if (!objet(v)) return null;
+  const r = chaque(v, nombre);
+  return Object.keys(r).length === Object.keys(v).length ? r : null;
+};
+/** Réparation des entrées, champ par champ. Les nombres sont affichés tels quels : du texte n'y entre jamais. */
+const ENTREES = /** @type {Record<string, (v: any) => unknown>} */ ({
+  learned: kanaLu,
+  tests: nombre,
+  days: nombre,
+  best: compteLu,
+  mix: compteLu,
+  earMix: compteLu,
+  part: compteLu,
+  scenes: compteLu,
+  dial: compteLu,
+});
 /**
  * Lit une sauvegarde venue d'ailleurs (localStorage, code de secours, version en ligne).
  * Refusée (null) si ce n'est pas un objet dont `learned` est de type objet, comme avant.
- * Sinon réparée sans rien perdre : un champ objet invalide (null, tableau, valeur simple) devient {},
- * tous les autres champs sont gardés tels quels.
+ * Sinon réparée sans rien perdre de lisible : un champ objet invalide (null, tableau, valeur simple) devient {},
+ * une entrée ou un réglage illisible est retiré ; les champs inconnus (version plus récente) sont gardés tels quels.
  * @param {unknown} v
  * @returns {SavedState | null}
  */
 function readSave(v) {
   if (!v || typeof v !== 'object' || typeof (/** @type {SavedState} */ (v).learned) !== 'object') return null;
   const r = { .../** @type {SavedState} */ (v) };
-  for (const k of OBJECT_FIELDS) if (k in r && (!r[k] || typeof r[k] !== 'object' || Array.isArray(r[k]))) r[k] = {};
+  for (const k of OBJECT_FIELDS) if (k in r) r[k] = !objet(r[k]) ? {} : ENTREES[k] ? chaque(r[k], ENTREES[k]) : r[k];
+  for (const k of NOMBRES)
+    if (k in r && !(k === 'goal' && r[k] === null)) {
+      const n = nombre(r[k]);
+      if (n == null) delete r[k];
+      else r[k] = n;
+    }
+  for (const k of TEXTES) if (k in r && typeof r[k] !== 'string') delete r[k];
+  for (const k of OPTIONS) if (k in r && typeof r[k] !== 'boolean') delete r[k];
   return r;
 }
-/** Charge la sauvegarde locale si elle est lisible ; sinon S reste à l'état neuf. */
+/** Charge la sauvegarde locale si elle est lisible ; sinon S reste à l'état neuf et le texte illisible est mis de côté. */
 function loadLocal() {
+  let brut = null;
   try {
-    const v = readSave(JSON.parse(localStorage.getItem(KEY)));
-    if (v) replaceState(Object.assign(fresh(), v));
-  } catch (e) {}
+    brut = localStorage.getItem(KEY);
+    const v = readSave(JSON.parse(/** @type {string} */ (brut)));
+    if (v) return replaceState(Object.assign(fresh(), v));
+  } catch (e) {} // texte coupé ou abîmé : traité comme une sauvegarde illisible
+  try {
+    if (brut) localStorage.setItem(ILLISIBLE, brut);
+  } catch (e) {} // plus de place pour la copie : rien de plus à faire
 }
+/** L'appareil accepte-t-il les sauvegardes ? Faux après une écriture refusée (stockage plein ou interdit). */
+const stockage = { ok: true };
 const saveLocal = () => {
   try {
     localStorage.setItem(KEY, JSON.stringify(S));
-  } catch (e) {}
+    stockage.ok = true;
+  } catch (e) {
+    stockage.ok = false;
+  }
 };
 
-export { KEY, fresh, S, replaceState, readSave, loadLocal, saveLocal };
+export { KEY, ILLISIBLE, fresh, S, replaceState, readSave, loadLocal, saveLocal, stockage };

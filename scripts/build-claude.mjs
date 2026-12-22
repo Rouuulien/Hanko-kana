@@ -33,6 +33,8 @@ export async function buildClaude({ root = process.cwd(), out = join(root, 'dist
     if (!html.includes(from)) throw new Error(`index.html : « ${from} » introuvable`);
     html = html.replace(from, () => to);
   };
+  // politique de contenu du site : elle refuserait le code en ligne ; claude.ai applique la sienne
+  html = html.replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/, '');
   swap('<link rel="stylesheet" href="styles.css">', `<style>\n${css}</style>`);
   swap('<script type="module" src="src/main.js"></script>', `<script type="module">\n${js}</script>`);
   rmSync(out, { recursive: true, force: true });

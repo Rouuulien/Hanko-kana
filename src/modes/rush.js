@@ -1,6 +1,7 @@
 /* ---------- mode Rafale : paquet de cartes à taper au clavier, en paquet complet ou contre la montre ---------- */
 import { beats } from '../core/records.js';
 import { canRead } from '../core/reading.js';
+import { appris } from '../core/srs.js';
 import { wordTokens } from '../core/romaji.js';
 import { S } from '../core/state.js';
 import { ITEMS } from '../data/kana.js';
@@ -17,7 +18,7 @@ const unitK = c => ({ j: c, t: [{ c, r: ITEMS[c].r, al: ITEMS[c].al }] });
 const unitW = w => ({ j: w.j, f: w.f, t: wordTokens(w) }); // particules lues « wa », « e » (こんにちは)
 function rushPool(sc, ct) {
   if (ct === 'words') return WORDS.filter(w => canRead(w) && (sc === 'b' || w.s === sc)).map(unitW);
-  return Object.keys(S.learned)
+  return appris()
     .filter(c => sc === 'b' || ITEMS[c].s === sc)
     .map(unitK);
 }
