@@ -277,20 +277,23 @@ async function brancherSb() {
       };
       document.head.appendChild(sc);
     });
-  cloud.sb = window.supabase.createClient(SB_URL, SB_KEY, {
-    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'implicit' },
-  });
-  cloud.sb.auth.onAuthStateChange((ev, ses) => {
-    if (ev === 'PASSWORD_RECOVERY') {
-      cloud.recovery = true;
-      cloud.msg = '';
-      ui.go('set');
-    }
-    setTimeout(() => {
-      sbSession(ses);
-      if (ev === 'PASSWORD_RECOVERY') ui.render();
-    }, 0);
-  });
+  if (cloud.st === 'off') cloud.st = 'anon'; // chargée après coup, au retour du réseau
+  if (!cloud.sb) {
+    cloud.sb = window.supabase.createClient(SB_URL, SB_KEY, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'implicit' },
+    });
+    cloud.sb.auth.onAuthStateChange((ev, ses) => {
+      if (ev === 'PASSWORD_RECOVERY') {
+        cloud.recovery = true;
+        cloud.msg = '';
+        ui.go('set');
+      }
+      setTimeout(() => {
+        sbSession(ses);
+        if (ev === 'PASSWORD_RECOVERY') ui.render();
+      }, 0);
+    });
+  }
   const r = await cloud.sb.auth.getSession();
   sbSession(r.data && r.data.session);
   return true;
