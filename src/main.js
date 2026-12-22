@@ -15,7 +15,8 @@ import { render } from './ui/render.js';
 loadLocal();
 if (natif) {
   document.documentElement.classList.add('natif');
-  await ouvrirCoffre(); // copie de la progression gardée par l'iPhone, réunie avant le premier affichage
+  // copie de la progression gardée par l'iPhone, réunie avant le premier affichage (ou dès qu'elle arrive)
+  await ouvrirCoffre(() => ui.view === 'home' && render());
   ouvrirAppareil();
 }
 bindUI({

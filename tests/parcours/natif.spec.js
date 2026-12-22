@@ -29,6 +29,28 @@ test('chaque sauvegarde est recopiée dans les préférences ; préférences ill
   expect(JSON.parse((await iphone(page)).prefs[CLE]).xp).toBe(REAL.xp + 7);
 });
 
+test('iPhone lent à répondre : le jeu s’ouvre, puis la progression arrive ; la copie n’est jamais écrasée avant d’être lue', async ({
+  hanko,
+}) => {
+  const page = await appli(hanko, { prefs: { [CLE]: JSON.stringify(REAL) }, lent: 4000 });
+  await expect(page.locator('.figs .fig1 b').first()).toHaveText('0 / 224');
+  await hanko.run(H => H.addXp(3)); // une sauvegarde avant que la copie soit lue
+  expect(JSON.parse((await iphone(page)).prefs[CLE])).toEqual(REAL);
+  await expect(page.locator('.figs .fig1 b').first()).toHaveText('15 / 224', { timeout: 8000 });
+  const copie = JSON.parse((await iphone(page)).prefs[CLE]);
+  expect(copie.learned).toEqual(REAL.learned);
+  expect(copie.xp).toBe(REAL.xp);
+});
+
+test('préférences indisponibles : le jeu marche, et la copie qu’on n’a pas pu lire est laissée telle quelle', async ({
+  hanko,
+}) => {
+  const page = await appli(hanko, { prefs: { [CLE]: JSON.stringify(REAL) }, muet: true });
+  await expect(page.locator('.hero')).toBeVisible();
+  await hanko.run(H => H.addXp(3));
+  expect(JSON.parse((await iphone(page)).prefs[CLE])).toEqual(REAL);
+});
+
 test('pas de compte, pas de service worker, pas de mention d’un navigateur ; confidentialité à portée', async ({
   hanko,
 }) => {

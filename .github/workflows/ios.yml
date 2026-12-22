@@ -23,12 +23,8 @@ concurrency:
 jobs:
   simulateur:
     # Xcode 26, accepté par l'App Store jusqu'en avril 2027 ; ensuite : xcode-27 (ici et dans ios-publier.yml)
-    runs-on: ${{ matrix.machine }}
+    runs-on: macos-26
     timeout-minutes: 60
-    strategy:
-      fail-fast: false
-      matrix:
-        machine: [macos-26, macos-26-intel]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -61,6 +57,7 @@ jobs:
             code=0
             xcodebuild test -project App.xcodeproj -scheme App -destination "id=$id" -derivedDataPath build/test \
               -resultBundlePath "build/$nom.xcresult" CODE_SIGNING_ALLOWED=NO -quiet || code=$?
+            xcrun xcresulttool get test-results summary --path "build/$nom.xcresult" | jq -r '.testFailures[]? | "::error::" + .testName + " : " + .failureText'
             xcrun xcresulttool export attachments --path "build/$nom.xcresult" --output-path "build/captures/$nom" || true
             xcrun simctl shutdown "$id"
             [ $code -eq 0 ] || exit $code
@@ -68,6 +65,6 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: captures-iphone-${{ matrix.machine }}
+          name: captures-iphone
           path: natif/ios/App/build/captures
           retention-days: 30

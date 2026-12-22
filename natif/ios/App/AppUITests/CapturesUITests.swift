@@ -136,7 +136,7 @@ final class CapturesUITests: XCTestCase {
         app.launch()
         _ = attendre("Commencer la leçon")
         attendrePeint(depuis: debut, "captures")
-        XCTAssertTrue(element("12 jours de suite").exists, "progression pas relue depuis les préférences")
+        _ = attendre("12 jours de suite") // la progression relue dans les préférences
         capture("1-accueil")
 
         onglet("Tableau")
