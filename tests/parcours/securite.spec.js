@@ -72,6 +72,22 @@ test('hors ligne, bibliothèque introuvable : la connexion le dit, sans perdre l
   await expect(page.locator('#lmail')).toHaveValue('joueur@example.test');
 });
 
+test('session enregistrée, bibliothèque introuvable à l’ouverture : la connexion reprend au retour du réseau', async ({
+  hanko,
+}) => {
+  await hanko.page.route('**/vendor/**', r => r.abort());
+  await hanko.page.addInitScript(() => localStorage.setItem('sb-hxnptpndukqivjewwxnj-auth-token', '{}'));
+  const page = (await hanko.open({ state: REAL })).page;
+  await page.locator('header [data-act="settings"]').click();
+  await expect(page.locator('.set')).toContainText('Connexion impossible hors ligne');
+  await hanko.page.unroute('**/vendor/**');
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await expect.poll(() => hanko.run(H => H.cloud.st)).not.toBe('off'); // session illisible : formulaire de connexion
+  await page.locator('.set [data-act="home"]').click();
+  await page.locator('header [data-act="settings"]').click();
+  await expect(page.locator('#login')).toBeVisible();
+});
+
 test('sauvegarde piégée : aucun HTML injecté, le jeu s’ouvre', async ({ hanko }) => {
   const mal = '<img src=x onerror="window.__pirate=1">';
   const page = (
