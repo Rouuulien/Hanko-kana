@@ -1,0 +1,62 @@
+name: Publier l'appli iPhone sur TestFlight
+
+# À lancer à la main (Actions → Run workflow) : construit la version signée et l'envoie à App Store Connect. Aucun Mac
+# n'est nécessaire. La mise en vente reste une décision prise dans App Store Connect. Réglages : natif/README.md.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version affichée (ex. 1.0)'
+        required: true
+        default: '1.0'
+
+permissions:
+  contents: read
+
+jobs:
+  testflight:
+    runs-on: xcode-27
+    timeout-minutes: 45
+    environment: app-store
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: natif/package-lock.json
+      - working-directory: natif
+        run: |
+          npm ci --ignore-scripts
+          npm run sync
+      - name: Archive signée et envoi
+        working-directory: natif/ios/App
+        env:
+          CLE: ${{ secrets.ASC_KEY_P8 }}
+          CLE_ID: ${{ secrets.ASC_KEY_ID }}
+          EMETTEUR: ${{ secrets.ASC_ISSUER_ID }}
+          EQUIPE: ${{ secrets.APPLE_TEAM_ID }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          for v in CLE CLE_ID EMETTEUR EQUIPE; do
+            [ -n "${!v}" ] || { echo "::error::Secret manquant ($v) : voir natif/README.md"; exit 1; }
+          done
+          [[ "$VERSION" =~ ^[0-9]+(\.[0-9]+){1,2}$ ]] || { echo "::error::Version invalide : $VERSION"; exit 1; }
+          P8="$RUNNER_TEMP/cle.p8"
+          printf '%s' "$CLE" > "$P8"
+          trap 'rm -f "$P8"' EXIT
+          AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$P8" -authenticationKeyID "$CLE_ID" -authenticationKeyIssuerID "$EMETTEUR")
+          xcodebuild archive -project App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath build/Hanko.xcarchive "${AUTH[@]}" DEVELOPMENT_TEAM="$EQUIPE" \
+            MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" -quiet
+          cat > build/export.plist <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$EQUIPE</string>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath build/Hanko.xcarchive -exportOptionsPlist build/export.plist \
+            -exportPath build/export "${AUTH[@]}"
