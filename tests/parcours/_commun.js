@@ -6,7 +6,8 @@ export const sortKeys = o =>
       v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort()) : v,
     ),
   );
-/** Geste du joueur : ouvrir un onglet (home, path, sheet, words, train) ou un mode d'entraînement (rush, brush). */
+/** Geste du joueur : ouvrir un onglet (home, path, sheet, words, train) ou les réglages d'un entraînement (rush, brush,
+ *  duel), qui ont aussi leur bouton de lancement. Particules (part) n'a pas de réglages : voir `lancer`. */
 export async function ouvrir(page, id) {
   if (id === 'mots') {
     // la liste de mots : onglet Dialogues (id words), face Mots
@@ -14,8 +15,18 @@ export async function ouvrir(page, id) {
     await page.locator('[data-act="wface"][data-v="mots"]').click();
     return;
   }
-  if (id === 'rush' || id === 'brush') await page.locator('.tabbar [data-act="page"][data-id="train"]').click();
+  if (['rush', 'brush', 'duel'].includes(id)) {
+    await page.locator('.tabbar [data-act="page"][data-id="train"]').click();
+    const regler = page.locator(`.ent-s[data-id="${id}"]`);
+    if ((await regler.getAttribute('aria-expanded')) === 'false') await regler.click(); // déjà ouverts : rien à faire
+    return;
+  }
   await page.locator(`[data-act="page"][data-id="${id}"]`).first().click();
+}
+/** Geste du joueur : toucher un mode de la liste d'Entraîner (rush, brush, duel, part) le lance. */
+export async function lancer(page, id) {
+  await page.locator('.tabbar [data-act="page"][data-id="train"]').click();
+  await page.locator(`.ent-go[data-id="${id}"]`).click();
 }
 
 /** Textes visibles sous le seuil, sous la forme « ratio sélecteur "texte" ». */

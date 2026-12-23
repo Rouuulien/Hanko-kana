@@ -29,6 +29,7 @@ test('la vraie sauvegarde est relue à l’identique', async ({ hanko }) => {
       earMix: {},
       scenes: {},
       dial: {},
+      depart: '',
     }),
   );
 });
@@ -78,6 +79,7 @@ test('ancien format n°1 : relu sans perte, nouveaux réglages par défaut', asy
       earMix: {},
       scenes: {},
       dial: {},
+      depart: '',
     }),
   );
   expect(Object.keys(S.learned)).toHaveLength(15);
@@ -100,6 +102,7 @@ test('ancien format n°2 : relu sans perte, ancienne clé de record Pinceau cons
       earMix: {},
       scenes: {},
       dial: {},
+      depart: '',
     }),
   );
   expect(S.best['brush-h-10']).toEqual(OLD2.best['brush-h-10']);
@@ -127,6 +130,7 @@ test.describe('fusion avec la vraie sauvegarde', () => {
         earMix: {},
         scenes: {},
         dial: {},
+        depart: '',
       }),
     );
   });
@@ -180,6 +184,7 @@ test('code de secours : export puis import sur un autre appareil', async ({ hank
       earMix: {},
       scenes: {},
       dial: {},
+      depart: '',
     }),
   );
 
@@ -203,6 +208,7 @@ test('code de secours : export puis import sur un autre appareil', async ({ hank
       earMix: {},
       scenes: {},
       dial: {},
+      depart: '',
       at: T0,
     }),
   );

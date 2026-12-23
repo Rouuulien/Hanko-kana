@@ -599,12 +599,6 @@ const TP = {
       : 'Sans faute : ces particules n’ont plus de secret pour toi.',
   finPartie: (/** @type {boolean} */ rate) =>
     rate ? 'Ces phrases reviendront plus souvent dans tes prochaines parties.' : 'Sans faute, bravo !',
-  mode: 'Particules',
-  lead: 'Une phrase, un trou : choisis la bonne particule.',
-  vues: 'Particules vues :',
-  duree: '12 phrases, environ 2 min',
-  lancer: 'Lancer les particules',
-  ferme: 'Termine la première leçon de l’unité Les particules pour t’entraîner.',
 };
 
 export { PARTICULES, PHRASES, PHRASE, PLECONS, TP };

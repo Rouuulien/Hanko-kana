@@ -111,9 +111,15 @@ final class CapturesUITests: XCTestCase {
     func test1PremierLancementEtProgressionGardee() {
         var debut = Date()
         app.launch()
+        // « Par où commencer ? » (déjà choisi si le simulateur a dû recommencer ce test)
+        let debutant = element("Je débute")
+        if debutant.waitForExistence(timeout: 120) {
+            attendrePeint(depuis: debut, "premier-lancement")
+            capture("premier-lancement")
+            debutant.tap()
+            toucher("Quitter")
+        }
         _ = attendre("Commencer la leçon")
-        attendrePeint(depuis: debut, "premier-lancement")
-        capture("premier-lancement")
         // objectif du jour : la première chose enregistrée (déjà choisi si le simulateur a dû recommencer ce test)
         if element("10 min").waitForExistence(timeout: 10) { element("10 min").tap() }
         _ = attendre("Objectif du jour")
@@ -169,8 +175,7 @@ final class CapturesUITests: XCTestCase {
         capture("6-tableau")
 
         onglet("Entraîner")
-        toucher("Pinceau")
-        toucher("Prendre le pinceau")
+        toucher("Lancer Pinceau")
         _ = attendre("Indice")
         let zone = attendre("Zone de dessin")
         zone.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.3))

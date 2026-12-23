@@ -2,6 +2,8 @@
 import { allDone, ld, nextLesson, streak, testOpen, unlocked } from '../core/progress.js';
 import { canRead, hideRomaji, wordsWith } from '../core/reading.js';
 import { AIDE } from '../data/aide.js';
+import { DEP } from '../data/depart.js';
+import { TR } from '../data/entrainer.js';
 import { OBJ } from '../data/objectif.js';
 import { minutes, semaine } from '../core/objectif.js';
 import { TXT } from '../data/carte.js';
@@ -11,18 +13,14 @@ import { ITEMS, LES, TOTAL, UNITS, lineCue, unitItems } from '../data/kana.js';
 import { tipsFor } from '../data/notes.js';
 import { NOTIONS } from '../data/notions.js';
 import { PHRASE, PLECONS, TP } from '../data/particules.js';
-import { LIGNE, TD } from '../data/dialogues.js';
+import { LIGNE, SCENES, TD } from '../data/dialogues.js';
 import { dialKey } from '../core/sound.js';
 import { LECTURE, bonne, frQ, sonQ, texteQ } from '../core/particules.js';
 import { WORD, WORDS } from '../data/words.js';
 import { choiceReading, readingChoices } from '../core/wordquiz.js';
 import { KS, canDraw } from '../draw/strokes.js';
 import { modelSVG } from '../draw/svg.js';
-import { brushSetupV } from '../modes/brush.js';
-import { duelSetupV } from '../modes/duel.js';
-import { partSetupV } from '../modes/particules.js';
 import { cur, opts } from '../modes/quiz.js';
-import { rushSetupV } from '../modes/rush.js';
 import { cloud, cloudText } from '../sync/cloud.js';
 import { accountV } from './account.js';
 import { ui } from './app-state.js';
@@ -42,6 +40,7 @@ import {
 import { hintBtn, padHTML, padTools } from './pad.js';
 import { koiSeal } from './koi.js';
 import { oeil, saisV, sceneQV, scenesV } from './dialogues-view.js';
+import { conseilV, trainV } from './entrainer-view.js';
 import { logoSeal } from './logo.js';
 import { muteBtn } from './sounds.js';
 import { canHear } from './voice.js';
@@ -99,6 +98,12 @@ function homeV() {
             : todayV();
   return top() + `<div class="tabv">${body}</div>` + tabbar();
 }
+/** Accueil, parcours terminé : la prochaine scène à jouer, puis l'entraînement conseillé. @param {number} vus kana vus */
+function suiteV(vus) {
+  const reste = SCENES.filter(s => !(S.scenes[s.id] && S.scenes[s.id].n > 0));
+  if (!reste.length) return conseilV('h1', TR.fini(vus));
+  return `<article class="hero hero-t"><div class="hero-h"><p class="kick">${TR.fini(vus)}</p></div><h1>${TR.suite}</h1><p>${TR.scenes(reste.length, SCENES.length, reste[0].t)}</p><button class="btn ac" data-act="scene" data-id="${reste[0].id}">${TR.scene}</button></article>`;
+}
 /** Onglet Accueil (maquette « Accueil clair ») : leçon du jour, révisions, progression compacte (Koï nage en fond : src/ui/pond.js). */
 function todayV() {
   const nx = nextLesson(),
@@ -109,10 +114,14 @@ function todayV() {
   const rw = WORDS.filter(w => canRead(w)).length;
   const fig = (b, t) => `<div class="fig1"><b>${b}</b><span>${t}</span></div>`;
   return `<section class="band"><div class="wrap today-g">
-  <article class="hero"><div class="hero-h"><p class="kick">${nx ? 'Leçon du jour' : 'Parcours terminé'}</p></div>
-  <h1>${nx ? nx.t : 'Tous les kana sont vus !'}</h1>
-  ${bigK(nx ? (nx.notion ? [/** @type {string} */ (nx.g)] : nx.items.slice(0, 5)) : ['かな', 'カナ'])}
-  ${nx ? `<button class="btn ac" data-act="lesson" data-id="${nx.id}">Commencer la leçon</button>` : ''}</article>
+  ${
+    nx
+      ? `<article class="hero"><div class="hero-h"><p class="kick">Leçon du jour</p></div>
+  <h1>${nx.t}</h1>
+  ${bigK(nx.notion ? [/** @type {string} */ (nx.g)] : nx.items.slice(0, 5))}
+  <button class="btn ac" data-act="lesson" data-id="${nx.id}">Commencer la leçon</button></article>`
+      : suiteV(nl)
+  }
   <div class="rev"><span class="rev-n">${due}</span><div class="rev-t"><b>${due ? 'kana à réviser' : 'Révisions à jour'}</b><span>${due ? 'Le bon moment pour ta mémoire.' : nextDue()}</span></div>
   ${due ? `<button class="btn gh" data-act="review">Réviser</button>` : nl ? `<button class="btn gh" data-act="practice">Entraînement libre</button>` : ''}</div>
   ${goalV()}
@@ -153,13 +162,6 @@ function pathV() {
   const nx = nextLesson();
   return `<section class="band"><div class="wrap">${UNITS.map(u => unitV(u, nx)).join('')}</div></section>`;
 }
-/** Onglet Entraîner : Rafale, Pinceau, Duels ou Particules (choix dans `ui.train`, non sauvegardé). */
-function trainV() {
-  const t = ui.train;
-  return `<section class="band"><div class="wrap launch-pad"><nav class="seg" aria-label="Modes"><button data-act="page" data-id="rush" aria-pressed="${t === 'rush'}">Rafale</button><button data-act="page" data-id="brush" aria-pressed="${t === 'brush'}">Pinceau</button><button data-act="page" data-id="duel" aria-pressed="${t === 'duel'}">Duels</button><button data-act="page" data-id="part" aria-pressed="${t === 'part'}">${TP.mode}</button></nav>
-  ${t === 'brush' ? brushSetupV() : t === 'duel' ? duelSetupV() : t === 'part' ? partSetupV() : rushSetupV()}</div></section>`;
-}
-
 const XS = [0, 52, 72, 52, 0, -52, -72, -52];
 function unitV(u, nx) {
   const d = u.lessons.filter(l => S.done[l.id]).length,
@@ -408,6 +410,10 @@ function quizV() {
             ? `<span lang="ja">${it.c}</span> = ${it.r}`
             : '';
   const draw = Q.type === 'draw';
+  const reperage = ui.ses.kind === 'depart'; // vérification du point de départ : enchaîne seule, sans correction
+  if (reperage)
+    return `<div class="qtop">${quitBtn()}<div class="bar"><i style="width:${pct}%"></i></div>${muteBtn()}</div>
+  <div class="qz"><p class="qcap" role="heading" aria-level="1"><span class="ask">${ask}</span></p><div class="prompt">${pr}</div>${body}<p class="nspa"><button class="link" data-act="opt" data-i="-1" ${A ? 'disabled' : ''}>${DEP.nspa}</button></p></div>`;
   const fb = A
     ? `<div class="fb ${A.ok ? 'ok' : 'bad'}${draw ? ' draw' : ''}"><div class="fb-in"><div class="fb-m"><div class="msg" id="fbm"><b>${A.msg}</b>${note ? `<span class="note">${note}</span>` : ''}${draw && !A.ok && !A.self ? `<button class="link qself" data-act="qself">J’avais juste</button>` : ''}</div></div><button class="btn ${A.ok ? 'ac' : 'gh'}" data-act="next" id="nb" aria-describedby="fbm">Continuer</button></div></div>`
     : '';
@@ -528,6 +534,7 @@ function setV() {
   <label class="tg"><span>Sons du jeu<small>Petits sons de bonne réponse, d’erreur, de série et de fin de leçon.</small></span><input type="checkbox" data-act="tog" data-k="snd" ${S.snd !== false ? 'checked' : ''}></label>
   </div>
   ${appareilV()}
+  <section class="scard"><h2>${DEP.reglage}</h2><p class="mut" style="margin:0">${DEP.reglageAide}</p><button class="btn gh" data-act="refaire">${DEP.refaire}</button></section>
   ${acc ? `<section class="scard">${acc}</section>` : ''}
   <section class="scard"><h2>Sauvegarde</h2><p style="margin:0;font-weight:500" data-cloud>${cloudText()}</p><p class="mut" style="margin:0">Code de secours : copie-le pour garder ta progression à l’abri ou la retrouver sur un autre appareil. Importer un code n’efface rien : il complète ta progression.</p>
   <textarea id="exp" readonly rows="3" aria-label="Code de secours">${esc(JSON.stringify(S))}</textarea><div class="acts" style="justify-content:flex-start;margin:0"><button class="btn gh" data-act="copy">Copier le code</button>${natif ? `<button class="btn gh" data-act="partager">${TN.partager}</button>` : ''}</div>

@@ -23,10 +23,7 @@ test('sans compte : aucune requête hors du site, bibliothèque de connexion pas
 }) => {
   const vus = ecoute(hanko.page);
   const page = (await hanko.open({ state: { ...REAL, unlock: true }, hook: false })).page;
-  for (const t of ['path', 'sheet', 'words', 'mots', 'rush', 'brush', 'duel', 'part'])
-    if (t === 'duel' || t === 'part') await page.locator(`.seg [data-id="${t}"]`).click();
-    else await ouvrir(page, t);
-  await page.locator('.seg [data-id="brush"]').click();
+  for (const t of ['path', 'sheet', 'words', 'mots', 'rush', 'duel', 'brush']) await ouvrir(page, t);
   await page.locator('[data-act="bstart"]').click();
   await page.locator('[data-act="bquit"]').click();
   await ouvrir(page, 'words');
@@ -105,8 +102,7 @@ test('sauvegarde piégée : aucun HTML injecté, le jeu s’ouvre', async ({ han
       },
     })
   ).page;
-  for (const t of ['path', 'sheet', 'words', 'rush', 'brush']) await ouvrir(page, t);
-  await page.locator('.seg [data-id="duel"]').click();
+  for (const t of ['path', 'sheet', 'words', 'rush', 'brush', 'duel']) await ouvrir(page, t);
   await page.locator('header [data-act="settings"]').click();
   expect(await page.evaluate(() => window.__pirate)).toBeUndefined();
   await expect(page.locator('img')).toHaveCount(0);

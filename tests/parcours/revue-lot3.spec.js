@@ -29,43 +29,26 @@ const boite = loc =>
     const r = e.getBoundingClientRect();
     return { top: r.top, bottom: r.bottom, left: r.left, width: r.width };
   });
-const MODES = [
+for (const [id, act] of [
   ['rush', 'rstart'],
   ['brush', 'bstart'],
   ['duel', 'dstart'],
-  ['part', 'pstart'],
-];
-async function mode(page, id) {
-  await ouvrir(page, 'train');
-  await page.locator(`[data-act="page"][data-id="${id}"]`).first().click();
-}
-
-for (const [id, act] of MODES)
-  test(`${id} : le bouton de lancement est à l’écran au-dessus des onglets, sans cacher la dernière option`, async ({
-    hanko,
-  }) => {
+])
+  test(`${id} : aucun réglage n’est caché, le bouton de lancement les suit`, async ({ hanko }) => {
     const page = (await hanko.open({ state: REAL })).page;
-    await mode(page, id);
+    await ouvrir(page, id);
+    const carte = page.locator('.ent', { has: page.locator('.ent-p') });
+    const tete = await boite(page.locator('.top'));
+    expect((await boite(carte)).top).toBeGreaterThanOrEqual(tete.bottom - 1); // la carte remonte sous l'en-tête
     const btn = page.locator(`[data-act="${act}"]`);
-    let b = await boite(btn);
-    const onglets = await boite(page.locator('.tabbar'));
-    expect(b.width).toBe(390 - 32); // toute la largeur, 16 px de marge
-    expect(b.top).toBeGreaterThanOrEqual(0);
-    expect(b.bottom).toBeLessThanOrEqual(onglets.top);
-    await page.evaluate(() => window.scrollTo(0, document.scrollingElement.scrollHeight));
-    b = await boite(btn);
-    const dernier = await boite(page.locator('.tabv button:not(.launch)').last());
+    await btn.scrollIntoViewIfNeeded();
+    const b = await boite(btn),
+      dernier = await boite(carte.locator('.chips button, .seg button').last());
     expect(dernier.bottom).toBeLessThanOrEqual(b.top);
+    await page.evaluate(() => window.scrollTo(0, document.scrollingElement.scrollHeight));
+    const onglets = await boite(page.locator('.tabbar'));
+    expect((await boite(page.locator('.ent').last())).bottom).toBeLessThanOrEqual(onglets.top);
   });
-
-test('sur grand écran, le bouton de lancement reste centré et ne dépasse pas 560 px', async ({ hanko }) => {
-  const page = (await hanko.open({ state: REAL })).page;
-  await page.setViewportSize({ width: 1200, height: 800 });
-  await mode(page, 'rush');
-  const b = await boite(page.locator('[data-act="rstart"]'));
-  expect(b.width).toBe(560);
-  expect(Math.abs(b.left + b.width / 2 - 600)).toBeLessThanOrEqual(2);
-});
 
 test('fiche de leçon : Suivant est à l’écran sans défilement', async ({ hanko }) => {
   const page = (await hanko.open({ state: REAL })).page;

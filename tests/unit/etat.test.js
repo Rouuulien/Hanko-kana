@@ -50,6 +50,7 @@ test('clé de stockage et valeurs par défaut figées', () => {
     'earMix',
     'scenes',
     'dial',
+    'depart',
   ]);
   assert.equal(fresh().goal, null, 'objectif du jour jamais choisi');
   assert.deepEqual([fresh().days, fresh().stamps], [{}, {}]);

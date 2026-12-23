@@ -8,8 +8,9 @@ const synced = hanko => hanko.page.waitForFunction(() => __hanko.cloud.st === 'o
 
 test.describe('Supabase', () => {
   test('nouvel appareil connecté : la progression en ligne est récupérée', async ({ hanko }) => {
-    const page = (await hanko.open({ supabase: { session: SESSION, remote: REAL } })).page;
+    const page = (await hanko.open({ neuf: true, supabase: { session: SESSION, remote: REAL } })).page;
     await synced(hanko);
+    await expect(page.locator('.hero')).toBeVisible(); // pas « Par où commencer ? » : la progression est retrouvée
     expect(sortKeys(await hanko.run(H => H.S))).toEqual(
       sortKeys({
         ...REAL,
@@ -23,6 +24,7 @@ test.describe('Supabase', () => {
         earMix: {},
         scenes: {},
         dial: {},
+        depart: '',
       }),
     );
     expect(sortKeys(await hanko.stored())).toEqual(
@@ -38,6 +40,7 @@ test.describe('Supabase', () => {
         earMix: {},
         scenes: {},
         dial: {},
+        depart: '',
       }),
     );
     await page.locator('header [data-act="settings"]').click();
@@ -198,7 +201,7 @@ test.describe('Supabase', () => {
     await page.locator('[data-act="delacc"]').click();
     await expect(page.locator('.amsg')).toHaveText('Ton compte et ta progression en ligne ont été supprimés.');
     await page.locator('.set [data-act="home"]').click(); // Retour mène à l'Accueil, comme après « Effacer »
-    await expect(page.locator('.tabbar [aria-current="page"]')).toHaveAttribute('data-id', 'home');
+    await expect(page.locator('.dep h1')).toHaveText('Par où commencer ?');
     const f = await hanko.fake();
     expect(f.calls).toEqual(expect.arrayContaining(['rpc:delete_user', 'signOut:local']));
     expect(f.rows['joueur-1']).toBeUndefined();
@@ -208,8 +211,9 @@ test.describe('Supabase', () => {
 
 test.describe('compte Claude (version claude.ai)', () => {
   test('progression en ligne récupérée, puis enregistrée au format attendu', async ({ hanko }) => {
-    const page = (await hanko.open({ claude: { remote: REAL } })).page;
+    const page = (await hanko.open({ neuf: true, claude: { remote: REAL } })).page;
     await synced(hanko);
+    await expect(page.locator('.hero')).toBeVisible();
     expect(sortKeys(await hanko.run(H => H.S))).toEqual(
       sortKeys({
         ...REAL,
@@ -223,6 +227,7 @@ test.describe('compte Claude (version claude.ai)', () => {
         earMix: {},
         scenes: {},
         dial: {},
+        depart: '',
       }),
     );
     await page.locator('header [data-act="settings"]').click();

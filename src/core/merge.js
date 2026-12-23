@@ -72,6 +72,7 @@ function merge(a, b) {
   for (const [k, v] of Object.entries(n.best || {})) {
     if (beats(k, v, r.best[k])) r.best[k] = v;
   }
+  r.depart = n.depart || o.depart || ''; // choisi une fois, sur n'importe quel appareil
   // confusions : union ; paire connue des deux côtés → l'entrée la plus récente (une paire sortie reste à n = 0)
   r.mix = {};
   for (const m of [o.mix, n.mix])

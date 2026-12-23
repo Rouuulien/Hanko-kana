@@ -5,6 +5,7 @@ import { appris } from '../core/srs.js';
 import { wordTokens } from '../core/romaji.js';
 import { S } from '../core/state.js';
 import { ITEMS } from '../data/kana.js';
+import { TR } from '../data/entrainer.js';
 import { WORDS } from '../data/words.js';
 import { addXp } from './quiz.js';
 import { save } from '../sync/cloud.js';
@@ -28,14 +29,27 @@ const fmtT = ms => {
   return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
 };
 /* état de l’interface : voir src/ui/app-state.js */
+/** Nombre de cartes qu'il faut pour une partie. */
+const MIN = 5;
+/** Ligne de Rafale dans Entraîner : jouable avec ces réglages, ou avec d'autres, et le rappel des réglages. */
+function rushEtat() {
+  const n = rushPool(S.rsc, S.rct).length;
+  return {
+    ok: n >= MIN,
+    ouvert: rushPool('b', 'kana').length >= MIN,
+    texte: TR.resume.rush(n, S.rct === 'words' ? 'mots' : 'kana', S.rsc, S.rfmt === 'time' ? +S.rdu : null),
+  };
+}
+/** Réglages de Rafale. « Durée » réunit le format et la durée (S.rfmt, S.rdu) : tout le paquet, ou un temps. */
 function rushSetupV() {
   const pool = rushPool(S.rsc, S.rct),
     b = S.best[rkey()],
     deck = S.rfmt !== 'time',
-    kind = S.rct === 'words' ? 'mots' : 'kana';
+    kind = S.rct === 'words' ? 'mots' : 'kana',
+    choisi = { rduree: deck ? 'deck' : S.rdu, rsc: S.rsc, rct: S.rct };
   const grp = (lab, k, opts) =>
-    `<div class="og"><span>${lab}</span><div class="chips">${opts.map(([v, t]) => `<button data-act="rset" data-k="${k}" data-v="${v}" aria-pressed="${String(S[k] || 'deck') === String(v)}">${t}</button>`).join('')}</div></div>`;
-  const ok = pool.length >= 5;
+    `<div class="og"><span>${lab}</span><div class="chips">${opts.map(([v, t]) => `<button data-act="rset" data-k="${k}" data-v="${v}" aria-pressed="${String(choisi[k]) === String(v)}">${t}</button>`).join('')}</div></div>`;
+  const ok = pool.length >= MIN;
   const talk = !ok
     ? `Il faut au moins 5 ${S.rct === 'words' ? 'mots lisibles' : 'kana appris'} dans cette sélection. Fais encore une leçon et reviens !`
     : deck
@@ -47,9 +61,11 @@ function rushSetupV() {
       ? `Ton record : <b>${fmtT(b.ms)}</b> pour ${b.n} cartes, ${b.acc} % de précision`
       : `Ton record : <b>${b.kpm} kana/min</b>, ${b.acc} % de précision`;
   return `<div class="rset"><p class="lead">${talk}</p>
-  ${grp('Format', 'rfmt', [
-    ['deck', 'Paquet complet'],
-    ['time', 'Contre la montre'],
+  ${grp('Durée', 'rduree', [
+    ['deck', 'Tout le paquet'],
+    [30, '30 s'],
+    [60, '1 min'],
+    [120, '2 min'],
   ])}${grp('Écriture', 'rsc', [
     ['h', 'Hiragana'],
     ['k', 'Katakana'],
@@ -57,16 +73,8 @@ function rushSetupV() {
   ])}${grp('Contenu', 'rct', [
     ['kana', 'Kana seuls'],
     ['words', 'Mots'],
-  ])}${
-    deck
-      ? ''
-      : grp('Durée', 'rdu', [
-          [30, '30 s'],
-          [60, '1 min'],
-          [120, '2 min'],
-        ])
-  }
-  <p class="rbest">${best}</p><button class="btn ac launch" data-act="rstart" ${ok ? '' : 'disabled'}>Lancer la rafale</button></div>`;
+  ])}
+  <p class="rbest">${best}</p><button class="btn ac" data-act="rstart" ${ok ? '' : 'disabled'}>Lancer la rafale</button></div>`;
 }
 function rFill() {
   while (ui.rs.q.length < ui.rs.u + 10) {
@@ -80,7 +88,7 @@ function rFill() {
 }
 function startRush() {
   const pool = rushPool(S.rsc, S.rct);
-  if (pool.length < 5) return;
+  if (pool.length < MIN) return;
   const fmt = S.rfmt === 'time' ? 'time' : 'deck';
   ui.rs = {
     fmt,
@@ -296,4 +304,4 @@ function rushResV() {
   <div class="gacts"><button class="btn ac" data-act="rstart">Rejouer</button><button class="btn gh" data-act="home">Retour</button></div></div>`;
 }
 
-export { fmtT, rushSetupV, startRush, stopRush, rPaint, rKey, rushV, rushResV };
+export { fmtT, rushEtat, rushSetupV, startRush, stopRush, rPaint, rKey, rushV, rushResV };

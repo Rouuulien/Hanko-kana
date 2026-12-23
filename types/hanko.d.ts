@@ -73,6 +73,8 @@ export interface State {
   earMix: Record<string, Mix>;
   scenes: Record<string, { n: number; at: number }>;
   dial: Record<string, { n: number; at: number }>;
+  /** Point de départ choisi à la première ouverture : '' (pas encore), 'zero', 'h' ou 'hk' (src/core/depart.js). */
+  depart: string;
   /** Horodatage de la dernière sauvegarde (absent sur un appareil qui n'a jamais rien enregistré). */
   at?: number;
   /** Champs d'une version plus récente du jeu : conservés tels quels. */

@@ -1,7 +1,7 @@
 // Particules (docs/superpowers/specs/2026-12-06-particules-design.md) : l'unité « Les particules » du Parcours
 // (fiches, phrases à trou, lectures de は) et le mode « Particules » d'Entraîner.
 import { test, expect } from '../helpers/hanko.js';
-import { ouvrir } from './_commun.js';
+import { lancer, ouvrir } from './_commun.js';
 
 test.use({ viewport: { width: 390, height: 844 } });
 
@@ -103,31 +103,18 @@ test('quiz de la leçon : phrases à trou avec traduction, correction expliquée
   expect(await hanko.run(H => H.S.done['p-wa-ga'])).toBe(true);
 });
 
-/** Ouvre le mode Particules de l'onglet Entraîner. */
-async function modeParticules(page) {
+test('Entraîner, Particules : désactivé sans leçon de particules faite, avec ce qui l’ouvre', async ({ hanko }) => {
+  const page = (await hanko.open()).page;
   await ouvrir(page, 'train');
-  await page.locator('[data-act="page"][data-id="part"]').first().click();
-}
-
-test('Entraîner, Particules : désactivé sans leçon de particules faite, avec la phrase qui explique', async ({
-  hanko,
-}) => {
-  const page = (await hanko.open({ state: { learned: {}, goal: 0 } })).page;
-  await modeParticules(page);
-  await expect(page.locator('.seg [data-id="part"]')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('[data-act="pstart"]')).toBeDisabled();
-  await expect(page.locator('.rset')).toContainText(
-    'Termine la première leçon de l’unité Les particules pour t’entraîner.',
-  );
+  await expect(page.locator('.ent-go[data-id="part"]')).toBeDisabled();
+  await expect(page.locator('.ent-go[data-id="part"]')).toContainText('S’ouvre avec leur première leçon');
 });
 
 test('Entraîner, Particules : douze questions sur は et が, une erreur pèse sur la phrase, les ratées aux résultats', async ({
   hanko,
 }) => {
   const page = (await hanko.open({ state: { learned: {}, done: { 'p-wa-ga': true }, goal: 0 } })).page;
-  await modeParticules(page);
-  await expect(page.locator('.rset')).toContainText('は, が');
-  await page.locator('[data-act="pstart"]').click();
+  await lancer(page, 'part');
   const q = await hanko.run(H =>
     H.ses.queue.map(x => ({ type: x.type, p: x.type === 'part' ? H.PHRASE[x.c].p : null, n: x.o.length })),
   );

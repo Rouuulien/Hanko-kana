@@ -16,7 +16,7 @@ async function pas(hanko, t0, n, gestes = () => false) {
 const aujourdhui = hanko => hanko.run(H => H.S.days[H.ld()] || 0);
 
 async function ouvre(hanko) {
-  await hanko.open({ state: { ...JSON.parse('{}'), learned: {}, goal: 10 } });
+  await hanko.open({ state: { learned: {}, depart: 'zero', goal: 10 } });
   await hanko.run(H => H.actif.stop()); // pas de minuterie réelle pendant le test
 }
 
@@ -84,7 +84,7 @@ test('« Pas d’objectif » : la carte disparaît', async ({ hanko }) => {
 });
 
 test('Réglages : choix marqué, Aucun, Autre avec un nombre de minutes', async ({ hanko }) => {
-  const page = (await hanko.open({ state: { learned: {}, goal: 10 } })).page;
+  const page = (await hanko.open({ state: { learned: {}, depart: 'zero', goal: 10 } })).page;
   await page.locator('[data-act="settings"]').first().click();
   const sec = page.locator('.scard', { has: page.getByRole('heading', { name: 'Objectif du jour' }) });
   await expect(sec.getByRole('button', { name: '10 min' })).toHaveAttribute('aria-pressed', 'true');
@@ -98,7 +98,7 @@ test('Réglages : choix marqué, Aucun, Autre avec un nombre de minutes', async 
 });
 
 test('en cours, puis atteint : anneau, sceau et semaine', async ({ hanko }) => {
-  const page = (await hanko.open({ state: { learned: {}, goal: 10 } })).page;
+  const page = (await hanko.open({ state: { learned: {}, depart: 'zero', goal: 10 } })).page;
   await hanko.run(H => {
     H.S.days[H.ld()] = 360;
     H.render();
@@ -126,7 +126,7 @@ test('en cours, puis atteint : anneau, sceau et semaine', async ({ hanko }) => {
 test('objectif atteint pendant un exercice : le sceau est pressé au retour à l’Accueil, une fois', async ({
   hanko,
 }) => {
-  const page = (await hanko.open({ state: { learned: {}, goal: 1 } })).page;
+  const page = (await hanko.open({ state: { learned: {}, depart: 'zero', goal: 1 } })).page;
   await hanko.run(H => H.actif.stop());
   await page.locator('.hero [data-act="lesson"]').click();
   await geste(page);

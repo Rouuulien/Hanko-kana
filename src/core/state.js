@@ -41,6 +41,7 @@ const fresh = () => ({
   earMix: {}, // confusions à l'oreille (kana qui sonnent proche, paires de mots) : comme mix (src/core/ecoute.js)
   scenes: {}, // scènes de dialogue finies : { n, at } par scène (src/core/dialogues.js)
   dial: {}, // poids des répliques de dialogue ratées : { n, at } par réplique, comme part (src/core/dialogues.js)
+  depart: '', // point de départ choisi à la première ouverture : '' (pas encore), 'zero', 'h' ou 'hk' (src/core/depart.js)
 });
 /** La progression du joueur (objet unique). @type {State} */
 const S = fresh();
@@ -67,7 +68,7 @@ const OBJECT_FIELDS = [
 ];
 /** Champs simples de S et leur type : une valeur d'un autre type est retirée (valeur par défaut au chargement). */
 const NOMBRES = ['xp', 'streak', 'todayXp', 'rdu', 'bn', 'bl', 'at', 'goal'];
-const TEXTES = ['last', 'today', 'tab', 'page', 'rsc', 'rct', 'rfmt', 'bsc'];
+const TEXTES = ['last', 'today', 'tab', 'page', 'rsc', 'rct', 'rfmt', 'bsc', 'depart'];
 const OPTIONS = ['unlock', 'ear', 'snd', 'draw', 'romaji'];
 /** Nombre lisible (ou écrit en chiffres dans du texte), sinon null. @param {unknown} v @returns {number | null} */
 const nombre = v => {

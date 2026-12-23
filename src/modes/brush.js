@@ -2,6 +2,7 @@
 import { beats } from '../core/records.js';
 import { appris } from '../core/srs.js';
 import { S } from '../core/state.js';
+import { TR } from '../data/entrainer.js';
 import { ITEMS, lineCue } from '../data/kana.js';
 import { judgeDraw } from '../draw/recognize.js';
 import { KS, canDraw } from '../draw/strokes.js';
@@ -28,6 +29,18 @@ const LVL = {
   2: ['Guidé', 'Seul le point de départ numéroté du prochain trait est affiché.'],
   3: ['Libre', 'Aucune aide, comme à l’examen. Le bouton Indice reste là en cas de besoin.'],
 };
+/** Nombre de kana qu'il faut pour une partie. */
+const MIN = 3;
+/** Ligne du Pinceau dans Entraîner : jouable avec ces réglages, ou avec d'autres, et le rappel des réglages. */
+function brushEtat() {
+  const n = brushPool(S.bsc || 'h').length;
+  return {
+    ok: n >= MIN,
+    ouvert: appris().filter(canDraw).length >= MIN,
+    attente: KS ? '' : TR.attente,
+    texte: TR.resume.brush(Math.min(brushCount() || n, n), LVL[S.bl || 2][0]),
+  };
+}
 function brushSetupV() {
   if (!KS)
     return `<div class="rset"><p class="lead">Préparation des pinceaux… (il faut une connexion la première fois)</p></div>`;
@@ -37,7 +50,7 @@ function brushSetupV() {
     b = S.best[bkey()];
   const grp = (lab, k, opts, def) =>
     `<div class="og"><span>${lab}</span><div class="chips">${opts.map(([v, t]) => `<button data-act="rset" data-k="${k}" data-v="${v}" aria-pressed="${String(S[k] ?? def) === String(v)}">${t}</button>`).join('')}</div></div>`;
-  const ok = pool.length >= 3;
+  const ok = pool.length >= MIN;
   return `<div class="rset"><p class="lead">${ok ? `Écoute le son, puis dessine le kana au doigt : <b>${size} kana</b> parmi ceux que tu as appris. Commence en Calque, puis passe en Guidé et en Libre. L’ordre des traits compte.` : 'Il faut au moins 3 kana appris dans cette écriture. Fais une leçon et reviens !'}</p>
   ${grp(
     'Niveau',
@@ -68,11 +81,11 @@ function brushSetupV() {
     10,
   )}
   <p class="rbest">${b ? `Ton record : <b>${fmtT(b.ms)}</b> pour ${b.n} kana, ${b.acc} % justes du premier coup` : 'Pas encore de record pour ces réglages.'}</p>
-  <button class="btn ac launch" data-act="bstart" ${ok ? '' : 'disabled'}>Prendre le pinceau</button></div>`;
+  <button class="btn ac" data-act="bstart" ${ok ? '' : 'disabled'}>Prendre le pinceau</button></div>`;
 }
 function startBrush() {
   const pool = brushPool(S.bsc || 'h');
-  if (pool.length < 3) return;
+  if (pool.length < MIN) return;
   const n = brushCount();
   ui.bs = {
     q: shuffle(pool).slice(0, n || pool.length),
@@ -201,4 +214,4 @@ function brushResV() {
   <div class="gacts"><button class="btn ac" data-act="bstart">Rejouer</button><button class="btn gh" data-act="home">Retour</button></div></div>`;
 }
 
-export { brushSetupV, startBrush, stopBrush, bClock, brushV, bCheck, bNext, brushResV };
+export { brushEtat, brushSetupV, startBrush, stopBrush, bClock, brushV, bCheck, bNext, brushResV };

@@ -115,13 +115,13 @@ test('mise à jour : la nouvelle page n’est jamais servie avec d’anciens mod
   await serve(request, 'maj', info.outputPath('b')); // déploiement de B
   await page.reload();
   await expect(page).toHaveTitle('Hanko B');
-  await expect(page.locator('.hero h1')).toHaveText('Voyelles');
+  await expect(page.locator('.dep h1')).toHaveText('Par où commencer ?');
   await expect.poll(() => versionActive(page), { timeout: 10000 }).toBe(caches_(B)); // l'ancien cache est supprimé
 
   await context.setOffline(true);
   await page.reload();
   await expect(page).toHaveTitle('Hanko B');
-  await expect(page.locator('.hero h1')).toHaveText('Voyelles');
+  await expect(page.locator('.dep h1')).toHaveText('Par où commencer ?');
   await context.setOffline(false);
   expect(errors).toEqual([]);
 });
@@ -174,7 +174,7 @@ test('réseau présent mais muet (métro) : le jeu s’ouvre depuis le cache au 
   await request.get('/__majmuet?key=muet'); // le serveur accepte les demandes et ne répond plus
   const t = Date.now();
   await page.reload({ waitUntil: 'commit' });
-  await expect(page.locator('.hero')).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('.dep')).toBeVisible({ timeout: 15000 });
   expect(Date.now() - t).toBeLessThan(12000); // une seule attente pour toute la page, pas une par fichier
   await request.get('/__majmuet?key=muet&fin=1');
 });

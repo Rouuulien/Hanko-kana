@@ -267,6 +267,7 @@ function settle(ok, extra) {
 }
 function answer(i) {
   if (ui.ses.ans) return;
+  if (ui.ses.repondre) return ui.ses.repondre(i); // vérification du point de départ (src/modes/depart.js)
   const Q = cur();
   if (['dline', 'dkey', 'dfill'].includes(Q.type)) return; // réplique qui arrive, phrase clé, tuiles : pas de choix
   const bon =
@@ -303,7 +304,7 @@ function answerTyped(v) {
   settle(n === it.r || it.al.includes(n), { v });
 }
 function next() {
-  if (!ui.ses || !ui.ses.ans) return;
+  if (!ui.ses || !ui.ses.ans || ui.ses.repondre) return; // la vérification du point de départ enchaîne seule
   commitGrade();
   ui.ses.ans = null;
   if (ui.ses.tuiles) ui.ses.tuiles = [];
