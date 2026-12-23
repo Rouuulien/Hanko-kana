@@ -251,6 +251,9 @@ button {
   -webkit-user-select: text;
   user-select: text;
 }
+.doigt :focus-visible {
+  outline: none;
+}
 /* titre annoncé à l'ouverture d'un écran (src/ui/render.js) : repère de lecture, pas un bouton */
 [tabindex='-1']:focus {
   outline: none;

@@ -112,3 +112,25 @@ test('320 px : le chrono de Rafale et du Pinceau tient en entier, le mode choisi
     .evaluate(e => [e.getBoundingClientRect(), e.parentElement.getBoundingClientRect()].map(b => b.right));
   expect(r[0]).toBeLessThanOrEqual(r[1]);
 });
+
+test('au doigt, pas d’anneau de focus sur un bouton que l’appli rend actif ; au clavier, il reste', async ({
+  hanko,
+}) => {
+  const page = (await hanko.open({ state: REAL })).page;
+  await ouvrir(page, 'sheet');
+  const doigt = () =>
+    page.evaluate(() =>
+      document.body.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch', bubbles: true })),
+    );
+  const anneau = () => page.locator('.kc .x').evaluate(e => getComputedStyle(e).outlineStyle);
+  // l'appli rend la croix active après l'ouverture ; Chromium n'affiche l'anneau qu'après une touche du clavier
+  await page.keyboard.press('Shift');
+  await doigt();
+  await hanko.run(H => H.openCard('あ'));
+  await expect(page.locator('.kc .x')).toBeFocused();
+  expect(await anneau()).toBe('none');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Shift+Tab');
+  await expect(page.locator('.kc .x')).toBeFocused();
+  expect(await anneau()).toBe('solid');
+});

@@ -106,9 +106,9 @@ final class CapturesUITests: XCTestCase {
         return ["\"\(echappe)\"", "<string>\(xml)</string>"]
     }
 
-    // MARK: - Tests
+    // MARK: - Tests (dans l'ordre alphabétique : le premier part d'une appli neuve)
 
-    func testPremierLancementEtProgressionGardee() {
+    func test1PremierLancementEtProgressionGardee() {
         var debut = Date()
         app.launch()
         _ = attendre("Commencer la leçon")
@@ -129,7 +129,7 @@ final class CapturesUITests: XCTestCase {
         XCTAssertFalse(element("Un objectif pour chaque jour").exists, "l'objectif choisi a été oublié")
     }
 
-    func testRappelQuotidien() {
+    func test2RappelQuotidien() {
         app.launch()
         toucher("Réglages")
         let rappel = attendre("Rappel quotidien")
@@ -144,7 +144,7 @@ final class CapturesUITests: XCTestCase {
         capture("rappel")
     }
 
-    func testCapturesAppStore() throws {
+    func test3CapturesAppStore() throws {
         continueAfterFailure = true // une étape ratée n'empêche pas les captures suivantes
         let etat = try progression()
         for a in arguments(etat) {
@@ -168,7 +168,7 @@ final class CapturesUITests: XCTestCase {
         capture("6-tableau")
 
         onglet("Entraîner")
-        onglet("Pinceau")
+        toucher("Pinceau")
         toucher("Prendre le pinceau")
         _ = attendre("Indice")
         let zone = attendre("Zone de dessin")
