@@ -304,7 +304,7 @@ function answerTyped(v) {
   settle(n === it.r || it.al.includes(n), { v });
 }
 function next() {
-  if (!ui.ses || !ui.ses.ans) return;
+  if (!ui.ses || !ui.ses.ans || ui.ses.repondre) return; // la vérification du point de départ enchaîne seule
   commitGrade();
   ui.ses.ans = null;
   if (ui.ses.tuiles) ui.ses.tuiles = [];

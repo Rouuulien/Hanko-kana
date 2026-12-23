@@ -13,7 +13,7 @@ async function verifie(hanko, rates = []) {
     if (!rates.includes(Q.l)) await page.locator(`.opt[data-i="${Q.o.indexOf(Q.c)}"]`).click();
     else if (Q.type === 'k2r') await page.locator('.nspa button').click();
     else await page.locator(`.opt[data-i="${Q.o.findIndex(x => x !== Q.c)}"]`).click();
-    await expect.poll(() => hanko.run(H => (H.ses ? H.ses.i : -1))).not.toBe(i);
+    await expect.poll(() => hanko.run(H => (H.ses ? H.ses.i : -1)), { intervals: [50] }).not.toBe(i);
   }
 }
 
@@ -126,6 +126,7 @@ test('déjà une progression ailleurs : les Réglages, puis l’import remplace 
 test('Réglages, « Vérifier ce que je connais » : ajoute sans rien retirer ; « Ne rien changer » n’ajoute rien', async ({
   hanko,
 }) => {
+  test.slow(); // deux vérifications complètes
   const avant = { あ: { box: 5, due: T0 + 9e8 }, い: { box: 1, due: T0 - 1, lapse: 5 } };
   const page = (await hanko.open({ state: { learned: avant, done: { 'h-a': true }, xp: 40, streak: 2 } })).page;
   const lance = async () => {
@@ -148,10 +149,12 @@ test('Réglages, « Vérifier ce que je connais » : ajoute sans rien retirer ; 
   expect(S.xp).toBe(40);
 });
 
-test('clavier : les touches 1 à 4 répondent', async ({ hanko }) => {
+test('clavier : les touches 1 à 4 répondent ; Entrée ne saute pas de question', async ({ hanko }) => {
   const page = (await hanko.open({ neuf: true })).page;
   await page.locator('[data-act="depart"][data-v="h"]').click();
   await page.clock.resume();
   await page.keyboard.press('2');
-  await expect.poll(() => hanko.run(H => H.ses.i)).toBe(1);
+  await page.keyboard.press('Enter'); // la suite arrive seule
+  await page.waitForTimeout(1000);
+  expect(await hanko.run(H => H.ses.i)).toBe(1);
 });
