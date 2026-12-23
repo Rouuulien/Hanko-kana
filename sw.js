@@ -1,6 +1,6 @@
 /* Hanko · service worker : l'appli fonctionne hors ligne.
    Fichiers du site (HTML, modules JS, CSS, données) : réseau d'abord, en revalidant le cache HTTP,
-   pour qu'une page à jour ne soit jamais servie avec d'anciens modules ; cache si hors ligne.
+   pour qu'une page à jour ne soit jamais servie avec d'anciens modules ; cache si hors ligne ou réseau muet.
    Le reste (icônes, polices, bibliothèque Supabase) : cache d'abord.
    Les appels à Supabase ne sont jamais mis en cache.
    Deux caches : le code et les données (V), et les fichiers lourds qui changent rarement (A : sons, polices, icônes).
@@ -34,6 +34,24 @@ self.addEventListener('activate', e => {
       .then(() => self.clients.claim()),
   );
 });
+/* Réseau présent mais qui ne répond pas (métro, wifi saturé) : passé PATIENCE, on n'attend plus et tout vient du cache
+   pendant REPOS, pour ne pas attendre de nouveau à chaque fichier de la page. */
+const PATIENCE = 4000,
+  REPOS = 30000;
+let muet = 0;
+/** Le fichier du réseau, en revalidant le cache HTTP ; échoue hors ligne ou si le réseau ne répond pas. */
+const frais = r =>
+  Date.now() < muet
+    ? Promise.reject(new Error('réseau muet'))
+    : new Promise((ok, ko) => {
+        const t = setTimeout(() => {
+          muet = Date.now() + REPOS;
+          ko(new Error('réseau muet'));
+        }, PATIENCE);
+        fetch(r, { cache: 'no-cache' })
+          .then(ok, ko)
+          .finally(() => clearTimeout(t));
+      });
 self.addEventListener('fetch', e => {
   const r = e.request;
   if (r.method !== 'GET') return;
@@ -46,11 +64,13 @@ self.addEventListener('fetch', e => {
     }
     return res;
   };
-  if (r.mode === 'navigate' || (u.origin === location.origin && /\.(html|js|css|json)$/.test(u.pathname))) {
+  const page = r.mode === 'navigate';
+  if (page || (u.origin === location.origin && /\.(html|js|css|json)$/.test(u.pathname))) {
     e.respondWith(
-      fetch(r, { cache: 'no-cache' })
+      frais(r)
         .then(keep)
-        .catch(() => caches.match(r).then(m => m || caches.match('./index.html'))),
+        // hors ligne ou réseau muet : la copie ; à défaut la page du jeu (navigation), ou le réseau, le temps qu'il faut
+        .catch(() => caches.match(r).then(m => m || (page && caches.match('./index.html')) || fetch(r))),
     );
     return;
   }

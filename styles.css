@@ -46,6 +46,8 @@
   --on-ac: #ffffff;
   --sage: #9bae9a;
   --sage-ink: light-dark(#3f5241, #9bae9a);
+  /* leçon faite : en sombre, un mélange plus léger garde le kana à 4,5:1 */
+  --fait: light-dark(color-mix(in srgb, #9bae9a 35%, #fbfcfa), color-mix(in srgb, #9bae9a 15%, #172d2a));
   --gold: #b69a63;
   --gold-ink: light-dark(#735b2f, #c9ae78);
   --ok: light-dark(#3f5241, #9bae9a);
@@ -100,6 +102,64 @@
   --r-l: 20px;
   --r-xl: 24px;
   --shade: light-dark(rgb(16 34 32 / 0.38), rgb(0 0 0 / 0.55)); /* voile derrière la carte d'un kana */
+}
+/* iPhone d'avant iOS 17.5 et navigateurs anciens : light-dark() inconnu, une couleur serait perdue. Mêmes valeurs que
+   ci-dessus, le soir par la préférence de l'appareil (tests/unit/couleurs.test.js vérifie qu'elles se suivent). */
+@supports not (color: light-dark(#000, #fff)) {
+  :root {
+    --bg: #d9e4df;
+    --card: #fbfcfa;
+    --sand: #e7eeea;
+    --ink: #1d2826;
+    --mut: #4f5e5a;
+    --line: #cbd8d2;
+    --ac-ink: #a83a26;
+    --sage-ink: #3f5241;
+    --fait: color-mix(in srgb, #9bae9a 35%, #fbfcfa);
+    --gold-ink: #735b2f;
+    --ok: #3f5241;
+    --ok-line: #5e7360;
+    --bad: #b3261e;
+    --on-bad: #ffffff;
+    --pond-body: #fffdf8;
+    --pond-fin: #fffdf8;
+    --pond-patch: #e0664a;
+    --pond-line: #c9d3cc;
+    --pond-eye: #6f7a74;
+    --pond-shadow: #1d282638;
+    --pond-scale: #28282414;
+    --pond-veil: #d9e4dff2;
+    --logo-plaque: #102220;
+    --shade: rgb(16 34 32 / 0.38);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #102220;
+      --card: #172d2a;
+      --sand: #1f3834;
+      --ink: #e6eeeb;
+      --mut: #9fb4ae;
+      --line: #24403b;
+      --ac-ink: #f08a70;
+      --sage-ink: #9bae9a;
+      --fait: color-mix(in srgb, #9bae9a 15%, #172d2a);
+      --gold-ink: #c9ae78;
+      --ok: #9bae9a;
+      --ok-line: #9bae9a;
+      --bad: #ff8a80;
+      --on-bad: #282824;
+      --pond-body: #e4e1d6;
+      --pond-fin: #cfcbbf;
+      --pond-patch: #d0583d;
+      --pond-line: #8a9a92;
+      --pond-eye: #102220;
+      --pond-shadow: #00000090;
+      --pond-scale: #00000030;
+      --pond-veil: #102220db;
+      --logo-plaque: #172d2a;
+      --shade: rgb(0 0 0 / 0.55);
+    }
+  }
 }
 /* iOS : la taille du texte des Réglages de l'iPhone (17 px à la taille normale, ramenés à 16 par --k). Safari sur
    Mac comprend aussi -apple-system-body (13 px), mais pas -webkit-touch-callout : il garde 16 px. */
@@ -171,6 +231,10 @@ button {
 :focus-visible {
   outline: 3px solid color-mix(in srgb, var(--ac) 60%, transparent);
   outline-offset: 2px;
+}
+/* titre annoncé à l'ouverture d'un écran (src/ui/render.js) : repère de lecture, pas un bouton */
+[tabindex='-1']:focus {
+  outline: none;
 }
 .btn {
   min-height: 52px;
@@ -644,11 +708,7 @@ button {
   transform: rotate(-6deg) scale(1.05);
 }
 .stp.done .sk {
-  /* en sombre, un mélange plus léger garde le kana à 4,5:1 */
-  background: light-dark(
-    color-mix(in srgb, var(--sage) 35%, var(--card)),
-    color-mix(in srgb, var(--sage) 15%, var(--card))
-  );
+  background: var(--fait);
   border-color: var(--sage);
   color: var(--ok);
   box-shadow: 0 4px 0 var(--line);
@@ -2481,7 +2541,7 @@ textarea {
 }
 .rbar {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 190px) minmax(0, 1fr);
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, 190px) minmax(max-content, 1fr);
   align-items: center;
   gap: 14px;
   padding: 6px 16px 12px;

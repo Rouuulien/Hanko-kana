@@ -34,7 +34,7 @@ function scenesV() {
   const ok = ouvertes();
   const cartes = SCENES.map(s => {
     const fait = S.scenes[s.id] && S.scenes[s.id].n > 0 ? TD.faite(S.scenes[s.id].n) : '';
-    return `<button class="sc" data-act="scene" data-id="${s.id}" ${ok ? '' : 'disabled'}>${ICONES[s.icone] || ''}<h3>${s.t}</h3><span class="cle" lang="ja">${s.cle}</span>${fait ? `<span class="fait">${koiSeal(22)}${fait}</span>` : ''}</button>`;
+    return `<button class="sc" data-act="scene" data-id="${s.id}" ${ok ? '' : 'disabled'}>${ICONES[s.icone] || ''}<h3 aria-level="2">${s.t}</h3><span class="cle" lang="ja">${s.cle}</span>${fait ? `<span class="fait">${koiSeal(22)}${fait}</span>` : ''}</button>`;
   }).join('');
   return `<p class="lead">${ok ? TD.lead : TD.ferme}</p><div class="scs">${cartes}</div>`;
 }
@@ -100,7 +100,7 @@ function retour(Q) {
     : Q.type === 'drep'
       ? TD.bonneRep(`<span lang="ja">${bon}</span>`, l.f)
       : TD.bonne(Q.type === 'dfill' ? `<span lang="ja">${bon}</span>` : `«\u00a0${bon}\u00a0»`);
-  return `<div class="fb ${A.ok ? 'ok' : 'bad'}"><div class="fb-in"><div class="fb-m"><div class="msg"><b>${A.msg}</b>${note ? `<span class="note">${note}</span>` : ''}</div></div><button class="btn ${A.ok ? 'ac' : 'gh'}" data-act="next" id="nb">Continuer</button></div></div>`;
+  return `<div class="fb ${A.ok ? 'ok' : 'bad'}"><div class="fb-in"><div class="fb-m"><div class="msg" id="fbm"><b>${A.msg}</b>${note ? `<span class="note">${note}</span>` : ''}</div></div><button class="btn ${A.ok ? 'ac' : 'gh'}" data-act="next" id="nb" aria-describedby="fbm">Continuer</button></div></div>`;
 }
 
 /**
@@ -134,7 +134,7 @@ function sceneQV(Q, top) {
                 : undefined,
           },
         ];
-  const tete = `<div class="shead"><span></span><p class="scap">${SCENE[l.scene].t}</p><button class="oeil" data-act="trad" aria-pressed="${ui.trad}" aria-label="${ui.trad ? TD.masquer : TD.afficher}">${ui.trad ? OEIL : OEIL_OFF}</button></div>`;
+  const tete = `<div class="shead"><span></span><p class="scap" role="heading" aria-level="1">${SCENE[l.scene].t}</p><button class="oeil" data-act="trad" aria-pressed="${ui.trad}" aria-label="${ui.trad ? TD.masquer : TD.afficher}">${ui.trad ? OEIL : OEIL_OFF}</button></div>`;
   return `${top}
   <div class="qz dq${A ? ' ans' : ''}">${tete}<div class="chat">${bulles([...avant, ...courante])}</div>${zone(Q)}${retour(Q)}</div>`;
 }

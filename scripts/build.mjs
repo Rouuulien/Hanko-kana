@@ -15,6 +15,7 @@ export const PUBLISHED = [
   'confidentialite.html',
   'manifest.webmanifest',
   'src',
+  'vendor',
   'data',
   'icons',
   'fonts',

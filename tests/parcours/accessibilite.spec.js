@@ -1,0 +1,114 @@
+// Accessibilité : règles WCAG 2.2 AA d'axe sur chaque écran, retour lu par VoiceOver, repère de lecture après un
+// changement d'écran, petits écrans (320 px : iPhone SE en affichage agrandi).
+import { createRequire } from 'node:module';
+import { test, expect } from '../helpers/hanko.js';
+import { REAL, ouvrir } from './_commun.js';
+
+const AXE = createRequire(import.meta.url).resolve('axe-core/axe.min.js');
+/** Règles non respectées sur l'écran affiché, « règle : premier élément ». */
+async function fautes(page) {
+  if (!(await page.evaluate(() => !!window.axe))) await page.addScriptTag({ path: AXE });
+  // les animations d'entrée sont finies : une opacité en cours fausserait les contrastes
+  await page.evaluate(() => Promise.all(document.getAnimations().map(a => a.finished.catch(() => {}))));
+  return page.evaluate(async () => {
+    const r = await window.axe.run(document, {
+      resultTypes: ['violations'],
+      runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'],
+    });
+    return r.violations.map(v => `${v.id} : ${v.nodes[0].target}`);
+  });
+}
+const TOUT = { ...REAL, unlock: true };
+
+test('aucune faute d’accessibilité sur les écrans du jeu', async ({ hanko }) => {
+  await hanko.page.emulateMedia({ reducedMotion: 'reduce' });
+  await hanko.page.setViewportSize({ width: 390, height: 844 });
+  const page = (await hanko.open({ state: TOUT })).page;
+  const vu = {};
+  const note = async nom => (vu[nom] = await fautes(page));
+  await note('accueil');
+  for (const t of ['path', 'sheet', 'words', 'mots', 'rush', 'brush']) {
+    await ouvrir(page, t);
+    await note(t);
+  }
+  for (const m of ['duel', 'part']) {
+    await page.locator(`.seg [data-id="${m}"]`).click();
+    await note(m);
+  }
+  await page.locator('header [data-act="settings"]').click();
+  await note('réglages');
+  await page.locator('.set [data-act="home"]').click();
+  await ouvrir(page, 'home');
+  await page.locator('.hero [data-act="lesson"]').click();
+  await note('fiche');
+  await page.locator('[data-act="go"]').first().click();
+  await note('quiz');
+  await page.locator('.opt').first().click();
+  await note('réponse');
+  await page.locator('[data-act="quit"]').click();
+  await ouvrir(page, 'words');
+  await page.locator('[data-act="wface"][data-v="scenes"]').click();
+  await page.locator('[data-act="scene"]').first().click();
+  await note('scène');
+  await page.locator('[data-act="quit"]').click();
+  await ouvrir(page, 'rush');
+  await page.locator('[data-act="rstart"]').click();
+  await note('rafale');
+  await page.locator('[data-act="rquit"]').click();
+  await ouvrir(page, 'brush');
+  await page.locator('[data-act="bstart"]').click();
+  await note('pinceau');
+  expect(Object.fromEntries(Object.entries(vu).filter(([, f]) => f.length))).toEqual({});
+});
+
+test('après une réponse, le bouton Continuer annonce le résultat', async ({ hanko }) => {
+  const page = (await hanko.open({ state: REAL })).page;
+  await page.locator('.hero [data-act="lesson"]').click();
+  await page.locator('[data-act="go"]').first().click();
+  const faux = await hanko.run(H => H.ses.queue[0].o.findIndex(c => c !== H.ses.queue[0].c));
+  await page.locator(`.opt[data-i="${faux}"]`).click();
+  await expect(page.locator('#nb')).toBeFocused();
+  await expect(page.locator('#nb')).toHaveAccessibleDescription(/Pas tout à fait\..*Réponse/);
+});
+
+test('un nouvel écran est annoncé par son titre ; un simple réaffichage garde le bouton touché', async ({ hanko }) => {
+  const page = (await hanko.open({ state: REAL })).page;
+  const actif = () =>
+    page.evaluate(() => {
+      const e = document.activeElement;
+      return e.dataset.v || e.dataset.id || e.textContent.trim();
+    });
+  expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true); // rien au démarrage
+  await page.locator('header [data-act="settings"]').click();
+  expect(await actif()).toBe('Réglages');
+  await page.locator('.set [data-act="home"]').click();
+  await ouvrir(page, 'rush');
+  await page.locator('[data-k="rsc"][data-v="k"]').click(); // réglage : même écran, réaffiché
+  expect(await actif()).toBe('k');
+  await ouvrir(page, 'sheet');
+  expect(await actif()).toBe('Tableau');
+});
+
+test('320 px : le chrono de Rafale et du Pinceau tient en entier, le mode choisi reste visible', async ({ hanko }) => {
+  await hanko.page.setViewportSize({ width: 320, height: 568 });
+  const page = (await hanko.open({ state: REAL })).page;
+  for (const [mode, go, sel, quitte] of [
+    ['rush', 'rstart', '#rt', 'rquit'],
+    ['brush', 'bstart', '#bt', 'bquit'],
+  ]) {
+    await ouvrir(page, mode);
+    await page.locator(`[data-act="${go}"]`).click();
+    const x = await page.locator(sel).evaluate(e => {
+      const r = document.createRange();
+      r.selectNodeContents(e);
+      return r.getBoundingClientRect().left;
+    });
+    expect(x).toBeGreaterThanOrEqual(8);
+    await page.locator(`[data-act="${quitte}"]`).click();
+  }
+  await page.locator('.seg [data-id="part"]').click();
+  const r = await page
+    .locator('.seg [data-id="part"]')
+    .evaluate(e => [e.getBoundingClientRect(), e.parentElement.getBoundingClientRect()].map(b => b.right));
+  expect(r[0]).toBeLessThanOrEqual(r[1]);
+});

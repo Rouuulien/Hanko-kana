@@ -5,6 +5,7 @@ playwright-report/
 tests/golden/
 tests/fixtures/
 /data/
+/vendor/
 package-lock.json
 *.html
 *.md

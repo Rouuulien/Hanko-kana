@@ -231,3 +231,18 @@ test('code de secours abîmé ({"learned":null}) : importé et réparé, sans pl
   expect(S.done).toEqual(REAL.done);
   expect(errors).toEqual([]);
 });
+
+test('un ancien code de secours est réuni avec la progression de l’appareil, sans rien en retirer', async ({
+  hanko,
+}) => {
+  await hanko.open({ state: REAL });
+  await hanko.page.locator('header [data-act="settings"]').click();
+  const code = { learned: { ん: { box: 4, due: T0 } }, xp: 20, done: { 'h-wa': true }, at: T0 - 9 * 864e5 };
+  await hanko.page.locator('#impt').fill(JSON.stringify(code));
+  await hanko.page.locator('#imp button').click();
+  await expect(hanko.page.locator('#impm')).toHaveText('Progression importée.');
+  const st = await hanko.stored();
+  expect(st.learned).toEqual({ ...REAL.learned, ...code.learned });
+  expect(st.done).toEqual({ ...REAL.done, ...code.done });
+  expect(st.xp).toBe(REAL.xp);
+});

@@ -6,7 +6,7 @@
    enregistré quelque chose depuis. Tant qu'elle n'y est pas écrite, elle est gardée sous la clé RESET_KEY.
    Deux services : compte Claude (window.claude, version claude.ai) ou Supabase (connexion e-mail).
    Le module ne connaît pas l'interface : elle lui est branchée par bindUI() (afficher, écran courant, changer d'écran). */
-import { S, fresh, replaceState, readSave, saveLocal } from '../core/state.js';
+import { KEY, S, fresh, replaceState, readSave, saveLocal, stockage } from '../core/state.js';
 import { merge } from '../core/merge.js';
 const ui = { render() {}, view: () => 'home', go() {}, home() {} };
 /** Branche l'interface : { render, view: () => écran courant, go: écran => void, home }. */
@@ -14,8 +14,10 @@ function bindUI(o) {
   Object.assign(ui, o);
 }
 const save = () => {
+  const ok = stockage.ok;
   S.at = Date.now();
   saveLocal();
+  if (ok !== stockage.ok) paintCloud();
   cloudSoon();
 };
 /* ---------- sauvegarde en ligne : compte Claude (version claude.ai) ou Supabase (GitHub Pages) ---------- */
@@ -37,7 +39,9 @@ const cloud = {
   msg: '',
 };
 const SB_URL = 'https://hxnptpndukqivjewwxnj.supabase.co',
-  SB_KEY = 'sb_publishable_jRnM6-6jhF_T0BZHPMjnhg_rGkdS-u0';
+  SB_KEY = 'sb_publishable_jRnM6-6jhF_T0BZHPMjnhg_rGkdS-u0',
+  SB_LIB = 'vendor/supabase-2.45.4.js', // hébergée avec le site (vendor/README.md)
+  SB_SESSION = `sb-${new URL(SB_URL).hostname.split('.')[0]}-auth-token`; // clé où la bibliothèque garde la session
 function cloudSoon() {
   if (!cloud.ready || !cloud.api) return;
   clearTimeout(cloud.t);
@@ -94,6 +98,25 @@ function absorb(lu) {
   replaceState(m);
   saveLocal();
   // Accueil seulement : réafficher les Réglages effacerait une saisie en cours (code de secours, mot de passe).
+  if (ui.view() === 'home') ui.render();
+}
+/**
+ * Un autre onglet du même navigateur vient d'enregistrer (évènement « storage ») : sa progression est réunie avec
+ * celle d'ici, sinon la prochaine sauvegarde de cet onglet l'écraserait. Une remise à zéro voulue s'applique aussi ici.
+ * @param {{ key: string | null, newValue: string | null }} e
+ */
+function ongletVoisin(e) {
+  if (e.key !== KEY || !e.newValue) return;
+  let v = null;
+  try {
+    v = readSave(JSON.parse(e.newValue));
+  } catch (x) {} // texte illisible : on garde la progression d'ici
+  if (!v) return;
+  const vide = !Object.keys(v.learned).length && !v.xp && (v.at || 0) > (S.at || 0);
+  const m = vide ? Object.assign(fresh(), v) : merge(S, v);
+  if (canon(m) === canon(S)) return;
+  replaceState(m);
+  if (canon(m) !== canon(v)) saveLocal();
   if (ui.view() === 'home') ui.render();
 }
 async function cloudPush() {
@@ -219,15 +242,43 @@ async function cloudInit() {
   if (ui.view() === 'home' || ui.view() === 'set') ui.render();
   if ('serviceWorker' in navigator && location.protocol === 'https:')
     navigator.serviceWorker.register('sw.js').catch(() => {});
+  // sans session ni lien reçu par e-mail, la bibliothèque de connexion n'est pas chargée (elle l'est à la connexion)
+  if (window.supabase || sessionGardee() || /access_token|type=recovery/.test(location.hash)) await ouvrirSb();
+}
+/** Une session enregistrée par la bibliothèque Supabase sur cet appareil. */
+function sessionGardee() {
   try {
-    if (!window.supabase)
-      await new Promise((ok, ko) => {
-        const sc = document.createElement('script');
-        sc.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';
-        sc.onload = ok;
-        sc.onerror = ko;
-        document.head.appendChild(sc);
-      });
+    return !!localStorage.getItem(SB_SESSION);
+  } catch (e) {
+    return false;
+  }
+}
+/** @type {Promise<boolean> | null} */
+let ouverture = null;
+/** Charge la bibliothèque de connexion et retrouve la session, une seule fois. Faux si elle n'a pas pu être chargée. */
+function ouvrirSb() {
+  return (ouverture ||= brancherSb().catch(() => {
+    ouverture = null; // réessayer à la prochaine demande, ou au retour du réseau
+    cloud.st = sessionGardee() ? 'off' : 'anon';
+    paintCloud();
+    if (ui.view() === 'set') ui.render();
+    return false;
+  }));
+}
+async function brancherSb() {
+  if (!window.supabase)
+    await new Promise((ok, ko) => {
+      const sc = document.createElement('script');
+      sc.src = SB_LIB;
+      sc.onload = ok;
+      sc.onerror = () => {
+        sc.remove();
+        ko(new Error('bibliothèque de connexion introuvable'));
+      };
+      document.head.appendChild(sc);
+    });
+  if (cloud.st === 'off') cloud.st = 'anon'; // chargée après coup, au retour du réseau
+  if (!cloud.sb) {
     cloud.sb = window.supabase.createClient(SB_URL, SB_KEY, {
       auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'implicit' },
     });
@@ -242,13 +293,10 @@ async function cloudInit() {
         if (ev === 'PASSWORD_RECOVERY') ui.render();
       }, 0);
     });
-    const r = await cloud.sb.auth.getSession();
-    sbSession(r.data && r.data.session);
-  } catch (e) {
-    cloud.st = 'off';
-    paintCloud();
-    if (ui.view() === 'set') ui.render();
   }
+  const r = await cloud.sb.auth.getSession();
+  sbSession(r.data && r.data.session);
+  return true;
 }
 function sbSession(ses) {
   const uid = ses && ses.user ? ses.user.id : null;
@@ -299,10 +347,15 @@ const authErr = e => {
 };
 const redir = () => location.origin + location.pathname;
 async function sbLogin(form, act) {
-  const sb = cloud.sb;
-  if (!sb) return;
   for (const b of form.querySelectorAll('button')) b.disabled = true;
   cloud.msg = '';
+  const saisie = form.querySelector('#lmail');
+  if (saisie) cloud.email = saisie.value.trim(); // gardée dans le champ si la connexion échoue
+  if (!(await ouvrirSb())) {
+    cloud.msg = 'Connexion impossible pour le moment. Vérifie ta connexion à Internet et réessaie.';
+    return ui.render();
+  }
+  const sb = cloud.sb;
   try {
     if (cloud.tab !== 'code') {
       const email = (form.querySelector('#lmail').value || '').trim(),
@@ -366,6 +419,8 @@ async function sbSetPw(form) {
   cloud.pwOpen = false;
   ui.render();
 }
+/** Ferme la session de cet appareil seulement : les autres restent connectés, la progression reste ici. */
+const sbLogout = () => cloud.sb && cloud.sb.auth.signOut({ scope: 'local' });
 async function sbDelete() {
   const sb = cloud.sb;
   if (!sb) return;
@@ -375,7 +430,7 @@ async function sbDelete() {
     return ui.render();
   }
   cloud.api = null; // un envoi en cours ne doit plus rien lire ni écrire pour ce compte
-  await sb.auth.signOut();
+  await sbLogout();
   replaceState(fresh());
   saveLocal();
   ui.home(); // « ← Retour » mène ensuite à l'Accueil, comme après « Effacer ma progression »
@@ -391,27 +446,40 @@ function resetProgress() {
   save();
   if (cloud.api) setPendingReset({ id: cloud.api.id, at: S.at });
 }
+/** Retour sur l'appli ou du réseau : on relit la version en ligne ; la connexion laissée en plan hors ligne reprend. */
+function reprendre() {
+  if (cloud.api) {
+    if (!cloud.busy) cloudPull();
+  } else if (cloud.st === 'off') ouvrirSb();
+}
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && cloud.api && !cloud.busy) cloudPull();
+  if (document.visibilityState === 'visible') reprendre();
 });
+if (typeof window !== 'undefined') {
+  window.addEventListener('online', reprendre);
+  window.addEventListener('storage', ongletVoisin);
+}
 const syncAt = () =>
   cloud.last
     ? ' · synchro à ' + new Date(cloud.last).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
     : '';
 const cloudText = () =>
-  ({
-    ok:
-      cloud.mode === 'sb'
-        ? `Sauvegardée sur ton compte (${cloud.email})${syncAt()}.`
-        : `Sauvegardée automatiquement sur ton compte Claude${syncAt()}.`,
-    sync: 'Synchronisation en cours…',
-    err: 'Serveur injoignable pour l’instant : ta progression est gardée sur cet appareil et sera synchronisée dès que possible.',
-    anon: safariTab()
-      ? 'Progression enregistrée sur cet appareil uniquement. Attention : Safari efface les données d’un site que tu n’as pas ouvert depuis 7 jours. Pour la garder, ajoute Hanko à ton écran d’accueil (Partager, puis « Sur l’écran d’accueil ») ou crée un compte gratuit dans Réglages.'
-      : 'Progression enregistrée sur cet appareil uniquement. Crée un compte gratuit dans Réglages pour la sauvegarder en ligne.',
-    off: 'Hors ligne : progression gardée sur cet appareil.',
-    local: 'Enregistrée seulement dans ce navigateur.',
-  })[cloud.st];
+  !stockage.ok
+    ? 'Attention : cet appareil n’arrive pas à enregistrer ta progression (mémoire pleine ou navigation privée). Copie le code de secours ci-dessous avant de fermer Hanko.'
+    : etats()[cloud.st];
+const etats = () => ({
+  ok:
+    cloud.mode === 'sb'
+      ? `Sauvegardée sur ton compte (${cloud.email})${syncAt()}.`
+      : `Sauvegardée automatiquement sur ton compte Claude${syncAt()}.`,
+  sync: 'Synchronisation en cours…',
+  err: 'Serveur injoignable pour l’instant : ta progression est gardée sur cet appareil et sera synchronisée dès que possible.',
+  anon: safariTab()
+    ? 'Progression enregistrée sur cet appareil uniquement. Attention : Safari efface les données d’un site que tu n’as pas ouvert depuis 7 jours. Pour la garder, ajoute Hanko à ton écran d’accueil (Partager, puis « Sur l’écran d’accueil ») ou crée un compte gratuit dans Réglages.'
+    : 'Progression enregistrée sur cet appareil uniquement. Crée un compte gratuit dans Réglages pour la sauvegarder en ligne.',
+  off: 'Hors ligne : progression gardée sur cet appareil.',
+  local: 'Progression enregistrée sur cet appareil uniquement.',
+});
 function paintCloud() {
   for (const e of document.querySelectorAll('[data-cloud]')) e.textContent = cloudText();
 }
@@ -426,8 +494,10 @@ export {
   cloudPull,
   resetProgress,
   cloudInit,
+  ongletVoisin,
   sbLogin,
   sbSetPw,
+  sbLogout,
   sbDelete,
   cloudText,
   paintCloud,

@@ -14,8 +14,8 @@ import { S } from './state.js';
 /** @typedef {import('../data/dialogues.js').Exo} Exo */
 /** @typedef {{ c: string, type: 'dline' | 'dfill' | 'dsens' | 'drep', o?: string[] }} QD */
 
-/** Les scènes s'ouvrent quand les leçons de « Hiragana · les bases » (h1) sont toutes faites. */
-const ouvertes = () => UN.h1.lessons.every(l => S.done[l.id]);
+/** Les scènes s'ouvrent quand les leçons de « Hiragana · les bases » (h1) sont toutes faites, ou avec « Tout débloquer ». */
+const ouvertes = () => S.unlock || UN.h1.lessons.every(l => S.done[l.id]);
 
 /** Tuiles d'un mot : une combinaison (きゃ, ニュ) d'un bloc, sinon un caractère, petit っ et trait ー compris. @param {string} mot @returns {string[]} */
 function decoupe(mot) {

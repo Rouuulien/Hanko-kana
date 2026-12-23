@@ -6,7 +6,7 @@ function ac() {
   if (S.snd === false) return null;
   try {
     if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
-    if (AC.state === 'suspended') AC.resume();
+    if (AC.state !== 'running') AC.resume(); // « suspended », ou « interrupted » sur iPhone après un appel
     return AC;
   } catch (e) {
     return null;

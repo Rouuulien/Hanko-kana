@@ -1,6 +1,7 @@
 /* ---------- mode Rafale : paquet de cartes à taper au clavier, en paquet complet ou contre la montre ---------- */
 import { beats } from '../core/records.js';
 import { canRead } from '../core/reading.js';
+import { appris } from '../core/srs.js';
 import { wordTokens } from '../core/romaji.js';
 import { S } from '../core/state.js';
 import { ITEMS } from '../data/kana.js';
@@ -17,7 +18,7 @@ const unitK = c => ({ j: c, t: [{ c, r: ITEMS[c].r, al: ITEMS[c].al }] });
 const unitW = w => ({ j: w.j, f: w.f, t: wordTokens(w) }); // particules lues « wa », « e » (こんにちは)
 function rushPool(sc, ct) {
   if (ct === 'words') return WORDS.filter(w => canRead(w) && (sc === 'b' || w.s === sc)).map(unitW);
-  return Object.keys(S.learned)
+  return appris()
     .filter(c => sc === 'b' || ITEMS[c].s === sc)
     .map(unitK);
 }
@@ -120,6 +121,7 @@ function rStart() {
   if (ui.rs.start) return;
   ui.rs.start = Date.now();
   ui.rs.tid = setInterval(() => {
+    if (ui.rs.pause) return; // appli en arrière-plan (src/modes/chrono.js)
     const el = document.getElementById('rt');
     if (el) el.textContent = rClock();
     if (ui.rs.fmt === 'time' && Date.now() - ui.rs.start >= ui.rs.dur * 1000) endRush();
@@ -264,7 +266,7 @@ const KB = [
   ['clear', CLEARALL, 'Tout effacer'],
 ];
 function rushV() {
-  return `<div class="rz"><div class="rz-top"><button class="x" data-act="rquit" aria-label="Quitter">${CLOSE}</button><span class="rz-tag">${ui.rs.fmt === 'deck' ? 'Paquet complet' : 'Contre la montre · ' + ui.rs.dur + ' s'} · ${S.rct === 'words' ? 'mots' : 'kana'}</span>${muteBtn()}</div>
+  return `<div class="rz"><div class="rz-top"><button class="x" data-act="rquit" aria-label="Quitter">${CLOSE}</button><span class="rz-tag" role="heading" aria-level="1">${ui.rs.fmt === 'deck' ? 'Paquet complet' : 'Contre la montre · ' + ui.rs.dur + ' s'} · ${S.rct === 'words' ? 'mots' : 'kana'}</span>${muteBtn()}</div>
   <div class="stage"><div class="deck"><div class="cd b2" id="b2"></div><div class="cd b1" id="b1"></div><div class="cd front" id="cf"></div></div></div>
   <p class="hintline" id="rh"></p>
   <div class="rbar"><span class="t" id="rt">${rClock()}</span><div class="typed" id="ty" aria-live="polite"></div><span class="c" id="rc"></span></div>
@@ -286,7 +288,7 @@ function rushResV() {
             : 'Vitesse de ninja !';
   const best = ui.rs.record && ui.rs.ok;
   return `<div class="gres"><div class="gres-top"><button class="x" data-act="home" aria-label="Fermer">${CLOSE}</button></div>
-  <p class="gcap">Rafale · ${deck ? 'paquet de ' + ui.rs.q.length + ' cartes' : ui.rs.dur + ' s'} · ${S.rct === 'words' ? 'mots' : 'kana'}</p>
+  <p class="gcap" role="heading" aria-level="1">Rafale · ${deck ? 'paquet de ' + ui.rs.q.length + ' cartes' : ui.rs.dur + ' s'} · ${S.rct === 'words' ? 'mots' : 'kana'}</p>
   <div class="big-n">${deck ? fmtT(ui.rs.ms) : ui.rs.kpm}</div><p class="gsub">${deck ? 'pour finir le paquet' : 'kana par minute'}</p>${best ? '<p class="grec">Nouveau record</p>' : ''}
   <div class="rfigs"><div class="fig1"><b>${deck ? ui.rs.kpm : ui.rs.ok}</b><span>${deck ? 'kana/min' : 'kana justes'}</span></div><div class="fig1"><b>${ui.rs.acc} %</b><span>précision</span></div><div class="fig1"><b>${ui.rs.err}</b><span>erreurs</span></div></div>
   ${m.length ? `<div class="gmiss"><p>À retravailler</p><div class="mrow">${m.map(([c, r]) => `<button class="mk" data-act="say" data-t="${c}"><span lang="ja">${c}</span><small>${r}</small></button>`).join('')}</div></div>` : ''}

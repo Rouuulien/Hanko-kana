@@ -31,18 +31,18 @@ function earQV(Q, top) {
   const choix = Q.o
     .map((o, i) => {
       const cls = A ? (o === Q.c ? 'ok' : i === A.i ? 'bad' : '') : '';
-      return `<button class="opt ka${mot ? ' kw' : ''} ${cls}" data-act="opt" data-i="${i}" ${A ? 'disabled' : ''}><kbd>${i + 1}</kbd><span lang="ja">${o}</span>${cls === 'ok' ? CHECK : ''}</button>`;
+      return `<button class="opt ka${mot ? ' kw' : ''} ${cls}" data-act="opt" data-i="${i}" ${A ? 'disabled' : ''}><kbd aria-hidden="true">${i + 1}</kbd><span lang="ja">${o}</span>${cls === 'ok' ? CHECK : ''}</button>`;
     })
     .join('');
   const fb = A
-    ? `<div class="fb ${A.ok ? 'ok' : 'bad'}"><div class="fb-in"><div class="fb-m"><div class="msg"><b>${A.msg}</b>${
+    ? `<div class="fb ${A.ok ? 'ok' : 'bad'}"><div class="fb-in"><div class="fb-m"><div class="msg" id="fbm"><b>${A.msg}</b>${
         A.ok ? '' : `<span class="note">${TE.entendu(Q.c, sens(Q.c))}</span>`
       }<span class="ediff">${TE.diff}</span><span class="ediffs">${[Q.c, Q.foe].map(reecoute).join('')}</span>${
         A.tip ? `<span class="note">${A.tip}</span>` : ''
-      }</div></div><button class="btn ${A.ok ? 'ac' : 'gh'}" data-act="next" id="nb">Continuer</button></div></div>`
+      }</div></div><button class="btn ${A.ok ? 'ac' : 'gh'}" data-act="next" id="nb" aria-describedby="fbm">Continuer</button></div></div>`
     : '';
   return `${top}
-  <div class="qz${A ? ' ans' : ''}"><p class="qcap"><span class="ask">${ask}</span></p><div class="prompt"><button class="ear" data-act="say" data-t="${son(Q.c)}" aria-label="Réécouter">${SPK}</button></div><div class="opts">${choix}</div>${fb}</div>`;
+  <div class="qz${A ? ' ans' : ''}"><p class="qcap" role="heading" aria-level="1"><span class="ask">${ask}</span></p><div class="prompt"><button class="ear" data-act="say" data-t="${son(Q.c)}" aria-label="Réécouter">${SPK}</button></div><div class="opts">${choix}</div>${fb}</div>`;
 }
 
 /** Fiches d'une leçon de notion, plus la fiche « À l'oreille » quand l'écoute est possible. @param {string} id */

@@ -8,7 +8,15 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
-  use: { baseURL: `http://localhost:${PORT}`, locale: 'fr-FR', timezoneId: 'Europe/Paris', trace: 'retain-on-failure' },
+  use: {
+    baseURL: `http://localhost:${PORT}`,
+    locale: 'fr-FR',
+    timezoneId: 'Europe/Paris',
+    trace: 'retain-on-failure',
+    // les tests évaluent du code dans la page, ce que la politique de contenu du site refuse ; elle est vérifiée à
+    // part, telle qu'en ligne, dans tests/parcours/securite.spec.js
+    bypassCSP: true,
+  },
   webServer: {
     command: 'node tests/server.mjs',
     url: `http://localhost:${PORT}/`,

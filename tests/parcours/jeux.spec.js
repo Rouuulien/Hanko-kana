@@ -178,3 +178,38 @@ test('Rafale en mots, particule : こんにちは se tape « konnichiwa », « h
   await page.keyboard.type('konnichiha');
   expect(await hanko.run(H => H.rs.err)).toBe(1);
 });
+
+/** L'appli passe en arrière-plan (appel, autre appli) pendant `ms`, puis revient. */
+async function absence(page, de, ms) {
+  const etat = v =>
+    page.evaluate(v => {
+      Object.defineProperty(document, 'visibilityState', { value: v, configurable: true });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, v);
+  await etat('hidden');
+  await page.clock.setFixedTime(de + ms);
+  await etat('visible');
+}
+
+test('Rafale : le chrono s’arrête quand l’appli passe en arrière-plan', async ({ hanko }) => {
+  const page = (await hanko.open({ state: { ...REAL, best: {} } })).page;
+  await ouvrir(page, 'rush');
+  await page.locator('[data-act="rstart"]').click();
+  for (let i = 0; i < 15; i++) {
+    if (i === 5) await absence(page, T0, 600000); // dix minutes d'appel
+    if (i === 14) await page.clock.setFixedTime(T0 + 600000 + 20000);
+    const r = await hanko.run(H => H.rs.q[H.rs.u].t[H.rs.k].r);
+    await page.keyboard.type(r);
+  }
+  await expect(page.locator('.big-n')).toHaveText('00:20');
+});
+
+test('Pinceau : le chrono s’arrête quand l’appli passe en arrière-plan', async ({ hanko }) => {
+  const page = (await hanko.open({ state: REAL })).page;
+  await ouvrir(page, 'brush');
+  await page.locator('[data-act="bstart"]').click();
+  await page.locator('[data-act="bskip"]').click(); // le chrono démarre
+  await absence(page, T0, 600000);
+  await page.clock.setFixedTime(T0 + 600000 + 7000);
+  await expect(page.locator('#bt')).toHaveText('00:07');
+});

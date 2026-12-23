@@ -1,7 +1,17 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { fauxStockage, fixture, T0 } from './_outils.js';
-import { KEY, fresh, S, replaceState, readSave, loadLocal, saveLocal } from '../../src/core/state.js';
+import {
+  KEY,
+  ILLISIBLE,
+  fresh,
+  S,
+  replaceState,
+  readSave,
+  loadLocal,
+  saveLocal,
+  stockage,
+} from '../../src/core/state.js';
 
 beforeEach(() => replaceState(fresh()));
 
@@ -124,4 +134,68 @@ test('chargement d’une sauvegarde abîmée : réparée, le reste de la progres
   assert.deepEqual(S.learned, {});
   assert.deepEqual(S.done, { 'h-a': true });
   assert.equal(S.xp, 120);
+});
+
+test('chargement d’une sauvegarde illisible : le texte d’origine est mis de côté avant d’être remplacé', () => {
+  for (const raw of ['{"learned":{"あ":{"box":3', '{"xp":50}', '{"learned":"x"}']) {
+    const m = fauxStockage({ [KEY]: raw });
+    replaceState(fresh());
+    loadLocal();
+    saveLocal(); // première réponse du joueur : la clé du jeu est réécrite
+    assert.equal(m.get(ILLISIBLE), raw, 'copie gardée');
+  }
+  const m = fauxStockage({ [KEY]: JSON.stringify(fresh()) });
+  loadLocal();
+  assert.equal(m.has(ILLISIBLE), false, 'rien à mettre de côté pour une sauvegarde saine');
+  const n = fauxStockage();
+  loadLocal();
+  assert.equal(n.has(ILLISIBLE), false, 'ni pour un nouveau joueur');
+});
+
+test('saveLocal : un stockage plein ou refusé est signalé, puis oublié quand l’écriture repasse', () => {
+  fauxStockage();
+  saveLocal();
+  assert.equal(stockage.ok, true);
+  globalThis.localStorage.setItem = () => {
+    throw new Error('QuotaExceededError');
+  };
+  saveLocal();
+  assert.equal(stockage.ok, false);
+  fauxStockage();
+  saveLocal();
+  assert.equal(stockage.ok, true);
+});
+
+test('readSave : un nombre remplacé par du texte (code de secours piégé) n’entre jamais dans l’état', () => {
+  const mal = '<img src=x onerror=alert(1)>';
+  const r = readSave({
+    learned: { あ: { box: mal, due: 5 }, い: { box: 3, due: mal }, う: null, え: { box: 9, due: 7, lapse: mal } },
+    tests: { h1: mal, h2: 80 },
+    best: { 'deck-h-kana': { ms: 1000, n: mal, acc: 90 }, 'time-h-kana-60': { kpm: 20, acc: 95 } },
+    mix: { 'シ|ツ': { n: mal, w: 0, at: 1 }, 'ソ|ン': { n: 2, w: 1, at: 3 } },
+    scenes: { 'd-bonjour': { n: mal, at: 1 } },
+    streak: mal,
+    xp: mal,
+    todayXp: mal,
+    goal: mal,
+    rdu: mal,
+    bn: mal,
+    bl: mal,
+    at: mal,
+  });
+  assert.doesNotMatch(JSON.stringify(r), /onerror/);
+  assert.deepEqual(Object.keys(r.learned), ['い', 'え'], 'un kana sans niveau lisible est retiré');
+  assert.equal(r.learned.い.box, 3, 'niveau gardé, à revoir maintenant');
+  assert.ok(Number.isFinite(r.learned.い.due));
+  assert.deepEqual(r.learned.え, { box: 6, due: 7 }, 'niveau ramené entre 1 et 6');
+  assert.deepEqual(r.tests, { h2: 80 });
+  assert.deepEqual(r.best, { 'time-h-kana-60': { kpm: 20, acc: 95 } });
+  assert.deepEqual(r.mix, { 'ソ|ン': { n: 2, w: 1, at: 3 } });
+  assert.ok(!('streak' in r) && !('goal' in r) && !('at' in r), 'réglage illisible : valeur par défaut au chargement');
+  assert.equal(readSave({ learned: {}, goal: null }).goal, null, '« jamais choisi » reste tel quel');
+});
+
+test('readSave : textes et réglages d’un autre type retirés, champs d’une version plus récente gardés', () => {
+  const r = readSave({ learned: {}, last: 12, tab: ['h'], snd: 'non', unlock: true, futur: { a: '<b>' } });
+  assert.deepEqual(r, { learned: {}, unlock: true, futur: { a: '<b>' } });
 });

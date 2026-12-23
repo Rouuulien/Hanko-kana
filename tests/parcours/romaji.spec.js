@@ -92,5 +92,5 @@ test('correction d’une erreur : le mot cité garde son romaji', async ({ hanko
   });
   await page.locator('.opt[data-i="1"]').click();
   await expect(page.locator('.fb .note')).toContainText('Retiens-le avec');
-  await expect(page.locator('.fb .note')).toHaveText(/Retiens-le avec \S+ \([a-z]+, « /);
+  await expect(page.locator('.fb .note')).toHaveText(/Retiens-le avec \S+ \([a-z]+, «\s/);
 });

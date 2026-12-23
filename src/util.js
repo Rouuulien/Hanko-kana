@@ -14,7 +14,23 @@ const shuffle = a => shuffleWith(a, Math.random);
 /** Élément au hasard. @template T @param {T[]} a @returns {T} */
 const pick = a => a[Math.floor(Math.random() * a.length)];
 /** Échappe une valeur pour l'insérer dans du HTML. @param {unknown} s */
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const esc = s =>
+  String(s).replace(
+    /[&<>"']/g,
+    c =>
+      /** @type {Record<string, string>} */ ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[
+        c
+      ],
+  );
+/**
+ * Typographie française d'un HTML affiché : espace insécable après « et avant » : ; ! ? %, pour qu'un signe ne passe
+ * jamais seul à la ligne. Les attributs et le contenu des champs de texte (code de secours) ne sont pas touchés.
+ * @param {string} h
+ */
+const insecables = h =>
+  h.replace(/(<textarea[^>]*)?(^|>)([^<]+)/g, (m, champ, d, t) =>
+    champ ? m : d + t.replace(/« /g, '«\u00a0').replace(/ (?=[»:;!?%])/g, '\u00a0'),
+  );
 /** Hiragana → katakana (les autres caractères sont gardés). @param {string} s */
 const H2K = s =>
   [...s]
@@ -43,4 +59,4 @@ const remember = (m, k, make, max) => {
   return v;
 };
 
-export { shuffle, shuffleWith, pick, esc, H2K, K2H, remember };
+export { shuffle, shuffleWith, pick, esc, insecables, H2K, K2H, remember };
