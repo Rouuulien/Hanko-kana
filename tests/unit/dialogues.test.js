@@ -14,6 +14,9 @@ import {
   trou,
   exo,
   sceneQueue,
+  etapes,
+  etapeDe,
+  choisi,
   bonneD,
   romajiLigne,
   noteDial,
@@ -80,27 +83,62 @@ test('trou : le mot de l’exercice remplacé par ＿＿', () => {
   assert.equal(exo('d-konbini-01'), undefined);
 });
 
-test('sceneQueue : une entrée par réplique dans l’ordre ; dline sauf sur les répliques d’exercice', () => {
+test('sceneQueue : toutes les répliques, puis les phrases clés, puis les questions (sens, réponse, complète)', () => {
   const rnd = hasard(5);
+  const ordre = { dsens: 0, drep: 1, dfill: 2 };
   for (const id of Object.keys(SCENE)) {
     const s = SCENE[id],
-      q = sceneQueue(id, rnd);
+      q = sceneQueue(id, rnd),
+      [, k, r] = etapes(id);
     assert.deepEqual(
-      q.map(x => x.c),
-      s.lignes.map(l => l.id),
+      q.slice(0, k),
+      s.lignes.map(l => ({ c: l.id, type: 'dline' })),
     );
-    for (const x of q) {
-      const e = exo(x.c);
-      assert.equal(x.type, !e ? 'dline' : { complete: 'dfill', sens: 'dsens', reponse: 'drep' }[e.t], x.c);
-      if (x.type === 'dsens' || x.type === 'drep') {
-        assert.equal(x.o?.length, 3, x.c);
+    assert.deepEqual(
+      q.slice(k, r),
+      s.sais.map(c => ({ c, type: 'dkey' })),
+    );
+    const qs = q.slice(r);
+    assert.deepEqual(qs.map(x => x.c).sort(), s.exos.map(e => e.l).sort());
+    const rangs = qs.map(x => ordre[/** @type {'dsens'} */ (x.type)]);
+    assert.deepEqual(
+      rangs,
+      [...rangs].sort((x, y) => x - y),
+      id,
+    );
+    for (const x of qs) {
+      assert.equal(x.type, { complete: 'dfill', sens: 'dsens', reponse: 'drep' }[exo(x.c)?.t || 'sens'], x.c);
+      if (x.type === 'dfill') reste(/** @type {string[]} */ (x.o), decoupe(bonneD(x)));
+      else {
         assert.equal(new Set(x.o).size, 3, x.c);
         assert.ok(x.o?.includes(bonneD(x)), x.c);
       }
-      if (x.type === 'dfill') reste(/** @type {string[]} */ (x.o), decoupe(bonneD(x)));
-      if (x.type === 'dline') assert.equal(x.o, undefined);
     }
   }
+});
+
+test('étapes : début de Découvre, Retiens et Réponds, et étape d’une position', () => {
+  assert.deepEqual(etapes('d-konbini'), [0, 8, 11]);
+  assert.deepEqual(
+    [0, 7, 8, 10, 11, 14].map(i => etapeDe('d-konbini', i)),
+    [0, 0, 1, 1, 2, 2],
+  );
+});
+
+test('choisi : la réplique choisie et son sens, pour expliquer une erreur', () => {
+  const o = ['いってきます。', 'おやすみなさい。', 'ただいま。'];
+  assert.deepEqual(choisi({ c: 'd-bonjour-04', type: 'drep', o }, 1), { j: 'おやすみなさい。', f: 'Bonne nuit !' });
+  assert.deepEqual(choisi({ c: 'd-konbini-07', type: 'dsens', o: ['680 yens.', 'Bienvenue.'] }, 0), {
+    j: 'ろっぴゃく はちじゅう えん です。',
+    f: '680 yens.',
+  });
+  // une mauvaise réponse qui n'est dans aucune scène a son sens dans SENS
+  assert.equal(choisi({ c: 'd-resto-03', type: 'drep', o: ['ひとつ です。'] }, 0)?.f, 'Un seul, pour un objet.');
+  assert.equal(choisi({ c: 'd-konbini-02', type: 'dfill', o: ['ふ'] }, 0), null);
+  for (const s of Object.values(SCENE))
+    for (const x of sceneQueue(s.id, hasard(2)))
+      if (x.type === 'drep' || x.type === 'dsens')
+        x.o?.forEach((_, i) => assert.ok(choisi(x, i)?.j && choisi(x, i)?.f, `${x.c} : choix ${i}`));
 });
 
 test('bonneD : le mot, le sens ou la réplique', () => {

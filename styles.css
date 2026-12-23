@@ -1041,11 +1041,6 @@ button {
   height: 22px;
 }
 /* Dialogues : scène en cours (src/ui/dialogues-view.js) : bulles, œil des traductions, tuiles, récapitulatif */
-.shead {
-  display: grid;
-  grid-template-columns: 44px 1fr 44px;
-  align-items: center;
-}
 .scap {
   margin: 0;
   text-align: center;
@@ -1053,20 +1048,92 @@ button {
   font: var(--t-sec);
   letter-spacing: var(--ls-label);
 }
-.oeil {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  border: 1px solid var(--line);
-  background: var(--card);
-  color: var(--ink);
-  display: grid;
-  place-items: center;
+/* annoncé aux lecteurs d'écran, sans être affiché */
+.vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
-.oeil[aria-pressed='true'] {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--card);
+.oeil svg {
+  width: 22px;
+  height: 22px;
+}
+.etapes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 2px;
+}
+.etapes button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--mut);
+  font: var(--t-sec);
+  letter-spacing: var(--ls-label);
+}
+.etapes span {
+  display: block;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+}
+@media (max-width: 359px) {
+  .etapes button {
+    font: var(--t-small);
+    letter-spacing: 0;
+  }
+  .etapes span {
+    padding: 5px 8px;
+  }
+}
+.etapes [aria-current] {
+  color: var(--ink);
+}
+.etapes [aria-current] span {
+  background: var(--card);
+  border-color: var(--line);
+  font-weight: 600;
+}
+.situ {
+  margin: 0;
+  text-align: center;
+  font: var(--t-body);
+}
+.cnav.un {
+  grid-template-columns: 1fr;
+}
+.card.phrase {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding: 28px 20px 24px;
+}
+.card.phrase p {
+  margin: 0;
+  max-width: 100%;
+}
+.card.phrase .j {
+  font: var(--t-h1);
+  font-family: var(--f-jp);
+  font-weight: 400;
+}
+.card.phrase .r {
+  font: var(--t-body);
+  color: var(--mut);
+}
+.card.phrase .f {
+  margin-top: 6px;
+  font: var(--t-h2);
+  letter-spacing: var(--ls-h2);
+}
+.card.phrase .nx {
+  margin: 2px 0 8px;
+  max-width: 34ch;
+  font: var(--t-body);
 }
 .chat {
   display: grid;
@@ -1108,13 +1175,18 @@ button {
 .dsl .tx {
   display: grid;
   gap: 2px;
+  min-width: 0;
   padding: 4px 0;
   text-align: left;
 }
 .bb .j,
 .dsl .j,
-.opt.dl [lang='ja'] {
+.opt.dl [lang='ja'],
+.card.phrase [lang='ja'],
+.dq .note [lang='ja'] {
+  /* coupe entre les mots ; dans un mot seulement s'il dépasse (texte agrandi) */
   word-break: keep-all;
+  overflow-wrap: anywhere;
   line-break: strict;
 }
 .bb .j {
@@ -1125,6 +1197,12 @@ button {
 .dsl .r {
   font: var(--t-sec);
   color: var(--mut);
+}
+.bb .tr span {
+  display: block;
+}
+.bb .tr .f {
+  color: var(--ink);
 }
 .bb .say,
 .dsl .say {
@@ -1137,6 +1215,9 @@ button {
   color: var(--ink);
   display: grid;
   place-items: center;
+}
+.nb {
+  white-space: nowrap;
 }
 .trou {
   display: inline-block;
@@ -1195,7 +1276,7 @@ button {
 }
 .dacts {
   display: grid;
-  grid-template-columns: 1fr 2fr;
+  grid-template-columns: minmax(max-content, 1fr) 2fr;
   gap: 10px;
 }
 .opts1 {
@@ -1211,6 +1292,14 @@ button {
 .opt.dl [lang='ja'] {
   font: var(--t-h2);
   font-weight: 400;
+}
+.opt.dl .tx {
+  display: grid;
+  gap: 2px;
+}
+.opt.dl small {
+  font: var(--t-sec);
+  color: var(--mut);
 }
 .dsais {
   display: grid;
@@ -2911,6 +3000,9 @@ textarea {
 .wlong [lang='ja'],
 .nx [lang='ja'] {
   white-space: nowrap;
+}
+.card.phrase .nx [lang='ja'] {
+  white-space: normal; /* une phrase entière : elle se coupe entre les mots */
 }
 /* leçon de notion : explication et mots en exemple (cartes comme dans Mots) */
 .card.notion .pk {

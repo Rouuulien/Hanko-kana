@@ -49,7 +49,13 @@ test('aucune faute d’accessibilité sur les écrans du jeu', async ({ hanko })
   await ouvrir(page, 'words');
   await page.locator('[data-act="wface"][data-v="scenes"]').click();
   await page.locator('[data-act="scene"]').first().click();
-  await note('scène');
+  await note('scène, Découvre');
+  await page.locator('.etapes [data-n="1"]').click();
+  await note('scène, Retiens');
+  await page.locator('.etapes [data-n="2"]').click();
+  await note('scène, Réponds');
+  await page.locator('.opt').first().click();
+  await note('scène, réponse');
   await page.locator('[data-act="quit"]').click();
   await ouvrir(page, 'rush');
   await page.locator('[data-act="rstart"]').click();
