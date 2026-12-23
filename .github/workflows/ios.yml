@@ -1,0 +1,75 @@
+name: Appli iPhone
+
+# Construit la vraie appli avec Xcode, la lance dans un simulateur (premier lancement, progression gardée, rappel) et
+# récupère les captures d'écran pour l'App Store. Seulement quand le jeu ou l'appli changent.
+on:
+  pull_request:
+    paths:
+      - 'natif/**'
+      - 'src/**'
+      - 'styles.css'
+      - 'index.html'
+      - 'scripts/build*.mjs'
+      - '.github/workflows/ios.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  simulateur:
+    # Xcode 26, accepté par l'App Store jusqu'en avril 2027 ; ensuite : xcode-27 (ici et dans ios-publier.yml).
+    # Ces machines manquent parfois : tâche annulée après 15 min d'attente, il suffit de la relancer.
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: natif/package-lock.json
+      - name: Jeu embarqué et projet Xcode
+        working-directory: natif
+        run: |
+          npm ci --ignore-scripts
+          npm run sync
+          git diff --exit-code ios
+      - name: Construction pour iPhone (version de l'App Store, sans signature)
+        working-directory: natif/ios/App
+        run: >
+          xcodebuild build -project App.xcodeproj -scheme App -configuration Release
+          -destination 'generic/platform=iOS' -derivedDataPath build/release
+          CODE_SIGNING_ALLOWED=NO -quiet
+      - name: Lancement dans le simulateur
+        working-directory: natif/ios/App
+        run: |
+          xcodebuild -version
+          # à chaque PR, l'écran 6,3 pouces (captures obligatoires) ; à la main, aussi le 6,9 pouces (conseillées)
+          modeles=("iPhone 17 Pro")
+          [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] && modeles+=("iPhone 17 Pro Max")
+          for modele in "${modeles[@]}"; do
+            id=$(xcrun simctl list devices available -j | jq -r --arg m "$modele" '[.devices[][] | select(.name == $m)] | last | .udid')
+            xcrun simctl boot "$id"
+            xcrun simctl bootstatus "$id" -b > /dev/null
+            xcrun simctl status_bar "$id" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
+            nom=$(echo "$modele" | tr ' ' '-')
+            code=0
+            xcodebuild test -project App.xcodeproj -scheme App -destination "id=$id" -derivedDataPath build/test \
+              -resultBundlePath "build/$nom.xcresult" CODE_SIGNING_ALLOWED=NO -quiet \
+              -retry-tests-on-failure -test-iterations 3 || code=$? # le simulateur ne se lance pas toujours du premier coup
+            xcrun xcresulttool get test-results summary --path "build/$nom.xcresult" | jq -r '.testFailures[]? | "::error::" + .testName + " : " + .failureText'
+            xcrun xcresulttool export attachments --path "build/$nom.xcresult" --output-path "build/captures/$nom" || true
+            xcrun simctl shutdown "$id"
+            [ $code -eq 0 ] || exit $code
+          done
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: captures-iphone
+          path: natif/ios/App/build/captures
+          retention-days: 30

@@ -1,0 +1,24 @@
+{
+  "name": "hanko-natif",
+  "private": true,
+  "description": "Appli iPhone de Hanko (Capacitor) : même jeu que le site, embarqué dans l'appli. Voir README.md.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "www": "node ../scripts/build-natif.mjs",
+    "sync": "npm run www && cap sync ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "8.6.3",
+    "@capacitor/haptics": "8.0.2",
+    "@capacitor/ios": "8.6.3",
+    "@capacitor/local-notifications": "8.3.1",
+    "@capacitor/preferences": "8.0.1",
+    "@capacitor/share": "8.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.6.3"
+  }
+}

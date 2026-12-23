@@ -49,6 +49,9 @@ import { earQV, missEar, nexEar, notionCards } from './ecoute-view.js';
 import { MOT_E, TE } from '../data/ecoute.js';
 import { esc, pick } from '../util.js';
 import { CREDITS } from '../data/credits.js';
+import { TN } from '../data/natif.js';
+import { appareil } from '../native/appareil.js';
+import { natif } from '../native/pont.js';
 /** Libellé du bouton d'effacement de la progression (deux clics : armer, puis confirmer). */
 const resetLabel = () => (ui.armed ? 'Confirmer : tout effacer' : 'Effacer ma progression');
 /** Mot cité dans un texte ; son romaji s'efface quand tous ses kana sont bien sus, sauf `keep` (correction d'une erreur). */
@@ -506,6 +509,15 @@ function goalSetV() {
   ${autre ? `<form id="goalf" class="goal-autre"><label>${OBJ.minutesParJour}<input name="m" type="number" min="1" max="120" inputmode="numeric" value="${g && g > 0 ? g : ''}"></label><button class="btn gh sm">${OBJ.valider}</button></form>` : ''}
   <p class="goal-n">${OBJ.explique}</p></section>`;
 }
+/** Appli iPhone : vibrations et rappel quotidien, propres à l'appareil (src/native/appareil.js). */
+const appareilV = () =>
+  natif
+    ? `<div class="sgroup" role="group" aria-label="${TN.titre}">
+  <label class="tg"><span>${TN.vib}<small>${TN.vibAide}</small></span><input type="checkbox" data-act="nvib" ${appareil.vib ? 'checked' : ''}></label>
+  <label class="tg"><span>${TN.rappel}<small>${appareil.refus ? TN.refus : TN.rappelAide}</small></span><input type="checkbox" data-act="nrappel" ${appareil.rappel ? 'checked' : ''}></label>
+  ${appareil.rappel ? `<label class="tg"><span>${TN.heure}</span><input type="time" id="rheure" class="rheure" value="${appareil.rappel}"></label>` : ''}
+  </div>`
+    : '';
 function setV() {
   const acc = accountV();
   return `<section class="band"><div class="wrap narrow set"><header class="sethead"><button class="back" data-act="home">← Retour</button><h1>Réglages</h1></header>
@@ -517,12 +529,13 @@ function setV() {
   <label class="tg"><span>Toujours afficher le romaji<small>Sinon, il s’efface des kana que tu connais bien (Tableau, Mots).</small></span><input type="checkbox" data-act="tog" data-k="romaji" ${S.romaji ? 'checked' : ''}></label>
   <label class="tg"><span>Sons du jeu<small>Petits sons de bonne réponse, d’erreur, de série et de fin de leçon.</small></span><input type="checkbox" data-act="tog" data-k="snd" ${S.snd !== false ? 'checked' : ''}></label>
   </div>
+  ${appareilV()}
   ${acc ? `<section class="scard">${acc}</section>` : ''}
   <section class="scard"><h2>Sauvegarde</h2><p style="margin:0;font-weight:500" data-cloud>${cloudText()}</p><p class="mut" style="margin:0">Code de secours : copie-le pour garder ta progression à l’abri ou la retrouver sur un autre appareil. Importer un code n’efface rien : il complète ta progression.</p>
-  <textarea id="exp" readonly rows="3" aria-label="Code de secours">${esc(JSON.stringify(S))}</textarea><button class="btn gh" data-act="copy">Copier le code</button>
+  <textarea id="exp" readonly rows="3" aria-label="Code de secours">${esc(JSON.stringify(S))}</textarea><div class="acts" style="justify-content:flex-start;margin:0"><button class="btn gh" data-act="copy">Copier le code</button>${natif ? `<button class="btn gh" data-act="partager">${TN.partager}</button>` : ''}</div>
   <form id="imp"><textarea id="impt" rows="3" placeholder="Colle ici un code de sauvegarde" aria-label="Code de sauvegarde"></textarea><button class="btn gh">Importer</button><p id="impm" class="mut" style="margin:0"></p></form></section>
   <section class="scard"><h2>Remise à zéro</h2><button class="btn danger" data-act="reset">${resetLabel()}</button></section>
-  <section class="scard"><h2>Sources</h2><dl class="src">${CREDITS.map(c => `<dt>${c.what}</dt><dd><a href="${c.url}">${c.who}</a> · ${c.licences.map(l => `<a href="${l.url}">${l.name}</a>${l.note ? ` (${l.note})` : ''}`).join(', ')}</dd>`).join('')}${cloud.mode === 'sb' ? `<dt>Confidentialité</dt><dd><a href="confidentialite.html">Politique de confidentialité</a></dd>` : ''}</dl></section></div></section>`;
+  <section class="scard"><h2>Sources</h2><dl class="src">${CREDITS.map(c => `<dt>${c.what}</dt><dd><a href="${c.url}">${c.who}</a> · ${c.licences.map(l => `<a href="${l.url}">${l.name}</a>${l.note ? ` (${l.note})` : ''}`).join(', ')}</dd>`).join('')}${cloud.mode !== 'claude' ? `<dt>Confidentialité</dt><dd><a href="confidentialite.html">Politique de confidentialité</a></dd>` : ''}</dl></section></div></section>`;
 }
 
 export { wordHTML, top, homeV, cardsV, quizV, resV, setV, resetLabel };

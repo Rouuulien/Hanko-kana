@@ -5,11 +5,20 @@ import { loadKS } from './draw/strokes.js';
 import { relancer, suspendre } from './modes/chrono.js';
 import { commitGrade } from './modes/quiz.js';
 import { bindUI, cloudFlush, cloudInit } from './sync/cloud.js';
+import { ouvrirAppareil, programmer } from './native/appareil.js';
+import { ouvrirCoffre } from './native/coffre.js';
+import { natif } from './native/pont.js';
 import { startActif } from './ui/actif.js';
 import { ui } from './ui/app-state.js';
 import { bindCard } from './ui/kanacard.js';
 import { render } from './ui/render.js';
 loadLocal();
+if (natif) {
+  document.documentElement.classList.add('natif');
+  // copie de la progression gardée par l'iPhone, réunie avant le premier affichage (ou dès qu'elle arrive)
+  await ouvrirCoffre(() => ui.view === 'home' && render());
+  ouvrirAppareil();
+}
 bindUI({
   render,
   view: () => ui.view,
@@ -37,7 +46,16 @@ document.addEventListener('visibilitychange', () => {
   suspendre(partie); // le chrono de Rafale ou du Pinceau attend le retour
   commitGrade();
   cloudFlush();
+  programmer(); // appli iPhone : rappels de la semaine, d'après les révisions à venir
 });
+// Au doigt, pas d'anneau autour d'un bouton que l'appli rend actif (croix de la carte, case retrouvée) : Safari le
+// montrerait. Une touche du clavier le remet.
+addEventListener(
+  'pointerdown',
+  e => document.documentElement.classList.toggle('doigt', e.pointerType === 'touch'),
+  true,
+);
+addEventListener('keydown', () => document.documentElement.classList.remove('doigt'), true);
 // demande au navigateur de ne pas effacer la progression quand la place manque. Chrome et Safari décident seuls ;
 // Firefox poserait la question au joueur dès l'ouverture : on s'abstient.
 if (navigator.storage && navigator.storage.persist && !/firefox/i.test(navigator.userAgent))

@@ -27,6 +27,9 @@ import { startPart } from '../modes/particules.js';
 import { startScene } from '../modes/dialogues.js';
 import { cloud, resetProgress, save, sbDelete, sbLogin, sbLogout, sbSetPw } from '../sync/cloud.js';
 import { deleteLabel } from './account.js';
+import { TN } from '../data/natif.js';
+import { reglerHeure, reglerRappel, reglerVibrations } from '../native/appareil.js';
+import { iphone } from '../native/pont.js';
 import { ui } from './app-state.js';
 import { BASE_AID, strokesOf } from './pad.js';
 import { app, render } from './render.js';
@@ -403,6 +406,15 @@ app.addEventListener('click', e => {
       S[b.dataset.k] = b.checked;
       save();
       break;
+    case 'nvib': // appli iPhone (src/native/appareil.js)
+      reglerVibrations(b.checked);
+      break;
+    case 'nrappel':
+      reglerRappel(b.checked).then(() => ui.view === 'set' && render());
+      break;
+    case 'partager':
+      iphone('Share', 'share', { title: TN.partageTitre, text: JSON.stringify(S) }).catch(() => {}); // feuille refermée
+      break;
     case 'copy': {
       const t = document.getElementById('exp');
       try {
@@ -430,6 +442,9 @@ app.addEventListener('click', e => {
       }
       break;
   }
+});
+app.addEventListener('change', e => {
+  if (e.target instanceof HTMLInputElement && e.target.id === 'rheure') reglerHeure(e.target.value);
 });
 // Aide repliée ouverte ou fermée (details[data-aide]) : retenue pour qu'un réaffichage ne la referme pas.
 // « toggle » ne remonte pas : écoute en capture.

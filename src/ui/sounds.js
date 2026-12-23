@@ -1,5 +1,6 @@
 import { SPK } from './icons.js';
 import { S } from '../core/state.js';
+import { vibrer } from '../native/appareil.js';
 /* ---------- sons (synthétisés, Web Audio) ---------- */
 let AC = null;
 function ac() {
@@ -53,6 +54,7 @@ const SFX = {
   },
 };
 const sfx = n => {
+  vibrer(n); // appli iPhone seulement, même son coupé
   try {
     SFX[n]();
   } catch (e) {}

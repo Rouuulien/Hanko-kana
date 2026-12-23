@@ -18,7 +18,9 @@ Jeu web pour apprendre les hiragana et katakana, avec Koï, une carpe koï qui n
 - **Écriture** : ordre des traits animé et tracé guidé dans les fiches, exercices « dessine ce kana » dans les quiz, et mode **Pinceau** (on reçoit le son, on dessine le kana ; reconnaissance du tracé, de l'ordre et du sens des traits).
 - **Sons**, série de jours, XP.
 
-Installer sur iPhone : ouvrir l'adresse dans Safari → Partager → « Sur l'écran d'accueil ». Sur Android : menu de Chrome → « Installer l'application ».
+L'appli iPhone (`natif/`) embarque le même jeu, avec vibrations et rappel quotidien : voir [`natif/README.md`](natif/README.md).
+
+Installer le site sur iPhone : ouvrir l'adresse dans Safari → Partager → « Sur l'écran d'accueil ». Sur Android : menu de Chrome → « Installer l'application ».
 
 ## Architecture
 

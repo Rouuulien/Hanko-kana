@@ -1,0 +1,10 @@
+{
+  "appId": "io.github.rouuulien.hanko",
+  "appName": "Hanko",
+  "webDir": "www",
+  "zoomEnabled": false,
+  "ios": {
+    "contentInset": "never",
+    "scrollEnabled": true
+  }
+}
