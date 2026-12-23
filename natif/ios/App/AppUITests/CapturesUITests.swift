@@ -92,6 +92,20 @@ final class CapturesUITests: XCTestCase {
         return String(decoding: try JSONSerialization.data(withJSONObject: etat), as: UTF8.self)
     }
 
+    /// Façons d'écrire un texte dans un argument de lancement : iOS lit chaque valeur comme une liste de propriétés, et
+    /// une valeur qui commence par « { » n'arrive pas à l'appli comme du texte.
+    private func arguments(_ texte: String) -> [String] {
+        let echappe = texte.unicodeScalars.map { c -> String in
+            switch c {
+            case "\"": return "\\\""
+            case "\\": return "\\\\"
+            default: return c.isASCII ? String(c) : String(format: "\\U%04x", c.value)
+            }
+        }.joined()
+        let xml = texte.replacingOccurrences(of: "&", with: "&amp;").replacingOccurrences(of: "<", with: "&lt;")
+        return ["\"\(echappe)\"", "<string>\(xml)</string>"]
+    }
+
     // MARK: - Tests
 
     func testPremierLancementEtProgressionGardee() {
@@ -131,12 +145,17 @@ final class CapturesUITests: XCTestCase {
     }
 
     func testCapturesAppStore() throws {
-        app.launchArguments = langue + ["-CapacitorStorage.hanko-kana-v1", try progression()]
-        let debut = Date()
-        app.launch()
-        _ = attendre("Commencer la leçon")
-        attendrePeint(depuis: debut, "captures")
-        _ = attendre("12 jours de suite") // la progression relue dans les préférences
+        continueAfterFailure = true // une étape ratée n'empêche pas les captures suivantes
+        let etat = try progression()
+        for a in arguments(etat) {
+            app.launchArguments = langue + ["-CapacitorStorage.hanko-kana-v1", a]
+            let debut = Date()
+            app.launch()
+            _ = attendre("Commencer la leçon")
+            attendrePeint(depuis: debut, "captures")
+            if element("12 jours de suite").waitForExistence(timeout: 20) { break }
+        }
+        _ = attendre("12 jours de suite", 5) // la progression relue dans les préférences
         capture("1-accueil")
 
         onglet("Tableau")
