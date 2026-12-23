@@ -34,6 +34,11 @@ const THEMES = /** @type {[string, string, string][]} */ ([
     'Faire les courses',
     'パン りんご オレンジ メロン キウイ サラダ キャベツ ハム チーズ ヨーグルト ピザ ハンバーガー ジャム ソース',
   ],
+  [
+    'compter',
+    'Compter',
+    'いち に さん よん ご ろく なな はち きゅう じゅう ひゃく さんびゃく ごひゃく ろっぴゃく はっぴゃく せん いちまん はちじゅう みっつ ゼロ',
+  ],
   ['payer', 'Payer', 'いくら えん おかね カード ふくろ みせ コンビニ ぎんこう これ それ ユーロ'],
   ['deplacer', 'Se déplacer', 'えき きっぷ バス タクシー くるま ふね ホーム ちず まっすぐ えきはどこ えきへいく'],
   [
@@ -42,7 +47,6 @@ const THEMES = /** @type {[string, string, string][]} */ ([
     'どこ ここ こちら トイレ いりぐち でぐち まち ホテル びょういん エレベーター ポスト ミュージアム',
   ],
   ['voyage', 'En voyage', 'にほん にほんご フランス パリ りょこう しゃしん カメラ ガイド せかい ロンドン'],
-  ['compter', 'Compter', 'ひゃく せん ごひゃく さんびゃく ろっぴゃく はちじゅう きゅう ろく みっつ ゼロ'],
   ['gens', 'Les gens', 'わたし ひと なまえ みょうじ かぞく おかあさん おにいさん せんせい わたしは モデル'],
   ['corps', 'Le corps', 'て め みみ くち かお くび ひざ こえ みゃく はなぢ'],
   ['maison', 'À la maison', 'いえ へや まど ドア かべ かぐ かがみ でんわ テレビ エアコン ヒーター ベンチ'],
@@ -72,6 +76,19 @@ const THEME_DE = Object.fromEntries(THEMES.flatMap(t => t.m.map(j => [j, t])));
 /** Réplique choisie à la main comme exemple, quand la première trouvée a un autre sens (よろしく おねがいします : « ravi de
  *  faire ta connaissance ») ou n'est pas la plus simple. @type {Record<string, string>} */
 const EXEMPLES = { おねがいします: 'd-konbini-05', これ: 'd-resto-07' };
+/** Mots sans phrase d'exemple : に y serait la particule, pas le nombre 2. */
+const SANS_EXEMPLE = new Set(['に']);
+
+/** Le piège d'un nombre, sur sa fiche : deux lectures, ou un son qui change. @type {Record<string, string>} */
+const NOTES_MOTS = {
+  よん: 'On dit aussi し. Pour un prix, c’est よん.',
+  なな: 'On dit aussi しち. Pour un prix, c’est なな.',
+  きゅう: 'On dit aussi く. Pour un prix, c’est きゅう.',
+  さんびゃく: 'さん et ひゃく ensemble se disent さんびゃく.',
+  ろっぴゃく: 'ろく et ひゃく ensemble se disent ろっぴゃく.',
+  はっぴゃく: 'はち et ひゃく ensemble se disent はっぴゃく.',
+  いちまん: 'まん ne se dit jamais seul : 10\u00a0000, c’est いちまん.',
+};
 
 /** Ce qui rend lisibles les premiers mots d'un thème, par unité du Parcours. @type {Record<string, string>} */
 const OUVRE = {
@@ -146,4 +163,4 @@ const TM = {
   detail: (k, m) => `${k} kana et ${mots(m)}`,
 };
 
-export { THEMES, THEME, THEME_DE, EXEMPLES, TM };
+export { THEMES, THEME, THEME_DE, EXEMPLES, SANS_EXEMPLE, NOTES_MOTS, TM };

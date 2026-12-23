@@ -83,9 +83,9 @@ test('trou : le mot de l’exercice remplacé par ＿＿', () => {
   assert.equal(exo('d-konbini-01'), undefined);
 });
 
-test('sceneQueue : toutes les répliques, puis les phrases clés, puis les questions (sens, réponse, complète)', () => {
+test('sceneQueue : toutes les répliques, puis les phrases clés, puis les questions (sens, réponse, complète, prix)', () => {
   const rnd = hasard(5);
-  const ordre = { dsens: 0, drep: 1, dfill: 2 };
+  const ordre = { dsens: 0, drep: 1, dfill: 2, dprix: 3 };
   for (const id of Object.keys(SCENE)) {
     const s = SCENE[id],
       q = sceneQueue(id, rnd),
@@ -107,10 +107,14 @@ test('sceneQueue : toutes les répliques, puis les phrases clés, puis les quest
       id,
     );
     for (const x of qs) {
-      assert.equal(x.type, { complete: 'dfill', sens: 'dsens', reponse: 'drep' }[exo(x.c)?.t || 'sens'], x.c);
+      assert.equal(
+        x.type,
+        { complete: 'dfill', sens: 'dsens', reponse: 'drep', prix: 'dprix' }[exo(x.c)?.t || 'sens'],
+        x.c,
+      );
       if (x.type === 'dfill') reste(/** @type {string[]} */ (x.o), decoupe(bonneD(x)));
       else {
-        assert.equal(new Set(x.o).size, 3, x.c);
+        assert.equal(new Set(x.o).size, x.type === 'dprix' ? 4 : 3, x.c);
         assert.ok(x.o?.includes(bonneD(x)), x.c);
       }
     }
@@ -184,7 +188,7 @@ test('finScene : n compte les fois, at daté', () => {
   assert.ok(S.scenes['d-prix'].at > 0);
 });
 
-test('dialRevue : vide sans scène faite ; sinon des dfill ou drep des scènes faites, les répliques ratées d’abord', () => {
+test('dialRevue : vide sans scène faite ; sinon des dfill, drep ou dprix des scènes faites, les répliques ratées d’abord', () => {
   assert.deepEqual(dialRevue(2, hasard(1)), []);
   finScene('d-konbini');
   S.dial['d-konbini-05'] = { n: 2, at: 1 };
@@ -193,7 +197,7 @@ test('dialRevue : vide sans scène faite ; sinon des dfill ou drep des scènes f
     assert.equal(q.length, 2);
     assert.equal(q[0].c, 'd-konbini-05');
     for (const x of q) {
-      assert.ok(x.type === 'dfill' || x.type === 'drep', x.type);
+      assert.ok(['dfill', 'drep', 'dprix'].includes(x.type), x.type);
       assert.equal(LIGNE[x.c].scene, 'd-konbini');
     }
   }

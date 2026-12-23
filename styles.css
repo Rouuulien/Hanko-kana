@@ -1181,6 +1181,35 @@ button {
   font-weight: 500;
   text-align: center;
 }
+/* nombres : le sens en chiffres, et les prix au choix */
+.wd .f.chf {
+  font: var(--t-h2);
+  letter-spacing: 0;
+  color: var(--ink);
+}
+.card.phrase .f.chf {
+  font: var(--t-h1);
+}
+.opt.fr.chf,
+.opt.px {
+  font: var(--t-h2);
+  font-variant-numeric: tabular-nums;
+}
+/* deux colonnes, ou une seule quand le texte est agrandi */
+.opts.prix {
+  grid-template-columns: repeat(auto-fit, minmax(max(40%, calc(var(--u) * 7.5)), 1fr));
+}
+.opt.px {
+  padding: 4px 8px;
+  white-space: nowrap;
+}
+.card.mot .nx {
+  width: 100%;
+  max-width: none;
+  margin: 12px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
 .dsl.mo {
   padding: 2px 14px 2px 4px;
 }

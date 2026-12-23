@@ -16,7 +16,9 @@ import { tipsFor } from '../data/notes.js';
 import { NOTIONS } from '../data/notions.js';
 import { PHRASE, PLECONS, TP } from '../data/particules.js';
 import { LIGNE, SCENES, TD } from '../data/dialogues.js';
-import { dialKey } from '../core/sound.js';
+import { ecrit, kanaPrix } from '../core/nombres.js';
+import { dialKey, prixDe } from '../core/sound.js';
+import { TX } from '../data/prix.js';
 import { LECTURE, bonne, frQ, sonQ, texteQ } from '../core/particules.js';
 import { WORD, WORDS } from '../data/words.js';
 import { choiceReading, readingChoices } from '../core/wordquiz.js';
@@ -350,7 +352,7 @@ function quizV() {
       `<div class="qtop">${quitBtn()}<div class="bar"><i style="width:${pct}%"></i></div>${ui.ses.combo >= 2 ? `<span class="combo">×${ui.ses.combo}</span>` : ''}${muteBtn()}</div>`,
     );
   }
-  if (['dline', 'dkey', 'dfill', 'dsens', 'drep'].includes(cur().type)) {
+  if (['dline', 'dkey', 'dfill', 'dsens', 'drep', 'dprix'].includes(cur().type)) {
     const pct = Math.round(((ui.ses.i + (ui.ses.ans ? 1 : 0)) / ui.ses.queue.length) * 100);
     return sceneQV(
       cur(),
@@ -438,6 +440,9 @@ function missV(c) {
   if (q)
     return `<button class="mk mkp" data-act="say" data-t="${sonQ(q)}"><span lang="ja">${texteQ(q)}</span><small>${frQ(q)}</small></button>`;
   if (MOT_E[c] && !ITEMS[c] && !WORD[c]) return missEar(c);
+  // prix raté : celui qu'il fallait entendre (clé de son « @id=prix »)
+  if (c[0] === '@')
+    return `<button class="mk mkp" data-act="say" data-t="${c}"><span lang="ja">${kanaPrix(prixDe(c))}</span><small>${TX.yens(ecrit(prixDe(c)))}</small></button>`;
   // réplique de dialogue ratée : la réplique, son français, son son
   if (LIGNE[c])
     return `<button class="mk mkp" data-act="say" data-t="${dialKey(c)}"><span lang="ja">${LIGNE[c].j}</span><small>${LIGNE[c].f}</small></button>`;

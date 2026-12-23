@@ -68,6 +68,17 @@ test('aucune faute d’accessibilité sur les écrans du jeu', async ({ hanko })
   await page.locator('.opt').first().click();
   await note('scène, réponse');
   await page.locator('[data-act="quit"]').click();
+  await page.locator('[data-act="scene"][data-id="d-prix"]').click();
+  await page.locator('.etapes [data-n="2"]').click();
+  await hanko.run(H => {
+    H.ses.i = H.ses.queue.length - 1;
+    H.render();
+  });
+  await expect(page.locator('.opt.px')).toHaveCount(4);
+  await note('prix entendu');
+  await page.locator('.opt').first().click();
+  await note('prix, réponse');
+  await page.locator('[data-act="quit"]').click();
   await page.locator('[data-act="wface"][data-v="mots"]').click();
   await page.locator('.th:enabled').first().click();
   await note('thème de mots');

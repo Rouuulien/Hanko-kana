@@ -9,6 +9,7 @@ import { mkdirSync, readFileSync, writeFileSync, existsSync, readdirSync, rmSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { soundList } from '../../src/core/sound.js';
+import { kanjiPrix } from './kanji-prix.mjs';
 import { index, info, download } from './lingualibre.mjs';
 
 const ROOT = new URL('../../', import.meta.url).pathname;
@@ -45,11 +46,12 @@ const list = only ? all.filter(x => only.has(x.key)) : all;
 if (only && list.length !== only.size) throw new Error('Clé inconnue dans --seulement');
 
 /* 1. Choix de la source. Kana et mots de l'écoute : seulement la voix Fukujinzuke (une voix unique). Mots : Fukujinzuke d'abord. */
-// les répliques des dialogues ne viennent jamais de Lingua Libre : sans autre son à faire, pas d'index à charger
-const idx = list.some(x => x.kind !== 'dialogue') ? await index(join(CACHE, 'categorie-jpn.json')) : new Map();
+// les répliques et les prix des dialogues ne viennent jamais de Lingua Libre : sans autre son à faire, pas d'index à charger
+const deScene = x => x.kind === 'dialogue' || x.kind === 'prix';
+const idx = list.some(x => !deScene(x)) ? await index(join(CACHE, 'categorie-jpn.json')) : new Map();
 const pick = new Map();
 for (const x of list) {
-  if (x.kind === 'dialogue') {
+  if (deScene(x)) {
     pick.set(x.key, null); // une voix de synthèse par personne : jamais un enregistrement
     continue;
   }
@@ -90,7 +92,14 @@ for (const x of list) {
     throw new Error(`Réplique sans version pour la voix (voix-dialogues.json) : ${x.key}`);
   const M = x.kind === 'word' ? VOIX_M[x.key] : undefined;
   const voice = voixDe(x);
-  const spoken = x.kind === 'phrase' ? VOIX[x.key] : x.kind === 'dialogue' ? VOIX_D[x.key.slice(1)] : M?.lu || x.spoken;
+  const spoken =
+    x.kind === 'phrase'
+      ? VOIX[x.key]
+      : x.kind === 'dialogue'
+        ? VOIX_D[x.key.slice(1)]
+        : x.kind === 'prix'
+          ? kanjiPrix(Number(x.key.split('=')[1]))
+          : M?.lu || x.spoken;
   // réplique, mot de voix-mots.json : la voix, le texte lu et la façon de le dire entrent dans le nom du fichier en
   // cache (corrigé, il est refait)
   const empreinte =

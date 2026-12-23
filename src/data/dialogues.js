@@ -8,7 +8,7 @@
 
 /** @typedef {'toi' | 'autre'} Qui */
 /** @typedef {{ id: string, qui: Qui, j: string, f: string }} Ligne */
-/** @typedef {{ t: 'complete', l: string, mot: string } | { t: 'sens', l: string } | { t: 'reponse', l: string, pieges: [string, string], situation: string }} Exo */
+/** @typedef {{ t: 'complete', l: string, mot: string } | { t: 'sens', l: string } | { t: 'reponse', l: string, pieges: [string, string], situation: string } | { t: 'prix', l: string }} Exo */
 /** @typedef {{ id: string, t: string, cle: string, autre: string, voix: string, icone: string, lignes: Ligne[], exos: Exo[], sais: string[], quand: Record<string, string> }} Scene */
 
 /** Voix de synthèse (Kokoro) de toi, dans toutes les scènes. */
@@ -19,7 +19,7 @@ const VOIX_TOI = 'jf_alpha';
  * phrases clés désignés par ces numéros. `sais` : chaque phrase clé et le moment où la dire.
  * @param {{ id: string, t: string, cle: string, autre: string, voix: string, icone: string,
  *   lignes: [Qui, string, string][],
- *   exos: ([number, 'complete', string] | [number, 'sens'] | [number, 'reponse', string, string, string])[],
+ *   exos: ([number, 'complete', string] | [number, 'sens'] | [number, 'prix'] | [number, 'reponse', string, string, string])[],
  *   sais: [number, string][] }} s
  * @returns {Scene}
  */
@@ -31,8 +31,8 @@ function scene(s) {
     exos: s.exos.map(e =>
       e[1] === 'complete'
         ? { t: 'complete', l: id(e[0]), mot: e[2] }
-        : e[1] === 'sens'
-          ? { t: 'sens', l: id(e[0]) }
+        : e[1] === 'sens' || e[1] === 'prix'
+          ? { t: e[1], l: id(e[0]) }
           : { t: 'reponse', l: id(e[0]), pieges: [e[2], e[3]], situation: e[4] },
     ),
     sais: s.sais.map(([n]) => id(n)),
@@ -153,6 +153,7 @@ const SCENES = [
       [3, 'reponse', 'ありがとう ございました。', 'いらっしゃいませ。', 'Tu n’as pas besoin de sac.'],
       [5, 'reponse', 'いらっしゃいませ。', 'はじめまして。', 'Tu veux manger ton repas chaud.'],
       [7, 'sens'],
+      [6, 'prix'],
     ],
     sais: [
       [3, 'Pour refuser poliment : だいじょうぶ です veut dire ici « ça va comme ça ».'],
@@ -213,6 +214,7 @@ const SCENES = [
       [4, 'complete', 'ごひゃく'],
       [5, 'reponse', 'せん えん です。', 'いらっしゃいませ。', 'Ce prix te convient.'],
       [6, 'sens'],
+      [2, 'prix'],
     ],
     sais: [
       [1, 'いくら veut dire « combien », pour un prix.'],

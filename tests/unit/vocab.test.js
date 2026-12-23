@@ -69,6 +69,8 @@ test('sens proches : jamais deux réponses acceptables', () => {
   assert.equal(V.memeSens(f('わたし'), f('わたしは')), true);
   assert.equal(V.memeSens(f('ちず'), f('カード')), false);
   assert.equal(V.memeSens(f('これ'), f('それ')), false);
+  assert.equal(V.memeSens(f('さん'), f('みっつ')), true, '3 et 3 (objets)');
+  assert.equal(V.memeSens(f('せん'), f('いち')), false);
 });
 
 test('choix : quatre mots dont le bon, aucun de sens proche, du même thème d’abord', () => {
@@ -201,6 +203,7 @@ test('phrase d’exemple : une réplique ou une phrase de Hanko où le mot est e
   });
   assert.equal(V.exemple('はい')?.j.startsWith('はい'), true);
   assert.equal(V.exemple('ぴょんぴょん'), null);
+  assert.equal(V.exemple('に'), null, 'に : la particule n’est pas le nombre 2');
   let n = 0;
   for (const w of WORDS) {
     const e = V.exemple(w.j);

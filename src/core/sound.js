@@ -10,6 +10,8 @@ import { PHRASES } from '../data/particules.js';
 import { parlee, pleine } from './particules.js';
 import { ENREGISTRES, MOTS_DOUTEUX, MOT_E } from '../data/ecoute.js';
 import { LIGNE, SCENE, VOIX_TOI } from '../data/dialogues.js';
+import { PRIX } from '../data/prix.js';
+import { kanaPrix } from './nombres.js';
 /** Clé du son d'une phrase de particules : la phrase pleine, sans espaces. @param {import('../data/particules.js').Phrase} ph */
 const phraseKey = ph => pleine(ph).replace(/ /g, '');
 const PHRASE_SON = new Set(PHRASES.map(phraseKey));
@@ -23,7 +25,7 @@ const PHRASE_SON = new Set(PHRASES.map(phraseKey));
 function soundKey(t) {
   if (typeof t !== 'string') return null;
   if (t[0] === '~') return MOT_E[t.slice(1)] ? t : null; // mot d'une paire de l'écoute (src/data/ecoute.js)
-  if (t[0] === '@') return LIGNE[t.slice(1)] ? t : null; // réplique d'un dialogue (src/data/dialogues.js)
+  if (t[0] === '@') return LIGNE[t.slice(1)] || prixDe(t) ? t : null; // réplique (src/data/dialogues.js) ou prix
   if (ITEMS[t]) return K2H(t);
   if (WORD[t]) return t;
   if (PHRASE_SON.has(t)) return t; // phrase de particules (src/data/particules.js)
@@ -36,8 +38,21 @@ const earKey = j => '~' + j;
 const earText = key => (key[0] === '~' ? key.slice(1) : key);
 /** Clé du son d'une réplique de dialogue : à elle, dite par la voix de la personne qui parle. @param {string} id */
 const dialKey = id => '@' + id;
-/** Texte d'une clé pour la voix de l'appareil : mot d'écoute sans « ~ », réplique en kana sans « @ » ni espaces. @param {string} key */
-const sayText = key => (key[0] === '@' ? (LIGNE[key.slice(1)]?.j || key.slice(1)).replace(/ /g, '') : earText(key));
+/** Clé du son d'un prix, dit à la place de celui d'une réplique : « @d-konbini-06=860 ». @param {string} id @param {number} n */
+const prixKey = (id, n) => `${dialKey(id)}=${n}`;
+/** Clé du son d'une question de dialogue : le prix tiré, ou la réplique. @param {{ c: string, type: string, n?: number }} Q */
+const sonD = Q => (Q.type === 'dprix' ? prixKey(Q.c, Q.n || 0) : dialKey(Q.c));
+/** Le prix d'une clé de prix, 0 pour toute autre clé. @param {string} key */
+function prixDe(key) {
+  const [id, n] = key.slice(1).split('=');
+  return PRIX[id]?.prix.includes(Number(n)) ? Number(n) : 0;
+}
+/** Texte d'une clé pour la voix de l'appareil : mot d'écoute sans « ~ », réplique ou prix en kana sans « @ » ni espaces. @param {string} key */
+function sayText(key) {
+  if (key[0] !== '@') return earText(key);
+  const n = prixDe(key);
+  return (n ? kanaPrix(n) : LIGNE[key.slice(1)]?.j || key.slice(1)).replace(/ /g, '');
+}
 /** Particules seules dites autrement qu'écrites. @type {Record<string, string>} */
 const DITES = { は: 'わ', へ: 'え', を: 'お' };
 /** Texte donné à la synthèse pour une réplique : sans espaces, particules は, へ, を écrites comme elles se disent. @param {string} j */
@@ -90,11 +105,11 @@ function spokenText(w) {
  * Tous les sons à produire, une entrée par clé. `base` : hiragana simples (enregistrés par une même voix) ; `kana` :
  * combinaisons, katakana étendus, ゔ ; `word` : mots ; `phrase` : phrases de particules (synthèse Kokoro) ; `ecoute` : mots des
  * paires de l'écoute (clé « ~mot ») ; `dialogue` : répliques des dialogues (synthèse Kokoro, clé « @id », `voice` : la voix
- * de la personne qui parle). `text` : texte d'origine (recherche chez Lingua Libre) ; `spoken` : texte à faire dire à la synthèse.
- * @returns {{ key: string, file: string, kind: 'base' | 'kana' | 'word' | 'phrase' | 'ecoute' | 'dialogue', spoken: string, text: string, voice?: string }[]}
+ * de la personne qui parle) ; `prix` : prix annoncés dans une scène (clé « @id=prix », même voix). `text` : texte d'origine (recherche chez Lingua Libre) ; `spoken` : texte à faire dire à la synthèse.
+ * @returns {{ key: string, file: string, kind: 'base' | 'kana' | 'word' | 'phrase' | 'ecoute' | 'dialogue' | 'prix', spoken: string, text: string, voice?: string }[]}
  */
 function soundList() {
-  /** @type {Map<string, { key: string, file: string, kind: 'base' | 'kana' | 'word' | 'phrase' | 'ecoute' | 'dialogue', spoken: string, text: string, voice?: string }>} */
+  /** @type {Map<string, { key: string, file: string, kind: 'base' | 'kana' | 'word' | 'phrase' | 'ecoute' | 'dialogue' | 'prix', spoken: string, text: string, voice?: string }>} */
   const m = new Map();
   for (const c in ITEMS) {
     const key = K2H(c);
@@ -125,7 +140,27 @@ function soundList() {
       voice,
     });
   }
+  for (const id in PRIX)
+    for (const n of PRIX[id].prix) {
+      const key = prixKey(id, n),
+        dit = kanaPrix(n).replace(/ /g, '');
+      m.set(key, { key, file: fileOf(key), kind: 'prix', spoken: dit, text: dit, voice: SCENE[LIGNE[id].scene].voix });
+    }
   return [...m.values()];
 }
 
-export { phraseKey, soundKey, soundPath, spokenText, soundList, earKey, earText, dialKey, sayText, parAppareil };
+export {
+  phraseKey,
+  soundKey,
+  soundPath,
+  spokenText,
+  soundList,
+  earKey,
+  earText,
+  dialKey,
+  prixKey,
+  prixDe,
+  sonD,
+  sayText,
+  parAppareil,
+};
