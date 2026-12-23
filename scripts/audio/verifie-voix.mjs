@@ -16,12 +16,20 @@ if (!PY) throw new Error('HANKO_KOKORO_PYTHON : chemin du python du venv Kokoro 
 const VOIX = JSON.parse(readFileSync(join(ROOT, 'scripts/audio/voix-particules.json'), 'utf8'));
 const TITRE_E = JSON.parse(readFileSync(join(ROOT, 'scripts/audio/titres-ecoute.json'), 'utf8'));
 const VOIX_D = JSON.parse(readFileSync(join(ROOT, 'scripts/audio/voix-dialogues.json'), 'utf8'));
-// phrases de particules, et mots de l'écoute (le titre de leur enregistrement se lit comme le mot : titres-ecoute.json)
+const TITRE_M = JSON.parse(readFileSync(join(ROOT, 'scripts/audio/titres-mots.json'), 'utf8'));
+const VOIX_M = JSON.parse(readFileSync(join(ROOT, 'scripts/audio/voix-mots.json'), 'utf8'));
+// phrases de particules, mots donnés en kanji à la synthèse (voix-mots.json) ou cherchés en kanji (titres-mots.json), mots de l'écoute (le titre de leur enregistrement se lit comme le mot : titres-ecoute.json)
 // et répliques des dialogues (version avec kanji : voix-dialogues.json)
 const versionVoix = (/** @type {{ key: string, kind: string, text: string }} */ x) =>
-  x.kind === 'phrase' ? VOIX[x.key] : x.kind === 'dialogue' ? VOIX_D[x.key.slice(1)] : TITRE_E[x.text];
+  x.kind === 'phrase'
+    ? VOIX[x.key]
+    : x.kind === 'dialogue'
+      ? VOIX_D[x.key.slice(1)]
+      : x.kind === 'word'
+        ? VOIX_M[x.key]?.lu || TITRE_M[x.key]
+        : TITRE_E[x.text];
 const phr = soundList()
-  .filter(x => x.kind === 'phrase' || x.kind === 'ecoute' || x.kind === 'dialogue')
+  .filter(x => x.kind === 'phrase' || x.kind === 'ecoute' || x.kind === 'dialogue' || VOIX_M[x.key] || TITRE_M[x.key])
   .map(x => ({ key: x.key, spoken: x.spoken, voix: versionVoix(x) || '' }));
 const dir = mkdtempSync(join(tmpdir(), 'hanko-voix-'));
 const textes = phr.flatMap(x => [x.spoken, x.voix]);
@@ -32,6 +40,8 @@ execFileSync(PY, [join(ROOT, 'scripts/audio/phonemes.py'), join(dir, 'in.json'),
 const p = JSON.parse(readFileSync(join(dir, 'out.json'), 'utf8'));
 // écarts connus où c'est la lecture des kana par misaki qui se trompe, pas la version pour la voix
 const ACCEPTE = /** @type {Record<string, string>} */ ({
+  さんびゃく: 'misaki lit さんびゃく en kana « sanbiyaku » ; 三百 donne bien « sambyaku »',
+  ろっぴゃく: 'même lecture fautive en kana que la réplique ci-dessous',
   '@d-konbini-06': 'misaki lit ろっぴゃく en kana « roppiyaku » ; 六百 donne bien « roppyaku »',
 });
 let n = 0;

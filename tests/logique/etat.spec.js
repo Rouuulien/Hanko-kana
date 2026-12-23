@@ -36,6 +36,7 @@ const FRESH = {
   scenes: {},
   dial: {},
   depart: '',
+  vocab: {},
 };
 
 test('la clé de stockage ne change jamais', async ({ hanko }) => {
@@ -116,6 +117,7 @@ test('ancien format n°1 (avant le dessin) : champs manquants complétés, rien 
     scenes: {},
     dial: {},
     depart: '',
+    vocab: {},
   });
 });
 
@@ -135,6 +137,7 @@ test('ancien format n°2 (avant les niveaux du Pinceau) : bl ajouté à 2, mix v
     scenes: {},
     dial: {},
     depart: '',
+    vocab: {},
   });
 });
 

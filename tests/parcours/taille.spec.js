@@ -1,7 +1,7 @@
 // Taille du texte (docs/superpowers/specs/2026-12-06-revue-lot2-taille-design.md) : sur iPhone, html prend la taille
 // choisie dans Réglages → Taille du texte (-apple-system-body) ; ici, on la simule par la taille de police de html.
 import { test, expect } from '../helpers/hanko.js';
-import { REAL, ouvrir } from './_commun.js';
+import { REAL, ouvrir, ouvrirTheme } from './_commun.js';
 
 test.use({ viewport: { width: 390, height: 844 } });
 
@@ -59,6 +59,11 @@ test('à 200 %, rien ne déborde et aucune page ne défile de côté', async ({ 
     await ouvrir(page, id);
     vus[id] = await debords();
   }
+  await ouvrirTheme(page, 'saluer');
+  vus.theme = await debords();
+  await page.locator('.words > .btn').click();
+  vus.mot = await debords();
+  await page.locator('[data-act="quit"]').click();
   for (const [k, v] of Object.entries(vus)) expect(v, k).toEqual([]);
 });
 

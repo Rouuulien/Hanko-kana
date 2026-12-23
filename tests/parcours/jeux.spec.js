@@ -1,7 +1,7 @@
 // Modes de jeu : Rafale (clavier) et Pinceau (dessin au doigt).
 import { test, expect, T0 } from '../helpers/hanko.js';
 import { dessiner } from '../helpers/joueur.js';
-import { REAL, ouvrir } from './_commun.js';
+import { REAL, ouvrir, ouvrirTheme } from './_commun.js';
 
 test('Rafale, paquet complet : 15 kana tapés au clavier, nouveau record', async ({ hanko }) => {
   const page = (await hanko.open({ state: REAL })).page;
@@ -158,7 +158,7 @@ test('Rafale en mots, particule : こんにちは se tape « konnichiwa », « h
   });
   await page.reload();
   await page.waitForFunction(() => !!globalThis.__hanko);
-  await ouvrir(page, 'mots');
+  await ouvrirTheme(page, 'saluer');
   await expect(page.locator('.wd', { hasText: 'こんにちは' }).locator('.r')).toHaveText('konnichiwa');
   await ouvrir(page, 'rush');
   await page.locator('[data-act="rstart"]').click();

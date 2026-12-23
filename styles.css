@@ -381,7 +381,9 @@ button {
   white-space: nowrap;
   margin: 12px 0 16px;
 }
-.rev {
+/* révisions (.rev) et nouveaux mots (.nv, src/ui/mots-view.js) : un nombre, une phrase, un bouton */
+.rev,
+.nv {
   background: var(--card);
   color: var(--ink);
   border: 1px solid var(--line);
@@ -405,7 +407,8 @@ button {
   font: var(--t-sec);
   letter-spacing: var(--ls-label);
 }
-.rev-n {
+.rev-n,
+.nv-n {
   flex: none;
   width: calc(var(--u) * 2.5); /* 40 px à la taille normale */
   height: calc(var(--u) * 2.5);
@@ -417,7 +420,8 @@ button {
   font: 600 calc(var(--u) * 1.125) var(--f-ui); /* chiffres : suivent la taille du texte, 18 px à la taille normale */
   font-variant-numeric: tabular-nums;
 }
-.rev .btn {
+.rev .btn,
+.nv .btn {
   flex: none;
   min-height: 44px;
   padding: 0 18px;
@@ -1033,6 +1037,158 @@ button {
 .sc .fait svg {
   width: 22px;
   height: 22px;
+}
+/* Mots (src/ui/mots-view.js) : prochaine séance, thèmes, un thème ouvert, fiche, question, fin */
+.vh-m {
+  margin-top: 14px;
+}
+.vm {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  margin: 6px 0 18px;
+  font: var(--t-jp);
+}
+.mt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+  margin: 22px 2px 0;
+  background: var(--pond-veil);
+  box-shadow: 0 0 12px 8px var(--pond-veil);
+  border-radius: var(--r-s);
+}
+.mt h2 {
+  margin: 0;
+  font: var(--t-h2);
+  letter-spacing: var(--ls-h2);
+}
+.mt span {
+  font: var(--t-sec);
+  letter-spacing: var(--ls-label);
+  color: var(--mut);
+}
+.sc.th {
+  grid-template-rows: auto auto 1fr auto; /* la barre d'avancée reste au bas de la carte */
+  min-height: 0;
+}
+.th-b {
+  height: 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--mut) 22%, transparent);
+  overflow: hidden;
+}
+.th-b i {
+  display: block;
+  height: 100%;
+  background: var(--sage);
+}
+.th-h {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: -6px 0 0 -10px;
+}
+.th-h h2 {
+  margin: 0;
+  font: var(--t-h1);
+  letter-spacing: var(--ls-h1);
+  outline: none;
+}
+.words > .btn {
+  width: 100%;
+  margin-top: 12px;
+}
+.wd .lv {
+  display: flex;
+  gap: 3px;
+  margin-top: 6px;
+}
+.wd .lv b {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--mut) 30%, transparent);
+}
+.wd .lv b.on {
+  background: var(--ink);
+}
+.nv-n {
+  border-color: var(--line);
+  color: var(--ink);
+}
+.nv .rev-t {
+  flex-basis: 100px;
+}
+/* mot en grand : --n caractères sur une ligne, dans la largeur de sa carte */
+.card.mot,
+.prompt.mot {
+  container-type: inline-size;
+}
+.card.mot {
+  justify-items: center;
+}
+.prompt.mot {
+  min-height: 180px;
+  padding: 16px;
+}
+.mot .pk.pkm {
+  font-size: min(64px, calc(92cqi / var(--n)));
+  line-height: 1.25;
+}
+@media (max-height: 600px) {
+  .prompt.mot {
+    min-height: 130px;
+  }
+}
+.prf {
+  margin: 0;
+  font: var(--t-h1);
+  text-align: center;
+}
+.mex {
+  display: grid;
+  gap: 3px;
+  justify-items: center;
+  width: 100%;
+  margin-top: 12px;
+  padding: 16px 0 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  color: var(--ink);
+  text-align: center;
+}
+.mex small,
+.card.phrase .mex .r {
+  font: var(--t-sec);
+  letter-spacing: var(--ls-label);
+  color: var(--mut);
+}
+.card.phrase .mex .j {
+  font: var(--t-jp);
+}
+.card.phrase .mex .f {
+  margin: 0;
+  font: var(--t-body);
+  letter-spacing: 0;
+}
+.opt.fr {
+  padding: 8px 12px;
+  font: var(--t-body);
+  font-weight: 500;
+  text-align: center;
+}
+.dsl.mo {
+  padding: 2px 14px 2px 4px;
+}
+.dsl.mo .f {
+  margin-left: auto;
+  font: var(--t-body);
+  color: var(--mut);
+  text-align: right;
 }
 /* Dialogues : scène en cours (src/ui/dialogues-view.js) : bulles, œil des traductions, tuiles, récapitulatif */
 .scap {

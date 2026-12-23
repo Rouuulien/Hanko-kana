@@ -48,3 +48,8 @@ test('crédits : chaque auteur est cité avec la licence de ses fichiers', async
     );
   }
 });
+
+test('mots mal dits par la synthèse : un vrai enregistrement les sort de la liste', async () => {
+  const { MOTS_DOUTEUX } = await import('../../src/data/ecoute.js');
+  for (const j of MOTS_DOUTEUX) assert.equal(SRC[j]?.src, 'kokoro', j);
+});

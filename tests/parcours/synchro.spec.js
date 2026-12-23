@@ -25,6 +25,7 @@ test.describe('Supabase', () => {
         scenes: {},
         dial: {},
         depart: '',
+        vocab: {},
       }),
     );
     expect(sortKeys(await hanko.stored())).toEqual(
@@ -41,6 +42,7 @@ test.describe('Supabase', () => {
         scenes: {},
         dial: {},
         depart: '',
+        vocab: {},
       }),
     );
     await page.locator('header [data-act="settings"]').click();
@@ -130,6 +132,20 @@ test.describe('Supabase', () => {
     await page.locator('[data-act="go"]').first().click();
     await finirQuiz(hanko);
     await expect.poll(async () => (await hanko.fake()).rows['joueur-1'].done['h-ta'], { timeout: 5000 }).toBe(true);
+  });
+
+  test('mots appris sur deux appareils : réunis ici et en ligne, les kana intacts', async ({ hanko }) => {
+    const mot = { box: 3, due: T0 + 9 * HOUR };
+    await hanko.open({
+      state: { ...REAL, vocab: { いえ: mot } },
+      supabase: { session: SESSION, remote: { ...REAL, vocab: { うえ: mot }, at: REAL.at + 1 } },
+    });
+    await synced(hanko);
+    expect(await hanko.run(H => H.S.vocab)).toEqual({ いえ: mot, うえ: mot });
+    expect(await hanko.run(H => H.S.learned)).toEqual(REAL.learned);
+    await expect
+      .poll(async () => Object.keys((await hanko.fake()).rows['joueur-1'].vocab || {}).sort(), { timeout: 5000 })
+      .toEqual(['いえ', 'うえ'].sort());
   });
 
   test('non connecté : progression locale seulement, invitation à créer un compte', async ({ hanko }) => {
@@ -228,6 +244,7 @@ test.describe('compte Claude (version claude.ai)', () => {
         scenes: {},
         dial: {},
         depart: '',
+        vocab: {},
       }),
     );
     await page.locator('header [data-act="settings"]').click();

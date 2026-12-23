@@ -5,9 +5,11 @@ import { AIDE } from '../data/aide.js';
 import { DEP } from '../data/depart.js';
 import { TR } from '../data/entrainer.js';
 import { OBJ } from '../data/objectif.js';
+import { TM } from '../data/themes.js';
 import { minutes, semaine } from '../core/objectif.js';
 import { TXT } from '../data/carte.js';
-import { appris, dueList, nextDue } from '../core/srs.js';
+import { appris, nextDue } from '../core/srs.js';
+import { aReviser, surMot } from '../core/vocab.js';
 import { S } from '../core/state.js';
 import { ITEMS, LES, TOTAL, UNITS, lineCue, unitItems } from '../data/kana.js';
 import { tipsFor } from '../data/notes.js';
@@ -42,6 +44,7 @@ import { koiSeal } from './koi.js';
 import { oeil, saisV, sceneQV, scenesV } from './dialogues-view.js';
 import { conseilV, trainV } from './entrainer-view.js';
 import { logoSeal } from './logo.js';
+import { missMot, motCarteV, motQV, motsDuJourV, motsFinV, motsV, themeOuvert } from './mots-view.js';
 import { muteBtn } from './sounds.js';
 import { canHear } from './voice.js';
 import { earQV, missEar, nexEar, notionCards } from './ecoute-view.js';
@@ -107,7 +110,9 @@ function suiteV(vus) {
 /** Onglet Accueil (maquette « Accueil clair ») : leçon du jour, révisions, progression compacte (Koï nage en fond : src/ui/pond.js). */
 function todayV() {
   const nx = nextLesson(),
-    due = dueList().length,
+    dus = aReviser(),
+    due = dus.length,
+    dm = dus.filter(x => x.mot).length,
     sus = appris(),
     nl = sus.length,
     ms = sus.filter(c => S.learned[c].box >= 4).length;
@@ -122,8 +127,9 @@ function todayV() {
   <button class="btn ac" data-act="lesson" data-id="${nx.id}">Commencer la leçon</button></article>`
       : suiteV(nl)
   }
-  <div class="rev"><span class="rev-n">${due}</span><div class="rev-t"><b>${due ? 'kana à réviser' : 'Révisions à jour'}</b><span>${due ? 'Le bon moment pour ta mémoire.' : nextDue()}</span></div>
+  <div class="rev"><span class="rev-n">${due}</span><div class="rev-t"><b>${due ? TM.aRevoir(due - dm, dm) : 'Révisions à jour'}</b><span>${due ? (dm && dm < due ? TM.detail(due - dm, dm) : 'Le bon moment pour ta mémoire.') : nextDue()}</span></div>
   ${due ? `<button class="btn gh" data-act="review">Réviser</button>` : nl ? `<button class="btn gh" data-act="practice">Entraînement libre</button>` : ''}</div>
+  ${motsDuJourV(due)}
   ${goalV()}
   <div class="progress"><span class="mut">Ta progression</span><div class="prog"><i style="width:${Math.round((nl / TOTAL) * 100)}%"></i></div>
   <div class="figs">${fig(`${nl} / ${TOTAL}`, 'kana vus')}${fig(ms, 'maîtrisés')}${fig(`${rw} / ${WORDS.length}`, 'mots lisibles')}</div></div>
@@ -219,16 +225,6 @@ function sheetV() {
   <div class="leg">Nouveau <i></i> Maîtrisé</div></div>`;
 }
 
-/** Face Mots de l'onglet Dialogues : la liste des mots, lisibles d'abord. */
-function motsV() {
-  const r = WORDS.filter(w => canRead(w)),
-    l = WORDS.filter(w => !canRead(w));
-  const card = (w, ok) =>
-    `<button class="wd ${ok ? '' : 'locked'}" data-act="say" data-t="${w.j}" aria-label="${w.j}, ${w.r}, ${w.f}"><span class="j" lang="ja">${w.j}</span><span class="r${hideRomaji(w.t) ? ' rh' : ''}">${w.r}</span><span class="f">${w.f}</span></button>`;
-  return `<p class="lead">${r.length ? `Tu peux lire <b>${r.length} mots</b>. Les autres se dévoileront au fil des leçons.` : `Aucun mot lisible pour l’instant. Après les voyelles, tu liras déjà <span class="w" lang="ja">あい</span> !`}</p>
-  <details class="aide" data-aide="wlong"${ui.aide.wlong ? ' open' : ''}><summary>${AIDE.longues}</summary><p class="mut wlong">Un «&nbsp;ou&nbsp;» après un son en «&nbsp;o&nbsp;», ou le trait <span lang="ja">ー</span>, allonge la voyelle. <span lang="ja">ぎんこう</span> (ginkou) se dit «&nbsp;ginkō&nbsp;», <span lang="ja">コーヒー</span> «&nbsp;kōhī&nbsp;».</p></details>
-  <div class="wgrid">${r.map(w => card(w, true)).join('')}${l.map(w => card(w, false)).join('')}</div>`;
-}
 /** Onglet Dialogues : deux faces, Scènes (par défaut) et Mots ; la face choisie n'est pas sauvegardée. */
 function wordsV() {
   const faces = [
@@ -237,7 +233,7 @@ function wordsV() {
   ]
     .map(([v, t]) => `<button data-act="wface" data-v="${v}" aria-pressed="${ui.wface === v}">${t}</button>`)
     .join('');
-  return `<div class="words"><nav class="seg" aria-label="${TD.onglet}">${faces}</nav>${ui.wface === 'mots' ? motsV() : scenesV()}</div>`;
+  return `<div class="words">${themeOuvert() ? '' : `<nav class="seg" aria-label="${TD.onglet}">${faces}</nav>`}${ui.wface === 'mots' ? motsV() : scenesV()}</div>`;
 }
 
 /** Bouton Quitter de la fiche et du quiz. */
@@ -278,6 +274,7 @@ function notionV(L) {
   ${!last ? `<p class="skip"><button class="link" data-act="go">Tu connais déjà ? Passe au quiz</button></p>` : ''}</div>`;
 }
 function cardsV() {
+  if (ui.ses.kind === 'mots') return motCarteV();
   if (LES[ui.ses.id].part) return partCardsV(LES[ui.ses.id]);
   if (LES[ui.ses.id].notion) return notionV(LES[ui.ses.id]);
   const L = LES[ui.ses.id],
@@ -345,6 +342,14 @@ function partQV(Q) {
 }
 function quizV() {
   if (cur().type === 'part' || cur().type === 'pread') return partQV(cur());
+  if (surMot(cur())) {
+    const base = ui.ses.kind === 'mots' ? 30 : 0,
+      pct = base + Math.round(((ui.ses.i + (ui.ses.ans ? 1 : 0)) / ui.ses.queue.length) * (100 - base));
+    return motQV(
+      cur(),
+      `<div class="qtop">${quitBtn()}<div class="bar"><i style="width:${pct}%"></i></div>${ui.ses.combo >= 2 ? `<span class="combo">×${ui.ses.combo}</span>` : ''}${muteBtn()}</div>`,
+    );
+  }
   if (['dline', 'dkey', 'dfill', 'dsens', 'drep'].includes(cur().type)) {
     const pct = Math.round(((ui.ses.i + (ui.ses.ans ? 1 : 0)) / ui.ses.queue.length) * 100);
     return sceneQV(
@@ -426,8 +431,9 @@ function quizV() {
   <div class="qz${A ? ' ans' : ''}${draw ? ' draw' : ''}"><p class="qcap" role="heading" aria-level="1"><span class="ask">${ask}</span></p><div class="prompt${draw ? ' short' : ''}">${pr}${listen}</div>${body}${fb}</div>`;
 }
 
-/** Un élément « à retravailler » : kana ou mot, ou phrase de particules (lecture de は comprise). @param {string} c */
+/** Un élément « à retravailler » : kana ou mot (`v:` : mot et son sens), ou phrase de particules (lecture de は comprise). @param {string} c */
 function missV(c) {
+  if (c.startsWith('v:')) return missMot(c.slice(2));
   const q = PHRASE[c] ? { c, type: 'part' } : LECTURE[c] ? { c, type: 'pread' } : null;
   if (q)
     return `<button class="mk mkp" data-act="say" data-t="${sonQ(q)}"><span lang="ja">${texteQ(q)}</span><small>${frQ(q)}</small></button>`;
@@ -438,6 +444,7 @@ function missV(c) {
   return `<button class="mk" data-act="say" data-t="${c}"><span lang="ja">${c}</span><small>${ITEMS[c] ? ITEMS[c].r : WORD[c].r}</small></button>`;
 }
 function resV() {
+  if (ui.ses.kind === 'mots') return motsFinV();
   const pc = Math.round(ui.ses.score * 100),
     k = ui.ses.kind,
     miss = [...ui.ses.miss],
@@ -489,7 +496,7 @@ function resV() {
   else
     talk = ui.ses.pass
       ? miss.length
-        ? 'Revois les kana ci-dessus, ils reviendront bientôt dans tes révisions.'
+        ? `${miss.some(c => c.startsWith('v:')) ? 'Revois-les' : 'Revois les kana ci-dessus'}, ils reviendront bientôt dans tes révisions.`
         : 'Sans faute, bravo !'
       : 'Pas grave : refais un tour des leçons de l’unité et retente le test.';
   if (allDone() && k === 'lesson' && !nl) talk = 'Tu as vu tous les kana, bravo ! Tes révisions feront le reste.';

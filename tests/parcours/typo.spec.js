@@ -2,7 +2,7 @@
 // Noto Sans JP pour le japonais courant, Klee One pour les kana à apprendre.
 import { test, expect } from '../helpers/hanko.js';
 import { GRANDS } from '../helpers/typo.js';
-import { REAL, ouvrir } from './_commun.js';
+import { REAL, ouvrir, ouvrirTheme } from './_commun.js';
 
 test.use({ viewport: { width: 390, height: 844 } });
 
@@ -56,7 +56,7 @@ test('jetons calculés : marque, texte, onglets, boutons, titres, mot japonais e
   expect(Math.abs(parseFloat(titre.ls) + 0.5)).toBeLessThan(0.05);
   expect(titre.family).toMatch(/^"?Inter/);
 
-  await ouvrir(page, 'mots');
+  await ouvrirTheme(page, 'table');
   const mot = await style(page, '.wd .j');
   expect([mot.size, mot.lh, mot.weight]).toEqual(['24px', '32px', '400']);
   expect(mot.family).toMatch(/^"?Noto Sans JP/);

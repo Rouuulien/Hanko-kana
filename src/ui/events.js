@@ -26,6 +26,7 @@ import { startDuel } from '../modes/duel.js';
 import { startPart } from '../modes/particules.js';
 import { accepter, choisir, reprendreAZero } from '../modes/depart.js';
 import { goEtape, startScene } from '../modes/dialogues.js';
+import { startMots } from '../modes/mots.js';
 import { jouer } from '../modes/entrainer.js';
 import { cloud, resetProgress, save, sbDelete, sbLogin, sbLogout, sbSetPw } from '../sync/cloud.js';
 import { deleteLabel } from './account.js';
@@ -98,7 +99,8 @@ app.addEventListener('click', e => {
         ui.tab = 'train';
       } else {
         if (id === ui.tab && ui.view === 'home') {
-          ui.scroll[id] = 0; // toucher l'onglet déjà ouvert remonte en haut
+          ui.scroll[id] = 0; // toucher l'onglet déjà ouvert remonte en haut, et referme un thème de mots
+          if (id === 'words') ui.theme = '';
           window.scrollTo(0, 0);
         }
         ui.tab = id;
@@ -169,7 +171,27 @@ app.addEventListener('click', e => {
       break;
     case 'wface': // onglet Dialogues : Scènes ou Mots ; état d'interface, non sauvegardé
       ui.wface = b.dataset.v === 'mots' ? 'mots' : 'scenes';
+      ui.theme = '';
       render();
+      break;
+    case 'theme': // face Mots : un thème s'ouvre en haut de l'écran ; son titre est annoncé
+      ui.theme = /** @type {string} */ (id);
+      ui.scroll.themes = window.scrollY;
+      render();
+      window.scrollTo(0, 0);
+      app.querySelector('.th-h h2')?.focus({ preventScroll: true });
+      break;
+    case 'themes': {
+      // retour aux thèmes, là où on les avait laissés
+      const t = ui.theme;
+      ui.theme = '';
+      render();
+      window.scrollTo(0, ui.scroll.themes || 0);
+      app.querySelector(`[data-act="theme"][data-id="${t}"]`)?.focus({ preventScroll: true });
+      break;
+    }
+    case 'mots':
+      startMots(/** @type {string} */ (id));
       break;
     case 'scene':
       startScene(/** @type {string} */ (b.dataset.id), Number(b.dataset.n || 0));

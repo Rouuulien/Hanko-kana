@@ -7,7 +7,8 @@ const ui = {
   train: '', // onglet Entraîner : mode dont les réglages sont ouverts, rush (Rafale), brush (Pinceau) ou duel (Duels) ; '' aucun
   dep: null, // point de départ (src/modes/depart.js) : null, {} (rouvert depuis les Réglages) ou le bilan { choix, unites, lignes }
   duelFace: 'oeil', // face des Duels : oeil (kana qui se ressemblent) ou oreille (sons proches), non sauvegardée
-  wface: 'scenes', // face de l'onglet Dialogues (id words) : scenes (les scènes) ou mots (la liste de mots), non sauvegardée
+  wface: 'scenes', // face de l'onglet Dialogues (id words) : scenes (les scènes) ou mots (les thèmes de mots), non sauvegardée
+  theme: '', // thème de mots ouvert dans la face Mots (src/data/themes.js) ; '' : la liste des thèmes
   trad: true, // dialogues : romaji et français affichés sous les bulles (œil), visibles au départ, non sauvegardé
   scroll: {}, // position de défilement de chaque onglet, retrouvée au retour (non sauvegardée)
   aide: {}, // aides repliées ouvertes (Tableau : sheet, Mots : wlong), gardées aux réaffichages (non sauvegardé)

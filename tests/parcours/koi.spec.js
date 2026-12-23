@@ -16,7 +16,7 @@ test('l’Accueil n’a pas de Koï de profil : elle nage dans le bassin', async
 test('plus de Koï de profil ni de bulle : Mots, Rafale, Pinceau, fiche, retour du quiz', async ({ hanko }) => {
   const page = (await hanko.open({ state: REAL })).page;
   await ouvrir(page, 'mots');
-  await expect(page.locator('.words .lead')).toContainText('mots');
+  await expect(page.locator('.words .mt')).toContainText('connu');
   await expect(profil(page)).toHaveCount(0);
   await ouvrir(page, 'rush');
   await expect(page.locator('.rset .lead')).toBeVisible();

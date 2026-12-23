@@ -1,5 +1,6 @@
 // Romaji qui s'efface : caché pour les kana bien sus (niveau 3 et plus) dans le Tableau, les Mots et les mots cités.
 import { test, expect } from '../helpers/hanko.js';
+import { THEME_DE } from '../../src/data/themes.js';
 import { REAL } from './_commun.js';
 import { ouvrirQuiz } from '../helpers/joueur.js';
 
@@ -42,11 +43,14 @@ test('toucher : la lecture apparaît 2 s après le dernier toucher, puis se cach
 
 test('Mots : あい sans romaji, traduction visible ; un mot avec き garde son romaji', async ({ hanko }) => {
   const page = await onglet(hanko, 'words');
+  await page.locator('[data-act="theme"][data-id="quotidien"]').click();
   const ai = page.locator('.wd[data-t="あい"]');
   await expect(ai.locator('.r')).toBeHidden();
   await expect(ai.locator('.f')).toBeVisible();
-  await expect(ai).toHaveAttribute('aria-label', 'あい, ai, amour'); // lecteur d'écran : la lecture reste
+  await expect(ai).toHaveAttribute('aria-label', 'あい, ai, amour, pas encore appris'); // lecteur d'écran : la lecture reste
   const avecKi = await hanko.run(H => H.WORDS.find(w => w.t.includes('き') && H.canRead(w)).j);
+  await page.locator('[data-act="themes"]').click();
+  await page.locator(`[data-act="theme"][data-id="${THEME_DE[avecKi].id}"]`).click();
   await expect(page.locator(`.wd[data-t="${avecKi}"] .r`)).toBeVisible();
 });
 

@@ -4,7 +4,7 @@ import { canRead, wordsWith } from '../core/reading.js';
 import { lookalikes, noteMix, pairHint } from '../core/duels.js';
 import { earHint, earOpts, noteEar, sosiesSon, wearQueue, wearRevue } from '../core/ecoute.js';
 import { TE } from '../data/ecoute.js';
-import { IV, appris, dueList, grade } from '../core/srs.js';
+import { IV, appris, grade } from '../core/srs.js';
 import { S } from '../core/state.js';
 import { ITEMS, LES, UN, unitItems } from '../data/kana.js';
 import { NOTE_P, NOTE_S } from '../data/notes.js';
@@ -13,6 +13,7 @@ import { PHRASE, TP } from '../data/particules.js';
 import { bonne, notePart, partQueue } from '../core/particules.js';
 import { bonneD, dialRevue, finScene, noteDial } from '../core/dialogues.js';
 import { WORD, WORDS } from '../data/words.js';
+import { aReviser, apprend, connus, noterMot, question, revision, seance, surMot } from '../core/vocab.js';
 import { choiceReading, readingOk } from '../core/wordquiz.js';
 import { KS, canDraw, drawOK } from '../draw/strokes.js';
 import { save } from '../sync/cloud.js';
@@ -99,6 +100,7 @@ function notionQueue(id) {
   ];
 }
 function lessonQueue() {
+  if (ui.ses.kind === 'mots') return seance(ui.ses.items, earOK());
   if (LES[ui.ses.id].part) return partQueue(ui.ses.id);
   if (LES[ui.ses.id].notion) return notionQueue(ui.ses.id);
   const N = ui.ses.items,
@@ -133,13 +135,18 @@ function startTest(uid) {
   render();
 }
 function startReview(practice) {
-  const cs = practice ? sample(appris(), 15) : dueList().slice(0, 20);
-  if (!cs.length) return;
-  ui.ses = { kind: practice ? 'practice' : 'review', set: new Set(cs) };
+  // kana et mots ensemble ; en entraînement libre, un tiers de mots quand il y en a d'appris
+  const libre = () => {
+    const mots = sample(connus(), 5);
+    return [...sample(appris(), 15 - mots.length).map(c => ({ c, mot: false })), ...mots.map(c => ({ c, mot: true }))];
+  };
+  const xs = practice ? libre() : aReviser().slice(0, 20);
+  if (!xs.length) return;
+  ui.ses = { kind: practice ? 'practice' : 'review', set: new Set(xs.filter(x => !x.mot).map(x => x.c)) };
   // en fin de séance, deux « Quel mot entends-tu ? » (paires des leçons faites), puis deux questions de dialogue
   // (scènes faites, répliques ratées d'abord) : sans effet sur les niveaux
   initQuiz([
-    ...shuffle(cs).map(c => ({ c, type: pickType(S.learned[c].box, c) })),
+    ...shuffle(xs).map(({ c, mot }) => (mot ? revision(c, earOK()) : { c, type: pickType(S.learned[c].box, c) })),
     ...(earOK() ? wearRevue(2) : []),
     ...dialRevue(2),
   ]);
@@ -151,6 +158,12 @@ function commitGrade() {
   const A = ui.ses && ui.ses.ans;
   if (!A || !A.toGrade) return;
   const c = A.toGrade;
+  if (surMot(cur())) {
+    noterMot(c, A.ok);
+    A.toGrade = null;
+    save();
+    return;
+  }
   // copie d'avant la note : « J'avais juste » peut encore la reprendre (appli mise en arrière-plan puis reprise)
   A.graded = { c, L: S.learned[c] && { ...S.learned[c] } };
   grade(c, A.ok);
@@ -177,7 +190,8 @@ function settle(ok, extra) {
   let msg = ok ? pick(['Bien vu !', 'Exact !', 'Parfait.', 'Oui, c’est ça !', 'Sugoi !']) : 'Pas tout à fait.';
   if (ok && ui.ses.combo >= 3 && ui.ses.combo % 3 === 0) msg = `Série de ${ui.ses.combo} !`;
   let tip = '';
-  if (!ok && ITEMS[Q.c]) {
+  const mot = surMot(Q); // き, め et て sont aussi des kana : une question sur un mot se reconnaît à son type
+  if (!ok && !mot && ITEMS[Q.c]) {
     const h = K2H(Q.c);
     tip =
       NOTE_S[Q.c] ||
@@ -245,11 +259,14 @@ function settle(ok, extra) {
     if (ok) {
       ui.ses.ok++;
       ui.ses.xp += 2;
-    } else ui.ses.miss.add(Q.c);
-    // seuls les kana ont un niveau : un mot de l'écoute n'est jamais noté
-    const g = ITEMS[Q.c] && (ui.ses.kind === 'review' || ui.ses.kind === 'test' || (ui.ses.kind === 'lesson' && Q.rev));
-    if (g && !ui.ses.graded.has(Q.c)) {
-      ui.ses.graded.add(Q.c);
+    } else ui.ses.miss.add(mot ? 'v:' + Q.c : Q.c);
+    // seuls les kana et les mots appris avec leur sens ont un niveau : un mot de l'écoute n'est jamais noté
+    const cle = mot ? 'v:' + Q.c : Q.c;
+    const g = mot
+      ? ui.ses.kind === 'review'
+      : ITEMS[Q.c] && (ui.ses.kind === 'review' || ui.ses.kind === 'test' || (ui.ses.kind === 'lesson' && Q.rev));
+    if (g && !ui.ses.graded.has(cle)) {
+      ui.ses.graded.add(cle);
       ui.ses.ans.toGrade = Q.c;
       // un tracé refusé n'est noté qu'en continuant : « J'avais juste » reste possible jusque-là
       if (ok || !ui.ses.ans.draw) commitGrade();
@@ -259,9 +276,11 @@ function settle(ok, extra) {
   // une erreur revient en fin de série, sauf dans les dialogues : la bonne réponse est montrée, on continue
   if (!ok && !DIAL.has(Q.type))
     ui.ses.queue.push(
-      Q.foe || part
-        ? { c: Q.c, foe: Q.foe, type: Q.type, o: [...Q.o], retry: true }
-        : { c: Q.c, type: again, retry: true },
+      mot
+        ? { ...question(Q.c, Q.type, new Set(ui.ses.items)), retry: true }
+        : Q.foe || part
+          ? { c: Q.c, foe: Q.foe, type: Q.type, o: [...Q.o], retry: true }
+          : { c: Q.c, type: again, retry: true },
     );
   render();
 }
@@ -328,6 +347,10 @@ function finish() {
     if (pass) ui.ses.xp += 20;
   }
   if (ui.ses.kind === 'scene') finScene(ui.ses.id);
+  if (ui.ses.kind === 'mots') {
+    apprend(ui.ses.items);
+    ui.ses.xp += 5;
+  }
   ui.ses.score = sc;
   ui.ses.pass = pass;
   sfx(pass ? 'done' : 'bad');

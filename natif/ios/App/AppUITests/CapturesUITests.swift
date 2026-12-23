@@ -77,6 +77,10 @@ final class CapturesUITests: XCTestCase {
             let box = 1 + (i * 7) % 6
             learned[String(c)] = ["box": box, "due": i % 6 == 0 ? maintenant - 1000 : maintenant + jour * Double(1 + i % 5)]
         }
+        var vocab: [String: Any] = [:]
+        for (i, j) in ["こんにちは", "おはよう", "おやすみなさい", "すみません", "はい", "いいえ", "ごはん", "さかな", "にく", "すし", "しお"].enumerated() {
+            vocab[j] = ["box": 1 + i % 5, "due": maintenant + jour * Double(1 + i % 5)]
+        }
         let f = DateFormatter()
         f.locale = Locale(identifier: "en_US_POSIX")
         f.dateFormat = "yyyy-MM-dd"
@@ -87,7 +91,7 @@ final class CapturesUITests: XCTestCase {
             "done": Dictionary(uniqueKeysWithValues: done.map { ($0, true) }),
             "tests": ["h1": 93], "xp": 1240, "streak": 12, "last": date(-1), "goal": 10,
             "days": [date(0): 372], "stamps": [date(-1): true, date(-2): true, date(-3): true],
-            "scenes": ["d-bonjour": ["n": 2, "at": maintenant]], "at": maintenant,
+            "scenes": ["d-bonjour": ["n": 2, "at": maintenant]], "vocab": vocab, "at": maintenant,
         ]
         return String(decoding: try JSONSerialization.data(withJSONObject: etat), as: UTF8.self)
     }
@@ -187,6 +191,14 @@ final class CapturesUITests: XCTestCase {
         toucher("Au konbini")
         for _ in 0..<3 { toucher("Continuer") }
         capture("5-dialogue")
+        toucher("Quitter")
+
+        toucher("Mots")
+        _ = attendre("Thèmes")
+        capture("7-mots")
+        toucher("Apprendre")
+        _ = attendre("Écouter")
+        capture("8-mot")
         toucher("Quitter")
 
         onglet("Accueil")

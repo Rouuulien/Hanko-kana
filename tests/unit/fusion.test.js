@@ -309,3 +309,19 @@ test('particules (part) : union, l’entrée la plus récente l’emporte par ph
     });
   assert.deepEqual(merge({ learned: {}, part: { x: null } }, { learned: {} }).part, {}, 'entrée abîmée ignorée');
 });
+
+test('mots appris : réunis et arbitrés comme les kana, sans se mélanger à eux', () => {
+  const a = {
+    learned: { き: { box: 6, due: T0 + DAY } },
+    vocab: { き: kana(2, T0), いえ: kana(4, T0 - 2 * DAY), うえ: kana(1, T0) },
+    at: T0,
+  };
+  const b = { learned: {}, vocab: { き: kana(3, T0 - DAY), いえ: kana(1, T0 - HOUR, T0 - HOUR) }, at: T0 - HOUR };
+  for (const r of [merge(a, b), merge(b, a)]) {
+    assert.deepEqual(r.vocab.き, kana(3, T0 - DAY));
+    assert.equal(r.vocab.いえ.box, 1, 'échec que l’autre appareil ne connaît pas');
+    assert.deepEqual(r.vocab.うえ, kana(1, T0));
+    assert.deepEqual(r.learned, { き: { box: 6, due: T0 + DAY } });
+  }
+  assert.deepEqual(merge({ learned: {}, at: 2 }, a).vocab, a.vocab, 'une version d’avant les mots n’efface rien');
+});

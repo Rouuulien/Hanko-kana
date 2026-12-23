@@ -10,6 +10,7 @@ export const GRANDS = [
   '.card .pk',
   '.card.notion .pk',
   '.pk.pkw',
+  '.mot .pk.pkm',
   '.opt.ka',
   '.dk',
   '.kc-lk .dk',
@@ -32,6 +33,7 @@ export const GRANDS = [
   '.fig1 b',
   '.figs .fig1 b',
   '.rev-n',
+  '.nv-n', // le même carré chiffré, pour les nouveaux mots
   '.big-n',
   '.gres .rfigs .fig1 b',
   '.rbar .t',

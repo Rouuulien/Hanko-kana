@@ -6,6 +6,7 @@ import { RAPPEL } from '../data/natif.js';
 import { ld, nextLesson } from './progress.js';
 import { appris } from './srs.js';
 import { S } from './state.js';
+import { connus } from './vocab.js';
 
 /** Nombre de jours programmés d'avance. */
 const JOURS = 7;
@@ -17,8 +18,9 @@ function heureLue(v) {
 /** Texte du rappel à l'instant `t` : ce qui sera à faire à ce moment-là. @param {number} t */
 function texte(t) {
   const sus = appris(),
-    n = sus.filter(c => S.learned[c].due <= t).length;
-  if (n) return RAPPEL.revoir(n);
+    n = sus.filter(c => S.learned[c].due <= t).length,
+    m = connus().filter(j => S.vocab[j].due <= t).length;
+  if (n || m) return RAPPEL.revoir(n, m);
   if (!sus.length) return RAPPEL.premiere;
   return nextLesson() ? RAPPEL.lecon : RAPPEL.libre;
 }

@@ -4,7 +4,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 const API = 'https://commons.wikimedia.org/w/api.php';
-const UA = 'HankoKanaAudio/1.0 (projet personnel)';
+const UA = 'audio-fetch/1.0'; // nom générique : rien sur le projet ni sur son auteur
 const CAT = 'Category:Lingua Libre pronunciation-jpn';
 const TITLE = /^File:LL-Q5287 \(jpn\)-([^-]+)-(.+)\.wav$/i;
 

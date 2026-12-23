@@ -30,6 +30,7 @@ test('la vraie sauvegarde est relue à l’identique', async ({ hanko }) => {
       scenes: {},
       dial: {},
       depart: '',
+      vocab: {},
     }),
   );
 });
@@ -80,6 +81,7 @@ test('ancien format n°1 : relu sans perte, nouveaux réglages par défaut', asy
       scenes: {},
       dial: {},
       depart: '',
+      vocab: {},
     }),
   );
   expect(Object.keys(S.learned)).toHaveLength(15);
@@ -103,6 +105,7 @@ test('ancien format n°2 : relu sans perte, ancienne clé de record Pinceau cons
       scenes: {},
       dial: {},
       depart: '',
+      vocab: {},
     }),
   );
   expect(S.best['brush-h-10']).toEqual(OLD2.best['brush-h-10']);
@@ -131,6 +134,7 @@ test.describe('fusion avec la vraie sauvegarde', () => {
         scenes: {},
         dial: {},
         depart: '',
+        vocab: {},
       }),
     );
   });
@@ -185,6 +189,7 @@ test('code de secours : export puis import sur un autre appareil', async ({ hank
       scenes: {},
       dial: {},
       depart: '',
+      vocab: {},
     }),
   );
 
@@ -209,6 +214,7 @@ test('code de secours : export puis import sur un autre appareil', async ({ hank
       scenes: {},
       dial: {},
       depart: '',
+      vocab: {},
       at: T0,
     }),
   );

@@ -50,6 +50,10 @@ const ENREGISTRES = new Set([
   'ちゃ',
 ]);
 
+/** Mots sans enregistrement que la synthèse dit mal malgré tout (vérifié par transcription, audio/README.md) : la voix de
+ *  l'appareil les dit d'abord, et ils ne sont jamais une question à l'oreille. */
+const MOTS_DOUTEUX = new Set(['こんにゃく', 'みゃく', 'キウイ', 'ヒーター']);
+
 /** Voyelles telles qu'un francophone les lit. */
 const VOYELLE = { a: 'a', i: 'i', u: 'ou', e: 'é', o: 'o' };
 
@@ -147,4 +151,4 @@ const TE = {
     miss ? 'Ces paires reviendront dans tes prochains duels à l’oreille.' : 'Sans faute : ton oreille est fine.',
 };
 
-export { SONS, ENREGISTRES, VOYELLE, AIDE, PAIRES, MOT_E, SORTE, CARTE, TE };
+export { SONS, ENREGISTRES, MOTS_DOUTEUX, VOYELLE, AIDE, PAIRES, MOT_E, SORTE, CARTE, TE };

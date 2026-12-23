@@ -1,7 +1,7 @@
 // @ts-check
 /* ---------- fusion de deux progressions (cet appareil / en ligne) ----------
-   Rien ne doit être perdu : union des kana, des leçons, meilleurs scores et records, XP maximale.
-   Kana connu des deux côtés : un échec que l'autre version ne connaît pas l'emporte, sinon la meilleure boîte.
+   Rien ne doit être perdu : union des kana, des mots, des leçons, meilleurs scores et records, XP maximale.
+   Kana ou mot connu des deux côtés : un échec que l'autre version ne connaît pas l'emporte, sinon la meilleure boîte.
    Série de jours : les jours joués des deux côtés sont réunis. Réglages : ceux de la version la plus récente (champ at). */
 import { beats } from './records.js';
 import { fresh } from './state.js';
@@ -60,10 +60,13 @@ function merge(a, b) {
   const n = (a.at || 0) >= (b.at || 0) ? a : b,
     o = n === a ? b : a,
     r = Object.assign(fresh(), o, n);
-  r.learned = Object.assign({}, o.learned);
-  for (const [c, L] of Object.entries(n.learned || {})) {
-    const p = r.learned[c];
-    r.learned[c] = p ? pickLearned(p, L) : L;
+  // kana et mots appris : même règle, chacun dans son champ (き est à la fois un kana et un mot)
+  for (const k of /** @type {const} */ (['learned', 'vocab'])) {
+    r[k] = Object.assign({}, o[k]);
+    for (const [c, L] of Object.entries(n[k] || {})) {
+      const p = r[k][c];
+      r[k][c] = p ? pickLearned(p, L) : L;
+    }
   }
   r.done = Object.assign({}, o.done, n.done);
   r.tests = Object.assign({}, o.tests);
