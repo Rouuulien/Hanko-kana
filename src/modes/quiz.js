@@ -166,7 +166,7 @@ function ungrade() {
   A.graded = null;
   save();
 }
-/** Exercices des dialogues (une réplique qui arrive, `dline`, n'est pas une question). */
+/** Exercices des dialogues (une réplique qui arrive, `dline`, ou une phrase clé, `dkey`, n'est pas une question). */
 const DIAL = new Set(['dfill', 'dsens', 'drep']);
 function settle(ok, extra) {
   const Q = cur();
@@ -268,7 +268,7 @@ function settle(ok, extra) {
 function answer(i) {
   if (ui.ses.ans) return;
   const Q = cur();
-  if (Q.type === 'dline' || Q.type === 'dfill') return; // une réplique qui arrive, des tuiles : pas de choix
+  if (['dline', 'dkey', 'dfill'].includes(Q.type)) return; // réplique qui arrive, phrase clé, tuiles : pas de choix
   const bon =
     Q.type === 'dsens' || Q.type === 'drep'
       ? bonneD(Q)
@@ -286,9 +286,9 @@ function answerTiles() {
   const v = ui.ses.tuiles.map(i => Q.o[i]).join('');
   settle(v === bonneD(Q), { v });
 }
-/** Une réplique qui arrive : on passe à la suivante, sans note. */
+/** Une réplique qui arrive, une phrase clé à retenir : on passe à la suite, sans note. */
 function lineNext() {
-  if (!ui.ses || ui.ses.ans || cur().type !== 'dline') return;
+  if (!ui.ses || ui.ses.ans || !['dline', 'dkey'].includes(cur().type)) return;
   ui.ses.i++;
   if (ui.ses.i >= ui.ses.queue.length) return finish();
   render();

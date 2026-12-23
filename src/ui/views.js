@@ -41,13 +41,13 @@ import {
 } from './icons.js';
 import { hintBtn, padHTML, padTools } from './pad.js';
 import { koiSeal } from './koi.js';
-import { saisV, sceneQV, scenesV } from './dialogues-view.js';
+import { oeil, saisV, sceneQV, scenesV } from './dialogues-view.js';
 import { logoSeal } from './logo.js';
 import { muteBtn } from './sounds.js';
 import { canHear } from './voice.js';
 import { earQV, missEar, nexEar, notionCards } from './ecoute-view.js';
 import { MOT_E, TE } from '../data/ecoute.js';
-import { esc, pick } from '../util.js';
+import { esc, jaTxt, pick } from '../util.js';
 import { CREDITS } from '../data/credits.js';
 import { TN } from '../data/natif.js';
 import { appareil } from '../native/appareil.js';
@@ -240,8 +240,6 @@ function wordsV() {
 
 /** Bouton Quitter de la fiche et du quiz. */
 const quitBtn = () => `<button class="x" data-act="quit" aria-label="Quitter">${CLOSE}</button>`;
-/** Japonais d'un texte de données balisé pour la police japonaise. @param {string} s */
-const jaTxt = s => s.replace(/[\u3041-\u30ff]+(?: [\u3041-\u30ff]+)*/g, m => `<span lang="ja">${m}</span>`);
 /** Phrase d'exemple : la particule mise en valeur, la traduction dessous, à écouter. @param {string} id */
 function pexV(id) {
   const ph = PHRASE[id],
@@ -345,11 +343,11 @@ function partQV(Q) {
 }
 function quizV() {
   if (cur().type === 'part' || cur().type === 'pread') return partQV(cur());
-  if (['dline', 'dfill', 'dsens', 'drep'].includes(cur().type)) {
+  if (['dline', 'dkey', 'dfill', 'dsens', 'drep'].includes(cur().type)) {
     const pct = Math.round(((ui.ses.i + (ui.ses.ans ? 1 : 0)) / ui.ses.queue.length) * 100);
     return sceneQV(
       cur(),
-      `<div class="qtop">${quitBtn()}<div class="bar"><i style="width:${pct}%"></i></div>${ui.ses.combo >= 2 ? `<span class="combo">×${ui.ses.combo}</span>` : ''}${muteBtn()}</div>`,
+      `<div class="qtop">${quitBtn()}<div class="bar"><i style="width:${pct}%"></i></div>${ui.ses.combo >= 2 ? `<span class="combo">×${ui.ses.combo}</span>` : ''}${oeil()}${muteBtn()}</div>`,
     );
   }
   if (cur().type === 'wear' || (cur().type === 'ear' && cur().foe)) {
@@ -495,7 +493,7 @@ function resV() {
   <div class="rfigs"><div class="fig1"><b>${pc} %</b><span>du premier coup</span></div><div class="fig1"><b>×${ui.ses.best}</b><span>meilleure série</span></div><div class="fig1"><b>+${ui.ses.xp}</b><span>XP</span></div></div>
   ${k === 'scene' ? saisV(ui.ses.id) : miss.length ? `<div class="gmiss"><p>À retravailler</p><div class="mrow">${[...new Set(miss.map(missV))].join('')}</div></div>` : ''}
   <p class="lead">${talk}</p>
-  <div class="gacts">${nl ? `<button class="btn ac" data-act="lesson" data-id="${nl.id}">Leçon suivante</button>` : ''}${k === 'test' && !ui.ses.pass ? `<button class="btn ac" data-act="test" data-id="${ui.ses.id}">Retenter</button>` : ''}${k === 'duel' ? '<button class="btn ac" data-act="dstart">Rejouer</button>' : ''}${k === 'part' ? '<button class="btn ac" data-act="pstart">Rejouer</button>' : ''}${k === 'scene' ? `<button class="btn ac" data-act="scene" data-id="${ui.ses.id}">${TD.rejouer}</button><button class="btn gh" data-act="dautres">${TD.autres}</button>` : '<button class="btn gh" data-act="home">Retour</button>'}</div></div>`;
+  <div class="gacts">${nl ? `<button class="btn ac" data-act="lesson" data-id="${nl.id}">Leçon suivante</button>` : ''}${k === 'test' && !ui.ses.pass ? `<button class="btn ac" data-act="test" data-id="${ui.ses.id}">Retenter</button>` : ''}${k === 'duel' ? '<button class="btn ac" data-act="dstart">Rejouer</button>' : ''}${k === 'part' ? '<button class="btn ac" data-act="pstart">Rejouer</button>' : ''}${k === 'scene' ? `<button class="btn ac" data-act="scene" data-id="${ui.ses.id}" data-n="2">${TD.rejouer}</button><button class="btn gh" data-act="dautres">${TD.autres}</button>` : '<button class="btn gh" data-act="home">Retour</button>'}</div></div>`;
 }
 
 /** Section « Objectif du jour » des Réglages : choix, « Autre » (champ en minutes), « Aucun ». */

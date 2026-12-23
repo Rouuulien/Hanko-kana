@@ -24,7 +24,7 @@ import {
 import { rKey, startRush, stopRush } from '../modes/rush.js';
 import { startDuel } from '../modes/duel.js';
 import { startPart } from '../modes/particules.js';
-import { startScene } from '../modes/dialogues.js';
+import { goEtape, startScene } from '../modes/dialogues.js';
 import { cloud, resetProgress, save, sbDelete, sbLogin, sbLogout, sbSetPw } from '../sync/cloud.js';
 import { deleteLabel } from './account.js';
 import { TN } from '../data/natif.js';
@@ -145,9 +145,12 @@ app.addEventListener('click', e => {
       render();
       break;
     case 'scene':
-      startScene(/** @type {string} */ (b.dataset.id));
+      startScene(/** @type {string} */ (b.dataset.id), Number(b.dataset.n || 0));
       break;
-    case 'dsuite': // dialogue : réplique suivante
+    case 'etape': // dialogue : Découvre, Retiens ou Réponds
+      goEtape(Number(b.dataset.n));
+      break;
+    case 'dsuite': // dialogue : réplique ou phrase clé suivante
       lineNext();
       break;
     case 'tuile': // « Complète » : une tuile de plus, une seule fois chacune
@@ -515,7 +518,7 @@ document.addEventListener('keydown', e => {
   }
   if (ui.view !== 'quiz' || !ui.ses) return;
   if (e.target.tagName === 'BUTTON' || e.target.tagName === 'INPUT') return;
-  if (!ui.ses.ans && cur().type === 'dline' && e.key === 'Enter') {
+  if (!ui.ses.ans && ['dline', 'dkey'].includes(cur().type) && e.key === 'Enter') {
     e.preventDefault();
     lineNext();
     return;

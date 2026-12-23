@@ -2,7 +2,7 @@
 // répliques en kana (un espace entre les mots), leurs exercices et les textes des écrans.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { LIGNE, SCENE, SCENES, TD, VOIX_TOI } from '../../src/data/dialogues.js';
+import { LIGNE, SCENE, SCENES, SENS, TD, VOIX_TOI } from '../../src/data/dialogues.js';
 
 const KANA = /^[ぁ-ゖァ-ーー]+( [ぁ-ゖァ-ーー]+)*[。？]?$/;
 /** Mots d'une réplique, sans ponctuation. @param {string} j */
@@ -80,6 +80,30 @@ test('récapitulatif : sais liste 2 à 5 répliques de la scène', () => {
   }
 });
 
+test('notes : chaque phrase clé dit quand l’employer, et aucune autre réplique', () => {
+  for (const s of SCENES) {
+    assert.deepEqual(Object.keys(s.quand).sort(), [...s.sais].sort(), s.id);
+    for (const [id, t] of Object.entries(s.quand)) {
+      assert.match(t, /^\S.{15,}[.?]$/u, id);
+      assert.ok(t.length <= 110, `${id} : ${t.length} signes`);
+      assert.doesNotMatch(t, /[一-龯]/, id);
+    }
+  }
+});
+
+test('situations : une phrase par « Que réponds-tu ? »', () => {
+  for (const s of SCENES)
+    for (const e of s.exos) if (e.t === 'reponse') assert.match(e.situation, /^[A-ZÀ-Ý].{10,80}\.$/, e.l);
+});
+
+test('mauvaises réponses : chacune a un sens en français, pour expliquer une erreur', () => {
+  const dites = new Set(Object.values(LIGNE).map(l => l.j));
+  for (const s of SCENES)
+    for (const e of s.exos)
+      if (e.t === 'reponse') for (const p of e.pieges) assert.ok(SENS[p] || dites.has(p), `${e.l} : ${p}`);
+  for (const [j, f] of Object.entries(SENS)) assert.match(f, /^[A-ZÀ-Ý].*[.!?]$/, j);
+});
+
 test('au konbini : la scène de la conception', () => {
   assert.deepEqual(
     SCENE['d-konbini'].lignes.map(l => l.j),
@@ -111,8 +135,12 @@ test('textes : TD complet, fin(true) ≠ fin(false)', () => {
     'sais',
     'rejouer',
     'autres',
+    'suivant',
+    'questions',
+    'nomEtapes',
   ])
     assert.ok(typeof TD[k] === 'string' && TD[k].length > 1, k);
   assert.notEqual(TD.fin(true), TD.fin(false));
+  assert.equal(TD.etapes.length, 3);
   assert.ok(TD.faite(1) && TD.faite(3) !== TD.faite(1));
 });

@@ -180,7 +180,7 @@ final class CapturesUITests: XCTestCase {
 
         onglet("Dialogues")
         toucher("Au konbini")
-        toucher("Continuer")
+        for _ in 0..<3 { toucher("Continuer") }
         capture("5-dialogue")
         toucher("Quitter")
 

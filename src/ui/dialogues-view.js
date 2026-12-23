@@ -1,9 +1,10 @@
 /* ---------- dialogues : grille de scènes, scène en cours, récapitulatif ----------
    Grille (onglet Dialogues, face Scènes) : une carte par scène, petite icône au trait dessinée pour Hanko, titre,
-   phrase clé, sceau quand elle est faite. Scène : les répliques en bulles (l'autre à gauche, toi à droite), chacune
-   avec son son ; l'œil affiche romaji et français sous les bulles, jamais sur une réplique d'exercice avant la réponse.
-   Conception : docs/superpowers/specs/2026-12-07-dialogues-design.md. */
-import { bonneD, ouvertes, precedente, romajiLigne, trou } from '../core/dialogues.js';
+   phrase clé, sceau quand elle est faite. Scène en trois étapes : Découvre (les répliques en bulles, l'autre à gauche,
+   toi à droite, traduites), Retiens (une carte par phrase clé), Réponds (les exercices, chacun avec son contexte).
+   L'œil de la barre du haut cache romaji et français, pour se tester.
+   Conception : docs/superpowers/specs/2026-12-23-dialogues-trois-temps-design.md. */
+import { bonneD, choisi, etapeDe, etapes, exo, ouvertes, precedente, romajiLigne, trou } from '../core/dialogues.js';
 import { hideRomaji } from '../core/reading.js';
 import { toks } from '../core/romaji.js';
 import { dialKey } from '../core/sound.js';
@@ -13,6 +14,7 @@ import { ITEMS } from '../data/kana.js';
 import { ui } from './app-state.js';
 import { CHECK, OEIL, OEIL_OFF, SPK } from './icons.js';
 import { koiSeal } from './koi.js';
+import { jaTxt } from '../util.js';
 
 /** Icônes des scènes : trait à l'encre, un accent du rouge de Koï. */
 const ICONES = /** @type {Record<string, string>} */ ({
@@ -42,28 +44,57 @@ function scenesV() {
 /** Romaji d'une réplique, sauf si tous ses kana sont bien sus (règle de hideRomaji, réglage S.romaji). @param {string} j */
 const romajiVu = j => (hideRomaji(toks(j.replace(/[ 、。？]/g, ''))) ? '' : romajiLigne(j));
 
+/** Romaji sans sa ponctuation finale. @param {string} r */
+const nu = r => r.replace(/[.?]$/, '');
+/** Ce qui se lit sous une réplique : tout, seulement son romaji, seulement son français, ou rien.
+ *  @typedef {'tout' | 'romaji' | 'francais' | 'rien'} Aide */
+
 /**
  * Une bulle : la réplique (ou `texte` à sa place), son bouton d'écoute, et sous elle romaji et français quand l'œil
- * est ouvert et que `trad` le permet. `nom` : qui parle, quand la personne change.
- * @param {string} id @param {{ now?: boolean, texte?: string, trad?: boolean, nom?: boolean }} [o]
+ * est ouvert et que `aide` le permet. `nom` : qui parle, quand la personne change.
+ * @param {string} id @param {{ now?: boolean, texte?: string, aide?: Aide, nom?: boolean }} [o]
  */
-function bulle(id, { now = false, texte, trad = true, nom = false } = {}) {
-  const l = LIGNE[id],
-    r = romajiVu(l.j);
+function bulle(id, { now = false, texte, aide = 'tout', nom = false } = {}) {
+  const l = LIGNE[id];
   const qui = l.qui === 'toi' ? TD.toi : SCENE[l.scene].autre;
-  // sous la bulle : le romaji sans sa ponctuation finale, puis le français
-  const tr = trad && ui.trad ? `<span class="tr">${r ? `${r.replace(/[.?]$/, '')} · ` : ''}${l.f}</span>` : '';
+  const r = aide === 'tout' || aide === 'romaji' ? nu(romajiVu(l.j)) : '',
+    f = aide === 'tout' || aide === 'francais' ? l.f : '';
+  const tr =
+    ui.trad && (r || f)
+      ? `<span class="tr">${r ? `<span class="r">${r}</span> ` : ''}${f ? `<span class="f">${f}</span>` : ''}</span>`
+      : '';
   return `<div class="bl ${l.qui}${now ? ' now' : ''}">${nom ? `<span class="qui">${qui}</span>` : ''}<div class="bb"><span class="tx"><span class="j" lang="ja">${texte ?? l.j}</span>${tr}</span><button class="say" data-act="say" data-t="${dialKey(id)}" aria-label="Réécouter">${SPK}</button></div></div>`;
 }
 
-/** Les bulles, avec le nom de qui parle quand la personne change. @param {{ id: string, now?: boolean, texte?: string, trad?: boolean }[]} xs */
+/** Les bulles, avec le nom de qui parle quand la personne change. @param {{ id: string, now?: boolean, texte?: string, aide?: Aide }[]} xs */
 const bulles = xs =>
   xs.map((x, i) => bulle(x.id, { ...x, nom: i === 0 || LIGNE[xs[i - 1].id].qui !== LIGNE[x.id].qui })).join('');
 
-/** Zone de réponse : bouton Continuer, tuiles de « Complète » ou trois choix. @param {import('../core/dialogues.js').QD} Q */
+/** L'œil de la barre du haut : romaji et français visibles, ou cachés pour se tester. */
+const oeil = () =>
+  `<button class="x oeil" data-act="trad" aria-pressed="${ui.trad}" aria-label="${ui.trad ? TD.masquer : TD.afficher}" title="${ui.trad ? TD.masquer : TD.afficher}">${ui.trad ? OEIL : OEIL_OFF}</button>`;
+
+/** Les trois étapes d'une scène, à toucher pour passer de l'une à l'autre. */
+function etapesV() {
+  const n = etapeDe(ui.ses.id, ui.ses.i);
+  return `<nav class="etapes" aria-label="${TD.nomEtapes}">${TD.etapes.map((t, i) => `<button data-act="etape" data-n="${i}"${i === n ? ' aria-current="step"' : ''}><span>${i + 1}. ${t}</span></button>`).join('')}</nav>`;
+}
+
+/** Étape Retiens : une phrase clé, son sens et le moment où la dire. @param {string} id */
+function cleV(id) {
+  const l = LIGNE[id],
+    r = romajiVu(l.j),
+    [, d, fin] = etapes(ui.ses.id),
+    k = ui.ses.i - d,
+    last = ui.ses.i === fin - 1;
+  return `<div class="card phrase"><p class="j" lang="ja">${l.j}</p>${r ? `<p class="r">${nu(r)}</p>` : ''}<p class="f">${l.f}</p><p class="nx">${jaTxt(SCENE[l.scene].quand[id])}</p><button class="say" data-act="say" data-t="${dialKey(id)}">${SPK} Écouter</button></div>
+  <div class="dots">${SCENE[l.scene].sais.map((_, i) => `<i class="${i <= k ? 'on' : ''}"></i>`).join('')}</div>
+  <div class="cnav un"><button class="btn ac" data-act="dsuite">${last ? TD.questions : TD.suivant}</button></div>`;
+}
+
+/** Zone de réponse : tuiles de « Complète » ou trois choix. @param {import('../core/dialogues.js').QD} Q */
 function zone(Q) {
   const A = ui.ses.ans;
-  if (Q.type === 'dline') return `<button class="btn ac" data-act="dsuite">${TD.suite}</button>`;
   if (Q.type === 'dfill') {
     const sel = /** @type {number[]} */ (ui.ses.tuiles || []),
       o = /** @type {string[]} */ (Q.o);
@@ -82,61 +113,71 @@ function zone(Q) {
   const choix = /** @type {string[]} */ (Q.o)
     .map((o, i) => {
       const cls = A ? (o === bon ? 'ok' : i === A.i ? 'bad' : '') : '';
-      const t = Q.type === 'drep' ? `<span lang="ja">${o}</span>` : o;
+      const r = Q.type === 'drep' && ui.trad ? nu(romajiVu(o)) : '';
+      const t =
+        Q.type === 'drep' ? `<span class="tx"><span lang="ja">${o}</span>${r ? `<small>${r}</small>` : ''}</span>` : o;
       return `<button class="opt dl ${cls}" data-act="opt" data-i="${i}" ${A ? 'disabled' : ''}>${t}${cls === 'ok' ? CHECK : ''}</button>`;
     })
     .join('');
   return `<p class="ask2">${Q.type === 'drep' ? TD.askRep : TD.askSens}</p><div class="opts1">${choix}</div>`;
 }
 
-/** Panneau de réponse d'un exercice : juste ou faux, avec la bonne réponse. @param {import('../core/dialogues.js').QD} Q */
+/** Une réplique ou un sens cité dans une phrase : sans sa ponctuation finale (le français garde ! et ?). @param {string} t */
+const cite = t => t.replace(/[。？.]$/, '');
+/** L'erreur expliquée : ce que voulait dire la réponse choisie, puis la bonne. @param {import('../core/dialogues.js').QD} Q */
+function explication(Q) {
+  const bon = cite(bonneD(Q)),
+    x = choisi(Q, ui.ses.ans.i);
+  if (Q.type === 'dfill') return jaTxt(TD.bonne(bon));
+  if (Q.type === 'drep')
+    return jaTxt(`${x ? TD.veutDire(cite(x.j), cite(x.f)) + '<br>' : ''}${TD.bonneRep(bon, cite(LIGNE[Q.c].f))}`);
+  return jaTxt(`${x ? TD.seDit(cite(x.f), cite(x.j)) + '<br>' : ''}${TD.bonSens(bon)}`);
+}
+/** Panneau de réponse d'un exercice : juste, ou faux avec son explication. @param {import('../core/dialogues.js').QD} Q */
 function retour(Q) {
   const A = ui.ses.ans;
   if (!A) return '';
-  const l = LIGNE[Q.c],
-    bon = bonneD(Q);
-  const note = A.ok
-    ? ''
-    : Q.type === 'drep'
-      ? TD.bonneRep(`<span lang="ja">${bon}</span>`, l.f)
-      : TD.bonne(Q.type === 'dfill' ? `<span lang="ja">${bon}</span>` : `«\u00a0${bon}\u00a0»`);
-  return `<div class="fb ${A.ok ? 'ok' : 'bad'}"><div class="fb-in"><div class="fb-m"><div class="msg" id="fbm"><b>${A.msg}</b>${note ? `<span class="note">${note}</span>` : ''}</div></div><button class="btn ${A.ok ? 'ac' : 'gh'}" data-act="next" id="nb" aria-describedby="fbm">Continuer</button></div></div>`;
+  return `<div class="fb ${A.ok ? 'ok' : 'bad'}"><div class="fb-in"><div class="fb-m"><div class="msg" id="fbm"><b>${A.msg}</b>${A.ok ? '' : `<span class="note">${explication(Q)}</span>`}</div></div><button class="btn ${A.ok ? 'ac' : 'gh'}" data-act="next" id="nb" aria-describedby="fbm">Continuer</button></div></div>`;
+}
+
+/** Bulles d'une question : la réplique interrogée, ou pour « Que réponds-tu ? » ce que l'autre vient de dire, puis ta
+ *  réplique une fois la réponse donnée. Jamais ce qui soufflerait la réponse. @param {import('../core/dialogues.js').QD} Q */
+function contexte(Q) {
+  const A = ui.ses.ans;
+  if (Q.type === 'drep') {
+    const p = precedente(Q.c);
+    return [...(p ? [{ id: p, now: !A }] : []), ...(A ? [{ id: Q.c, now: true }] : [])];
+  }
+  if (A) return [{ id: Q.c, now: true }];
+  if (Q.type === 'dsens') return [{ id: Q.c, now: true, aide: /** @type {Aide} */ ('romaji') }];
+  const texte = trou(Q.c).replace('＿＿', `<span class="trou" aria-label="${TD.trou}">＿＿</span>`);
+  return [{ id: Q.c, now: true, aide: /** @type {Aide} */ ('francais'), texte }];
 }
 
 /**
- * Écran d'une réplique de scène (ou d'une question de dialogue des révisions) : titre et œil, bulles déjà dites, la
- * réplique courante (à trou avant la réponse pour « Complète », absente avant la réponse pour « Que réponds-tu ? »),
- * la zone de réponse et le retour. `top` : la barre du haut du quiz.
+ * Écran d'une scène (Découvre, Retiens, Réponds) ou d'une question de dialogue des révisions. `top` : la barre du haut
+ * du quiz. Le titre de la scène est affiché dans les révisions ; dans la scène, les étapes prennent sa place et il
+ * reste annoncé aux lecteurs d'écran.
  * @param {import('../core/dialogues.js').QD} Q @param {string} top
  */
 function sceneQV(Q, top) {
-  const A = ui.ses.ans,
-    l = LIGNE[Q.c];
-  const avant = (
-    ui.ses.kind === 'scene'
-      ? ui.ses.queue.slice(0, ui.ses.i).map((/** @type {{ c: string }} */ x) => x.c)
-      : Q.type === 'drep'
-        ? [precedente(Q.c)].filter(Boolean)
-        : []
-  ).map(id => ({ id: /** @type {string} */ (id) }));
-  const fait = !!A || Q.type === 'dline';
-  const courante =
-    Q.type === 'drep' && !A
-      ? []
-      : [
-          {
-            id: Q.c,
-            now: true,
-            trad: fait,
-            texte:
-              Q.type === 'dfill' && !A
-                ? trou(Q.c).replace('＿＿', `<span class="trou" aria-label="${TD.trou}">＿＿</span>`)
-                : undefined,
-          },
-        ];
-  const tete = `<div class="shead"><span></span><p class="scap" role="heading" aria-level="1">${SCENE[l.scene].t}</p><button class="oeil" data-act="trad" aria-pressed="${ui.trad}" aria-label="${ui.trad ? TD.masquer : TD.afficher}">${ui.trad ? OEIL : OEIL_OFF}</button></div>`;
+  const scene = ui.ses.kind === 'scene',
+    e = exo(Q.c),
+    titre = SCENE[LIGNE[Q.c].scene].t;
+  const tete = scene
+    ? `<p class="scap vh" role="heading" aria-level="1">${titre} ${TD.etapes[etapeDe(ui.ses.id, ui.ses.i)]}</p>${etapesV()}`
+    : `<p class="scap" role="heading" aria-level="1">${titre}</p>`;
+  let corps;
+  if (Q.type === 'dline') {
+    const xs = ui.ses.queue
+      .slice(0, ui.ses.i + 1)
+      .map((/** @type {{ c: string }} */ x) => ({ id: x.c, now: x.c === Q.c }));
+    corps = `<div class="chat${ui.ses.i ? ' suite' : ''}">${bulles(xs)}</div><div class="cnav un"><button class="btn ac" data-act="dsuite">${TD.suite}</button></div>`;
+  } else if (Q.type === 'dkey') corps = cleV(Q.c);
+  else
+    corps = `${Q.type === 'drep' && e && e.t === 'reponse' ? `<p class="situ">${e.situation}</p>` : ''}<div class="chat">${bulles(contexte(Q))}</div>${zone(Q)}${retour(Q)}`;
   return `${top}
-  <div class="qz dq${A ? ' ans' : ''}">${tete}<div class="chat">${bulles([...avant, ...courante])}</div>${zone(Q)}${retour(Q)}</div>`;
+  <div class="qz dq${ui.ses.ans ? ' ans' : ''}">${tete}${corps}</div>`;
 }
 
 /** Récapitulatif « Tu sais dire » de la fin d'une scène : répliques clés, leur son, romaji et français. @param {string} id */
@@ -151,4 +192,4 @@ function saisV(id) {
   return `<div class="dsais"><h2>${TD.sais}</h2>${ls}</div>`;
 }
 
-export { scenesV, sceneQV, saisV };
+export { oeil, scenesV, sceneQV, saisV };

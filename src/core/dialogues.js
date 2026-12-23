@@ -1,10 +1,10 @@
 // @ts-check
 /* ---------- dialogues : ouverture des scènes, tuiles, file d'une scène, choix, romaji, notes ----------
-   Une scène passe par le moteur des quiz (src/modes/quiz.js, ui.ses.kind = 'scene') : une entrée par réplique, `dline`
-   quand elle arrive simplement, `dfill` / `dsens` / `drep` quand elle porte un exercice. Les répliques ratées pèsent
-   dans S.dial (comme S.part), les scènes finies sont comptées dans S.scenes. Conception :
-   docs/superpowers/specs/2026-12-07-dialogues-design.md. */
-import { LIGNE, SCENE, SCENES } from '../data/dialogues.js';
+   Une scène passe par le moteur des quiz (src/modes/quiz.js, ui.ses.kind = 'scene'), en trois étapes : Découvre (une
+   entrée `dline` par réplique), Retiens (une carte `dkey` par phrase clé), Réponds (les exercices `dsens`, `drep`,
+   `dfill`). Les répliques ratées pèsent dans S.dial (comme S.part), les scènes finies sont comptées dans S.scenes.
+   Conception : docs/superpowers/specs/2026-12-23-dialogues-trois-temps-design.md. */
+import { LIGNE, SCENE, SCENES, SENS } from '../data/dialogues.js';
 import { ITEMS, UN } from '../data/kana.js';
 import { shuffleWith } from '../util.js';
 import { adversaires, memeLecture } from './ecoute.js';
@@ -12,7 +12,7 @@ import { romaji } from './romaji.js';
 import { S } from './state.js';
 
 /** @typedef {import('../data/dialogues.js').Exo} Exo */
-/** @typedef {{ c: string, type: 'dline' | 'dfill' | 'dsens' | 'drep', o?: string[] }} QD */
+/** @typedef {{ c: string, type: 'dline' | 'dkey' | 'dfill' | 'dsens' | 'drep', o?: string[] }} QD */
 
 /** Les scènes s'ouvrent quand les leçons de « Hiragana · les bases » (h1) sont toutes faites, ou avec « Tout débloquer ». */
 const ouvertes = () => S.unlock || UN.h1.lessons.every(l => S.done[l.id]);
@@ -85,10 +85,44 @@ function question(id, rnd) {
   return { c: id, type: 'dsens', o: shuffleWith([l.f, ...autres], rnd) };
 }
 
-/** File d'une scène : une entrée par réplique, dans l'ordre. @param {string} id @param {() => number} [rnd] @returns {QD[]} */
+/** Rang d'un exercice dans l'étape Réponds : du plus simple au plus difficile. @type {Record<Exo['t'], number>} */
+const RANG = { sens: 0, reponse: 1, complete: 2 };
+
+/**
+ * File d'une scène : toutes les répliques (Découvre), les phrases clés (Retiens), puis les exercices (Réponds).
+ * @param {string} id @param {() => number} [rnd] @returns {QD[]}
+ */
 function sceneQueue(id, rnd = Math.random) {
   const s = SCENE[id];
-  return s ? s.lignes.map(l => question(l.id, rnd) || { c: l.id, type: 'dline' }) : [];
+  if (!s) return [];
+  return [
+    ...s.lignes.map(l => /** @type {QD} */ ({ c: l.id, type: 'dline' })),
+    ...s.sais.map(c => /** @type {QD} */ ({ c, type: 'dkey' })),
+    ...[...s.exos].sort((a, b) => RANG[a.t] - RANG[b.t]).map(e => /** @type {QD} */ (question(e.l, rnd))),
+  ];
+}
+/** Début de chaque étape dans la file d'une scène : Découvre, Retiens, Réponds. @param {string} id */
+function etapes(id) {
+  const n = SCENE[id].lignes.length;
+  return [0, n, n + SCENE[id].sais.length];
+}
+/** Étape (0, 1, 2) de la position `i` dans la file d'une scène. @param {string} id @param {number} i */
+const etapeDe = (id, i) => etapes(id).filter(d => i >= d).length - 1;
+
+/**
+ * La réponse choisie, en japonais et en français, pour expliquer une erreur ; null pour « Complète ».
+ * @param {{ c: string, type: string, o?: string[] }} Q @param {number} i @returns {{ j: string, f: string } | null}
+ */
+function choisi(Q, i) {
+  const x = Q.o && Q.o[i];
+  if (!x) return null;
+  if (Q.type === 'drep') {
+    const l = Object.values(LIGNE).find(y => y.j === x);
+    return { j: x, f: SENS[x] || (l ? l.f : '') };
+  }
+  if (Q.type !== 'dsens') return null;
+  const l = SCENE[LIGNE[Q.c].scene].lignes.find(y => y.f === x);
+  return l ? { j: l.j, f: x } : null;
 }
 
 /** Bonne réponse : le mot à compléter, le sens, ou la réplique. @param {{ c: string, type: string }} Q */
@@ -150,6 +184,9 @@ export {
   trou,
   precedente,
   sceneQueue,
+  etapes,
+  etapeDe,
+  choisi,
   bonneD,
   romajiLigne,
   noteDial,

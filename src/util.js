@@ -31,6 +31,8 @@ const insecables = h =>
   h.replace(/(<textarea[^>]*)?(^|>)([^<]+)/g, (m, champ, d, t) =>
     champ ? m : d + t.replace(/« /g, '«\u00a0').replace(/ (?=[»:;!?%])/g, '\u00a0'),
   );
+/** Japonais d'un texte de données balisé pour la police japonaise. @param {string} s */
+const jaTxt = s => s.replace(/[\u3041-\u30ff]+(?: [\u3041-\u30ff]+)*/g, m => `<span lang="ja">${m}</span>`);
 /** Hiragana → katakana (les autres caractères sont gardés). @param {string} s */
 const H2K = s =>
   [...s]
@@ -59,4 +61,4 @@ const remember = (m, k, make, max) => {
   return v;
 };
 
-export { shuffle, shuffleWith, pick, esc, insecables, H2K, K2H, remember };
+export { shuffle, shuffleWith, pick, esc, insecables, jaTxt, H2K, K2H, remember };

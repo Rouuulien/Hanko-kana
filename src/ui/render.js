@@ -34,7 +34,9 @@ function enter(t) {
   // Nouveaux éléments à chaque rendu : poser la classe suffit à lancer l'animation.
   // Changement d'onglet : seul le contenu fond, l'en-tête et la barre d'onglets restent nets (comme sur iOS).
   if (t === 'tab') app.querySelector('.tabv')?.classList.add('tr-fade');
-  if (t === 'next') app.querySelector('.qz, .bstage')?.classList.add('tr-next');
+  // dialogue : seule la réplique qui arrive bouge, celles d'avant restent en place
+  if (t === 'next')
+    (app.querySelector('.chat.suite .bl.now') || app.querySelector('.qz, .bstage'))?.classList.add('tr-next');
   if (t === 'panel') app.querySelector('.fb')?.classList.add('tr-up');
 }
 /** Sélecteur de l'élément actif, pour le retrouver après un réaffichage du même écran (null : rien d'actif). */
@@ -149,13 +151,15 @@ function render() {
       i && i.focus({ preventScroll: true });
     } else if (Q.type === 'ear') say(Q.c);
     else if (Q.type === 'wear') say(earKey(Q.c));
-    else if (['dline', 'dfill', 'dsens', 'drep'].includes(Q.type) && ui.ses.dlu !== ui.ses.i) {
-      // une réplique qui arrive est dite une fois (pas à chaque tuile touchée) ; « Que réponds-tu ? » hors scène
-      // rappelle ce que l'autre vient de dire
+    else if (['dline', 'dkey', 'dfill', 'dsens', 'drep'].includes(Q.type) && ui.ses.dlu !== ui.ses.i) {
+      // une réplique qui arrive est dite une fois (pas à chaque tuile touchée) ; « Que réponds-tu ? » fait entendre ce
+      // que l'autre vient de dire
       ui.ses.dlu = ui.ses.i;
-      const id = Q.type !== 'drep' ? Q.c : ui.ses.kind !== 'scene' ? precedente(Q.c) : null;
+      const id = Q.type === 'drep' ? precedente(Q.c) : Q.c;
       if (id) say(dialKey(id));
     }
+    // la conversation s'allonge : la dernière réplique reste à l'écran, au-dessus de « Continuer »
+    if (Q.type === 'dline') window.scrollTo(0, document.documentElement.scrollHeight);
   }
   replacer(touche, neuf);
 }
