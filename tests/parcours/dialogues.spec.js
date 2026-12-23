@@ -315,6 +315,46 @@ test('texte à 200 % : rien ne dépasse des bulles, des cartes ni des boutons', 
   }
 });
 
+test('la ponctuation ne passe jamais seule à la ligne, à toutes les largeurs d’iPhone', async ({ hanko }) => {
+  test.slow();
+  const page = await scene(hanko, 'd-konbini');
+  const seules = () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll('.bl .j, .card.phrase .j, .opt [lang="ja"], .dsl .j')]
+        .filter(e => {
+          if (!/[。？]$/.test(e.textContent)) return false;
+          // position de chaque caractère : le dernier est sur la même ligne que l'avant-dernier
+          const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT),
+            bas = [];
+          for (let n = w.nextNode(); n; n = w.nextNode())
+            for (let i = 0; i < n.data.length; i++) {
+              const r = document.createRange();
+              r.setStart(n, i);
+              r.setEnd(n, i + 1);
+              bas.push(r.getBoundingClientRect().bottom);
+            }
+          return Math.abs(bas[bas.length - 1] - bas[bas.length - 2]) > 4;
+        })
+        .map(e => e.textContent),
+    );
+  for (const width of [320, 375, 390, 402, 430]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const id of ['d-bonjour', 'd-connaitre', 'd-merci', 'd-konbini', 'd-resto', 'd-prix'])
+      for (const n of [7, 8, 9, 13]) {
+        await hanko.run(
+          (H, [id, n]) => {
+            H.ses.queue = H.dialogues.sceneQueue(id);
+            H.ses.id = id;
+            H.ses.i = Math.min(n, H.ses.queue.length - 1);
+            H.render();
+          },
+          [id, n],
+        );
+        expect(await seules(), `${id}, ${width} px, position ${n}`).toEqual([]);
+      }
+  }
+});
+
 test('clavier : Entrée passe à la réplique suivante, puis à la phrase clé suivante', async ({ hanko }) => {
   const page = await scene(hanko, 'd-konbini');
   for (let n = 0; n < 9; n++) await page.keyboard.press('Enter');

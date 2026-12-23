@@ -44,6 +44,9 @@ function scenesV() {
 /** Romaji d'une réplique, sauf si tous ses kana sont bien sus (règle de hideRomaji, réglage S.romaji). @param {string} j */
 const romajiVu = j => (hideRomaji(toks(j.replace(/[ 、。？]/g, ''))) ? '' : romajiLigne(j));
 
+/** Japonais affiché : une ligne trop courte se coupe après 、 (Safari ne le fait pas seul), et la ponctuation finale
+ *  reste avec le dernier kana. @param {string} j */
+const jp = j => j.replace(/([^＿ ])([。？])$/, '<span class="nb">$1$2</span>').replace(/、/g, '、<wbr>');
 /** Romaji sans sa ponctuation finale. @param {string} r */
 const nu = r => r.replace(/[.?]$/, '');
 /** Ce qui se lit sous une réplique : tout, seulement son romaji, seulement son français, ou rien.
@@ -63,7 +66,7 @@ function bulle(id, { now = false, texte, aide = 'tout', nom = false } = {}) {
     ui.trad && (r || f)
       ? `<span class="tr">${r ? `<span class="r">${r}</span> ` : ''}${f ? `<span class="f">${f}</span>` : ''}</span>`
       : '';
-  return `<div class="bl ${l.qui}${now ? ' now' : ''}">${nom ? `<span class="qui">${qui}</span>` : ''}<div class="bb"><span class="tx"><span class="j" lang="ja">${texte ?? l.j}</span>${tr}</span><button class="say" data-act="say" data-t="${dialKey(id)}" aria-label="Réécouter">${SPK}</button></div></div>`;
+  return `<div class="bl ${l.qui}${now ? ' now' : ''}">${nom ? `<span class="qui">${qui}</span>` : ''}<div class="bb"><span class="tx"><span class="j" lang="ja">${texte ?? jp(l.j)}</span>${tr}</span><button class="say" data-act="say" data-t="${dialKey(id)}" aria-label="Réécouter">${SPK}</button></div></div>`;
 }
 
 /** Les bulles, avec le nom de qui parle quand la personne change. @param {{ id: string, now?: boolean, texte?: string, aide?: Aide }[]} xs */
@@ -87,7 +90,7 @@ function cleV(id) {
     [, d, fin] = etapes(ui.ses.id),
     k = ui.ses.i - d,
     last = ui.ses.i === fin - 1;
-  return `<div class="card phrase"><p class="j" lang="ja">${l.j}</p>${r ? `<p class="r">${nu(r)}</p>` : ''}<p class="f">${l.f}</p><p class="nx">${jaTxt(SCENE[l.scene].quand[id])}</p><button class="say" data-act="say" data-t="${dialKey(id)}">${SPK} Écouter</button></div>
+  return `<div class="card phrase"><p class="j" lang="ja">${jp(l.j)}</p>${r ? `<p class="r">${nu(r)}</p>` : ''}<p class="f">${l.f}</p><p class="nx">${jaTxt(SCENE[l.scene].quand[id])}</p><button class="say" data-act="say" data-t="${dialKey(id)}">${SPK} Écouter</button></div>
   <div class="dots">${SCENE[l.scene].sais.map((_, i) => `<i class="${i <= k ? 'on' : ''}"></i>`).join('')}</div>
   <div class="cnav un"><button class="btn ac" data-act="dsuite">${last ? TD.questions : TD.suivant}</button></div>`;
 }
@@ -115,7 +118,9 @@ function zone(Q) {
       const cls = A ? (o === bon ? 'ok' : i === A.i ? 'bad' : '') : '';
       const r = Q.type === 'drep' && ui.trad ? nu(romajiVu(o)) : '';
       const t =
-        Q.type === 'drep' ? `<span class="tx"><span lang="ja">${o}</span>${r ? `<small>${r}</small>` : ''}</span>` : o;
+        Q.type === 'drep'
+          ? `<span class="tx"><span lang="ja">${jp(o)}</span>${r ? `<small>${r}</small>` : ''}</span>`
+          : o;
       return `<button class="opt dl ${cls}" data-act="opt" data-i="${i}" ${A ? 'disabled' : ''}>${t}${cls === 'ok' ? CHECK : ''}</button>`;
     })
     .join('');
@@ -150,7 +155,7 @@ function contexte(Q) {
   }
   if (A) return [{ id: Q.c, now: true }];
   if (Q.type === 'dsens') return [{ id: Q.c, now: true, aide: /** @type {Aide} */ ('romaji') }];
-  const texte = trou(Q.c).replace('＿＿', `<span class="trou" aria-label="${TD.trou}">＿＿</span>`);
+  const texte = jp(trou(Q.c)).replace('＿＿', `<span class="trou" aria-label="${TD.trou}">＿＿</span>`);
   return [{ id: Q.c, now: true, aide: /** @type {Aide} */ ('francais'), texte }];
 }
 
@@ -186,7 +191,7 @@ function saisV(id) {
     .map(x => {
       const l = LIGNE[x],
         r = romajiVu(l.j);
-      return `<div class="dsl"><button class="say" data-act="say" data-t="${dialKey(x)}" aria-label="Écouter">${SPK}</button><span class="tx"><span class="j" lang="ja">${l.j}</span>${r ? `<span class="r">${r}</span>` : ''}<span class="f">${l.f}</span></span></div>`;
+      return `<div class="dsl"><button class="say" data-act="say" data-t="${dialKey(x)}" aria-label="Écouter">${SPK}</button><span class="tx"><span class="j" lang="ja">${jp(l.j)}</span>${r ? `<span class="r">${r}</span>` : ''}<span class="f">${l.f}</span></span></div>`;
     })
     .join('');
   return `<div class="dsais"><h2>${TD.sais}</h2>${ls}</div>`;
