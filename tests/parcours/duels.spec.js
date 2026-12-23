@@ -1,7 +1,7 @@
 // Duels : pièges (sosies) dans les quiz habituels, confusions retenues, mode Duels de l'onglet Entraîner.
 import { test, expect, T0 } from '../helpers/hanko.js';
 import { finirQuiz, ouvrirQuiz, repondreSansContinuer } from '../helpers/joueur.js';
-import { REAL } from './_commun.js';
+import { REAL, ouvrir } from './_commun.js';
 
 /** Pose la question courante du quiz et l'affiche. */
 const poser = (hanko, Q) =>
@@ -82,18 +82,17 @@ test('écoute d’un kana : choisir le sosie à l’oreille le range dans earMix
   expect(await hanko.run(H => H.S.mix)).toEqual({});
 });
 
-/** Ouvre Entraîner → Duels. */
+/** Ouvre Entraîner → réglages des Duels. */
 async function ouvrirDuels(hanko, state) {
   const page = (await hanko.open({ state })).page;
-  await page.locator('.tabbar [data-act="page"][data-id="train"]').click();
-  await page.locator('[data-act="page"][data-id="duel"]').click();
+  await ouvrir(page, 'duel');
   return page;
 }
 const AVEC_CONFUSION = { ...REAL, mix: { 'シ|ツ': { n: 2, w: 0, at: 1 } } };
 
 test('Entraîner → Duels : 12 duels à deux options, révisions intactes, Rejouer', async ({ hanko }) => {
   const page = await ouvrirDuels(hanko, AVEC_CONFUSION);
-  await expect(page.locator('.seg[aria-label="Modes"] [aria-pressed="true"]')).toHaveText('Duels');
+  await expect(page.locator('.ent-s[data-id="duel"]')).toHaveAttribute('aria-expanded', 'true');
   const set = page.locator('.dset');
   await expect(set).toContainText('Tes confusions d’abord');
   await expect(set).toContainText('2 erreurs');
@@ -146,10 +145,12 @@ test('clavier en duel : les touches 3 et 4 ne répondent pas', async ({ hanko })
   await expect(page.locator('.fb')).toBeVisible();
 });
 
-test('sans paire disponible : bouton désactivé et un exemple', async ({ hanko }) => {
-  const page = await ouvrirDuels(hanko, { learned: {} });
-  await expect(page.locator('[data-act="dstart"]')).toBeDisabled();
-  await expect(page.locator('.dset')).toContainText('Apprends d’abord des kana qui se ressemblent');
+test('sans paire disponible : mode désactivé, avec ce qui l’ouvre', async ({ hanko }) => {
+  const page = (await hanko.open()).page;
+  await ouvrir(page, 'train');
+  await expect(page.locator('.ent-go[data-id="duel"]')).toBeDisabled();
+  await expect(page.locator('.ent-go[data-id="duel"]')).toContainText('S’ouvre avec deux kana qui se ressemblent');
+  await expect(page.locator('.ent-s')).toHaveCount(0);
 });
 
 /* ---------- Duels à l'oreille (docs/superpowers/specs/2026-12-07-ecoute-design.md) ---------- */
@@ -232,20 +233,23 @@ test('Duels à l’oreille : confusions d’abord, 12 duels à deux choix, son l
 test('Duels à l’oreille : désactivé sans paire, fermé quand l’écoute est coupée ; Lancer ne lance rien', async ({
   hanko,
 }) => {
-  const page = await ouvrirDuels(hanko, { ...REAL, learned: appris(['す']) }); // un seul kana : aucune paire
+  // une paire à l'œil (ぬ/め), aucune à l'oreille
+  const page = await ouvrirDuels(hanko, { ...REAL, learned: appris(['ぬ', 'め']) });
   await page.locator('[data-act="dface"][data-v="oreille"]').click();
   await expect(page.locator('.dset')).toContainText('Apprends d’abord des kana qui sonnent proche');
   await expect(page.locator('[data-act="dstart"]')).toBeDisabled();
   // une paire disponible, mais Réglages → Exercices d'écoute coupé
   await hanko.run(H => {
-    H.S.learned['つ'] = { box: 2, due: Date.now() + 864e5 };
+    for (const c of ['す', 'つ']) H.S.learned[c] = { box: 2, due: Date.now() + 864e5 };
     H.S.ear = false;
     H.render();
   });
   await expect(page.locator('.dset')).toContainText('Active les exercices d’écoute dans Réglages');
   await expect(page.locator('[data-act="dstart"]')).toBeDisabled();
   await page.locator('[data-act="dstart"]').click({ force: true });
+  await page.locator('.ent-go[data-id="duel"]').click(); // rien à lancer sur cette face : ses réglages restent ouverts
   expect(await hanko.run(H => H.view)).toBe('home');
+  await expect(page.locator('.dset')).toBeVisible();
 });
 
 test('Duels à l’oreille : une paire sort des confusions après trois victoires d’affilée', async ({ hanko }) => {

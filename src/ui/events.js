@@ -24,7 +24,9 @@ import {
 import { rKey, startRush, stopRush } from '../modes/rush.js';
 import { startDuel } from '../modes/duel.js';
 import { startPart } from '../modes/particules.js';
+import { accepter, choisir, reprendreAZero } from '../modes/depart.js';
 import { goEtape, startScene } from '../modes/dialogues.js';
+import { jouer } from '../modes/entrainer.js';
 import { cloud, resetProgress, save, sbDelete, sbLogin, sbLogout, sbSetPw } from '../sync/cloud.js';
 import { deleteLabel } from './account.js';
 import { TN } from '../data/natif.js';
@@ -91,8 +93,9 @@ app.addEventListener('click', e => {
       break;
     case 'page': // onglet de la barre, ou mode de l'onglet Entraîner ; état d'interface, non sauvegardé
       if (id === 'rush' || id === 'brush' || id === 'duel' || id === 'part') {
+        // réglages d'un mode : ouverts, ou refermés s'ils l'étaient déjà
+        ui.train = ui.tab === 'train' && ui.train === id ? '' : id;
         ui.tab = 'train';
-        ui.train = id;
       } else {
         if (id === ui.tab && ui.view === 'home') {
           ui.scroll[id] = 0; // toucher l'onglet déjà ouvert remonte en haut
@@ -128,13 +131,37 @@ app.addEventListener('click', e => {
       break;
     case 'rset': {
       const k = b.dataset.k;
-      S[k] = ['rdu', 'bl', 'bn'].includes(k) ? +b.dataset.v : b.dataset.v;
+      if (k === 'rduree') {
+        // Rafale : « Tout le paquet » ou un temps, un seul réglage pour deux champs
+        S.rfmt = b.dataset.v === 'deck' ? 'deck' : 'time';
+        if (S.rfmt === 'time') S.rdu = +b.dataset.v;
+      } else S[k] = ['rdu', 'bl', 'bn'].includes(k) ? +b.dataset.v : b.dataset.v;
       save();
       render();
       break;
     }
     case 'dface': // Duels à l'œil ou à l'oreille : état d'interface, non sauvegardé
       ui.duelFace = b.dataset.v === 'oreille' ? 'oreille' : 'oeil';
+      render();
+      break;
+    case 'jouer': // Entraîner : lance le mode avec ses derniers réglages
+      jouer(id, b.dataset.v);
+      break;
+    case 'depart':
+      choisir(b.dataset.v);
+      break;
+    case 'depok':
+      accepter();
+      break;
+    case 'depplus':
+      accepter(true);
+      break;
+    case 'depzero':
+      reprendreAZero();
+      break;
+    case 'refaire': // Réglages : vérifier ce qui est déjà su
+      ui.dep = {};
+      ui.view = 'depart';
       render();
       break;
     case 'dstart':
@@ -390,6 +417,7 @@ app.addEventListener('click', e => {
       render();
       break;
     case 'settings':
+      ui.dep = null;
       ui.view = 'set';
       render();
       break;

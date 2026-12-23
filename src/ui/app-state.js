@@ -2,9 +2,10 @@
    Un seul objet partagé par les modules d'interface : écran courant, session de quiz, Rafale, Pinceau, zone de dessin.
    Rien de tout cela n'est sauvegardé : la progression du joueur est dans S (src/core/state.js). */
 const ui = {
-  view: 'home', // écran courant : home (les onglets), cards, quiz, res, set, rush, rushres, brush, brushres
+  view: 'home', // écran courant : home (les onglets), depart (« Par où commencer ? »), cards, quiz, res, set, rush, rushres, brush, brushres
   tab: 'home', // onglet ouvert quand view === 'home' : home, path, sheet, words (Dialogues), train (l'appli s'ouvre sur Accueil)
-  train: 'rush', // mode choisi dans l'onglet Entraîner : rush (Rafale), brush (Pinceau), duel (Duels) ou part (Particules)
+  train: '', // onglet Entraîner : mode dont les réglages sont ouverts, rush (Rafale), brush (Pinceau) ou duel (Duels) ; '' aucun
+  dep: null, // point de départ (src/modes/depart.js) : null, {} (rouvert depuis les Réglages) ou le bilan { choix, unites, lignes }
   duelFace: 'oeil', // face des Duels : oeil (kana qui se ressemblent) ou oreille (sons proches), non sauvegardée
   wface: 'scenes', // face de l'onglet Dialogues (id words) : scenes (les scènes) ou mots (la liste de mots), non sauvegardée
   trad: true, // dialogues : romaji et français affichés sous les bulles (œil), visibles au départ, non sauvegardé

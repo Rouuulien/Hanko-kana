@@ -35,6 +35,7 @@ const FRESH = {
   earMix: {},
   scenes: {},
   dial: {},
+  depart: '',
 };
 
 test('la clé de stockage ne change jamais', async ({ hanko }) => {
@@ -48,7 +49,7 @@ test('valeurs par défaut de fresh() : aucun champ supprimé ni renommé', async
 });
 
 test('premier lancement : état neuf, rien n’est écrit tant que le joueur n’a rien fait', async ({ hanko }) => {
-  await hanko.open();
+  await hanko.open({ neuf: true });
   expect(await hanko.run(H => H.S)).toEqual(FRESH);
   expect(await hanko.stored()).toBeNull();
 });
@@ -114,6 +115,7 @@ test('ancien format n°1 (avant le dessin) : champs manquants complétés, rien 
     earMix: {},
     scenes: {},
     dial: {},
+    depart: '',
   });
 });
 
@@ -132,6 +134,7 @@ test('ancien format n°2 (avant les niveaux du Pinceau) : bl ajouté à 2, mix v
     earMix: {},
     scenes: {},
     dial: {},
+    depart: '',
   });
 });
 
@@ -172,7 +175,7 @@ test('{"learned":null} : plus de plantage, le reste de la progression est gardé
   const errors = [];
   hanko.page.on('pageerror', e => errors.push(e.message));
   await hanko.open({ state: '{"learned":null}', hook: false });
-  await expect(hanko.page.locator('.hero h1')).toHaveText('Voyelles');
+  await expect(hanko.page.locator('.dep h1')).toHaveText('Par où commencer ?');
   expect(errors).toEqual([]);
 });
 

@@ -2,6 +2,7 @@
 import { LES } from '../data/kana.js';
 import { sonQ } from '../core/particules.js';
 import { dialKey, earKey } from '../core/sound.js';
+import { nouveau } from '../core/depart.js';
 import { precedente } from '../core/dialogues.js';
 import { S } from '../core/state.js';
 import { KS, ksP, loadKS } from '../draw/strokes.js';
@@ -9,7 +10,9 @@ import { modelSVG } from '../draw/svg.js';
 import { bClock, brushResV, brushV } from '../modes/brush.js';
 import { cur } from '../modes/quiz.js';
 import { rPaint, rushResV, rushV } from '../modes/rush.js';
+import { chargement } from '../sync/cloud.js';
 import { ui } from './app-state.js';
+import { departV } from './depart-view.js';
 import { mountPad } from './pad.js';
 import { showPond } from './pond.js';
 import { cardsV, homeV, quizV, resV, setV } from './views.js';
@@ -66,9 +69,14 @@ function render() {
   // L'écran affiché était un onglet : on retient sa position de défilement avant de le remplacer.
   if (ui.lastView.startsWith('home:')) ui.scroll[ui.lastView.split(':')[1]] = window.scrollY;
   const touche = reperer();
+  // aucune progression ni choix fait : « Par où commencer ? » prend la place de l'Accueil ; une progression retrouvée
+  // (compte, copie de l'iPhone) la lui rend
+  if (ui.view === 'home' && ui.tab === 'home' && nouveau() && !chargement()) ui.view = 'depart';
+  else if (ui.view === 'depart' && !ui.dep && !nouveau()) ui.view = 'home';
   app.innerHTML = insecables(
     {
       home: homeV,
+      depart: departV,
       cards: cardsV,
       quiz: quizV,
       res: resV,
@@ -79,7 +87,7 @@ function render() {
       brushres: brushResV,
     }[ui.view](),
   );
-  if (!KS && !ksP && (ui.view === 'cards' || (ui.view === 'home' && ui.tab === 'train' && ui.train === 'brush')))
+  if (!KS && !ksP && (ui.view === 'cards' || (ui.view === 'home' && ui.tab === 'train')))
     loadKS()
       .then(() => {
         if (ui.view === 'cards' || ui.view === 'home') render();
@@ -115,15 +123,21 @@ function render() {
     qz = app.querySelector('.qz');
   if (fb && qz) qz.style.setProperty('--fb-h', `${fb.offsetHeight}px`);
   const shot = snapshot(ui),
-    neuf = !!ui.shot && ['view', 'tab', 'train', 'step'].some(k => ui.shot[k] !== shot[k]);
+    neuf = !!ui.shot && ['view', 'tab', 'step'].some(k => ui.shot[k] !== shot[k]);
+  const ouvreReglages = !!ui.train && (!ui.shot || ui.shot.train !== ui.train || ui.shot.tab !== ui.tab);
   enter(transitionFor(ui.shot, shot));
   showPond(ui.view === 'home'); // Koï nage derrière les onglets, pas en leçon, en jeu ni en réglages
   ui.shot = shot;
   if (ui.view === 'rush') rPaint();
-  const where = ui.view === 'home' ? `home:${ui.tab}:${ui.train}` : ui.view;
+  const where = ui.view === 'home' ? `home:${ui.tab}` : ui.view;
   if (where !== ui.lastView) {
     window.scrollTo(0, ui.view === 'home' ? ui.scroll[ui.tab] || 0 : 0); // le navigateur borne si l'onglet a raccourci
     ui.lastView = where;
+  }
+  // réglages d'un mode qui viennent de s'ouvrir : sa carte remonte sous l'en-tête s'ils dépassent de l'écran
+  if (ouvreReglages) {
+    const p = app.querySelector('.ent-p');
+    if (p && p.getBoundingClientRect().bottom > innerHeight - 80) p.closest('.ent').scrollIntoView({ block: 'start' });
   }
   // mode choisi (Entraîner, Dialogues) : visible même quand la barre défile, sur un petit écran
   for (const b of app.querySelectorAll('.seg [aria-pressed="true"]')) {

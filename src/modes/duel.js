@@ -5,6 +5,7 @@ import { classicPairs, confusions, duelQueue, pairKey } from '../core/duels.js';
 import { earConfusions, earDuelQueue, earPairs } from '../core/ecoute.js';
 import { S } from '../core/state.js';
 import { MOT_E, TE } from '../data/ecoute.js';
+import { TR } from '../data/entrainer.js';
 import { LOOKALIKE } from '../data/lookalike.js';
 import { ui } from '../ui/app-state.js';
 import { render } from '../ui/render.js';
@@ -14,7 +15,17 @@ import { initQuiz } from './quiz.js';
 const ja = c => `<span lang="ja">${c}</span>`;
 const erreurs = n => `${n} erreur${n > 1 ? 's' : ''}`;
 
-/** Écran d'accueil du mode : deux faces, à l'œil (kana qui se ressemblent) et à l'oreille (sons proches). */
+/** Une face a-t-elle des paires à jouer ? @param {string} face */
+const jouable = face =>
+  face === 'oreille'
+    ? earOK() && (earConfusions().length > 0 || earPairs().length > 0)
+    : confusions().length > 0 || classicPairs().length > 0;
+/** Ligne des Duels dans Entraîner : la face choisie est-elle jouable, ou l'autre, et le rappel de la face. */
+function duelEtat() {
+  const face = ui.duelFace === 'oreille' ? 'oreille' : 'oeil';
+  return { ok: jouable(face), ouvert: jouable('oeil') || jouable('oreille'), texte: TR.resume[face] };
+}
+/** Réglages des Duels : deux faces, à l'œil (kana qui se ressemblent) et à l'oreille (sons proches). */
 function duelSetupV() {
   const faces = ['oeil', 'oreille']
     .map(f => `<button data-act="dface" data-v="${f}" aria-pressed="${ui.duelFace === f}">${TE[f]}</button>`)
@@ -53,7 +64,7 @@ function oreilleV() {
       : ''
   }
   ${ok ? '<p class="rbest">12 duels, environ 1 min</p>' : `<p class="mut">${ferme || TE.sansPaire}</p>`}
-  <button class="btn ac launch" data-act="dstart" ${ok ? '' : 'disabled'}>Lancer les duels</button>`;
+  <button class="btn ac" data-act="dstart" ${ok ? '' : 'disabled'}>Lancer les duels</button>`;
 }
 
 /** Face « À l'œil » : tes confusions d'abord, puis les paires classiques parmi tes kana. */
@@ -80,7 +91,7 @@ function oeilV() {
   }
   ${groups.length ? `<p class="mut">${conf.length ? 'Puis les paires classiques' : 'Les paires classiques'} parmi tes kana&nbsp;: ${groups.slice(0, 3).map(ja).join(', ')}${groups.length > 3 ? '…' : ''}</p>` : ''}
   ${ok ? '<p class="rbest">12 duels, environ 1 min</p>' : `<p class="mut">Apprends d’abord des kana qui se ressemblent, comme ${ja(ex[0])} et ${ja(ex[1])}, puis reviens.</p>`}
-  <button class="btn ac launch" data-act="dstart" ${ok ? '' : 'disabled'}>Lancer les duels</button>`;
+  <button class="btn ac" data-act="dstart" ${ok ? '' : 'disabled'}>Lancer les duels</button>`;
 }
 
 /** Lance une session de 12 duels de la face choisie (rien sans paire disponible, ni à l'oreille sans son). */
@@ -94,4 +105,4 @@ function startDuel() {
   render();
 }
 
-export { duelSetupV, startDuel };
+export { duelEtat, duelSetupV, startDuel };

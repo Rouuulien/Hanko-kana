@@ -28,6 +28,7 @@ const cloud = {
   st: 'local',
   api: null,
   ready: false,
+  lu: false, // première lecture de la progression en ligne terminée, réussie ou non
   busy: false,
   dirty: false,
   reset: null, // remise à zéro pas encore écrite en ligne (copie en mémoire de RESET_KEY)
@@ -100,7 +101,7 @@ function absorb(lu) {
   replaceState(m);
   saveLocal();
   // Accueil seulement : réafficher les Réglages effacerait une saisie en cours (code de secours, mot de passe).
-  if (ui.view() === 'home') ui.render();
+  if (accueil()) ui.render();
 }
 /**
  * Un autre onglet du même navigateur vient d'enregistrer (évènement « storage ») : sa progression est réunie avec
@@ -119,7 +120,7 @@ function ongletVoisin(e) {
   if (canon(m) === canon(S)) return;
   replaceState(m);
   if (canon(m) !== canon(v)) saveLocal();
-  if (ui.view() === 'home') ui.render();
+  if (accueil()) ui.render();
 }
 async function cloudPush() {
   const api = cloud.api;
@@ -154,7 +155,27 @@ async function cloudPush() {
     cloudPush();
   } else paintCloud();
 }
+/** L'Accueil, ou l'écran « Par où commencer ? » qui prend sa place tant qu'il n'y a aucune progression. */
+const accueil = () => ['home', 'depart'].includes(ui.view());
+/** Un compte est relié à cet appareil et sa progression n'a pas encore été lue : l'Accueil attend avant de proposer un
+ *  point de départ. */
+const chargement = () =>
+  !cloud.lu &&
+  !natif &&
+  typeof window !== 'undefined' &&
+  ((!!window.claude && typeof window.claude.use === 'function') || sessionGardee());
+/** Première lecture terminée, réussie ou non. */
+function premiereLecture() {
+  if (cloud.lu) return;
+  const attendait = chargement();
+  cloud.lu = true;
+  if (attendait && accueil()) ui.render();
+}
 async function cloudPull() {
+  await relire();
+  premiereLecture();
+}
+async function relire() {
   const api = cloud.api;
   if (!api) return;
   const gen = cloud.gen;
@@ -178,7 +199,7 @@ async function cloudPull() {
       same = JSON.stringify(m) === JSON.stringify(rem);
     replaceState(m);
     saveLocal();
-    if (['home', 'set', 'res', 'rushres'].includes(ui.view())) ui.render();
+    if (['home', 'depart', 'set', 'res', 'rushres'].includes(ui.view())) ui.render();
     cloud.ready = true;
     if (!same) return cloudPush();
   } else if (Object.keys(S.learned).length || S.xp) {
@@ -206,9 +227,11 @@ async function cloudInit() {
     }, 10000);
     try {
       const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]);
-      if (!db || !user) return clearTimeout(to);
-      const id = await user.id();
-      if (!id) return clearTimeout(to);
+      const id = db && user ? await user.id() : null;
+      if (!id) {
+        premiereLecture();
+        return clearTimeout(to);
+      }
       const ref = db.doc('data/users/' + id + '/progress');
       cloud.api = {
         id,
@@ -229,6 +252,7 @@ async function cloudInit() {
     } catch (e) {
       cloud.st = 'local';
     }
+    premiereLecture();
     clearTimeout(to);
     paintCloud();
     return;
@@ -246,7 +270,7 @@ async function cloudInit() {
       ui.go('set');
     }
   } catch (e) {}
-  if (ui.view() === 'home' || ui.view() === 'set') ui.render();
+  if (accueil() || ui.view() === 'set') ui.render();
   if ('serviceWorker' in navigator && location.protocol === 'https:')
     navigator.serviceWorker.register('sw.js').catch(() => {});
   // sans session ni lien reçu par e-mail, la bibliothèque de connexion n'est pas chargée (elle l'est à la connexion)
@@ -313,8 +337,9 @@ function sbSession(ses) {
   if (!uid) {
     cloud.api = null;
     cloud.st = 'anon';
+    cloud.lu = true; // aucun compte relié : rien à attendre
     paintCloud();
-    if (ui.view() === 'set' || ui.view() === 'home') ui.render();
+    if (ui.view() === 'set' || accueil()) ui.render();
     return;
   }
   cloud.email = ses.user.email || cloud.email;
@@ -337,7 +362,7 @@ function sbSession(ses) {
   };
   cloud.st = 'sync';
   paintCloud();
-  if (ui.view() === 'set' || ui.view() === 'home') ui.render();
+  if (ui.view() === 'set' || accueil()) ui.render();
   cloudPull();
 }
 const authErr = e => {
@@ -494,6 +519,7 @@ function paintCloud() {
 
 export {
   bindUI,
+  chargement,
   cloud,
   save,
   cloudSoon,

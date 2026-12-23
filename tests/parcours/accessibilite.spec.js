@@ -31,12 +31,23 @@ test('aucune faute d’accessibilité sur les écrans du jeu', async ({ hanko })
     await ouvrir(page, t);
     await note(t);
   }
-  for (const m of ['duel', 'part']) {
-    await page.locator(`.seg [data-id="${m}"]`).click();
-    await note(m);
-  }
+  await ouvrir(page, 'duel');
+  await note('duel');
   await page.locator('header [data-act="settings"]').click();
   await note('réglages');
+  await page.locator('[data-act="refaire"]').click();
+  await note('point de départ');
+  await page.locator('[data-act="depart"][data-v="h"]').click();
+  await note('vérification');
+  await hanko.run(H => {
+    H.ses.i = H.ses.queue.length - 1;
+    H.render();
+  });
+  await page.locator('.nspa button').click();
+  await expect(page.locator('.dep-g')).toBeVisible();
+  await note('bilan');
+  await page.locator('[data-act="depzero"]').click();
+  await page.locator('header [data-act="settings"]').click();
   await page.locator('.set [data-act="home"]').click();
   await ouvrir(page, 'home');
   await page.locator('.hero [data-act="lesson"]').click();
@@ -95,7 +106,7 @@ test('un nouvel écran est annoncé par son titre ; un simple réaffichage garde
   expect(await actif()).toBe('Tableau');
 });
 
-test('320 px : le chrono de Rafale et du Pinceau tient en entier, le mode choisi reste visible', async ({ hanko }) => {
+test('320 px : le chrono de Rafale et du Pinceau tient en entier', async ({ hanko }) => {
   await hanko.page.setViewportSize({ width: 320, height: 568 });
   const page = (await hanko.open({ state: REAL })).page;
   for (const [mode, go, sel, quitte] of [
@@ -112,11 +123,6 @@ test('320 px : le chrono de Rafale et du Pinceau tient en entier, le mode choisi
     expect(x).toBeGreaterThanOrEqual(8);
     await page.locator(`[data-act="${quitte}"]`).click();
   }
-  await page.locator('.seg [data-id="part"]').click();
-  const r = await page
-    .locator('.seg [data-id="part"]')
-    .evaluate(e => [e.getBoundingClientRect(), e.parentElement.getBoundingClientRect()].map(b => b.right));
-  expect(r[0]).toBeLessThanOrEqual(r[1]);
 });
 
 test('au doigt, pas d’anneau de focus sur un bouton que l’appli rend actif ; au clavier, il reste', async ({

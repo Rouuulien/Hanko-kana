@@ -4,7 +4,7 @@
 
 /**
  * @typedef {{ view: string, tab: string, train: string, step: string, ans: boolean }} Shot
- * Instantané de ce qui est affiché : écran, onglet, mode d'entraînement, exercice en cours, réponse affichée.
+ * Instantané de ce qui est affiché : écran, onglet, mode d'entraînement dont les réglages sont ouverts, exercice en cours, réponse affichée.
  */
 
 /** @param {any} ui état d'interface (src/ui/app-state.js) @returns {Shot} */
@@ -29,8 +29,7 @@ function snapshot(ui) {
  */
 function transitionFor(prev, next) {
   if (!prev) return 'none';
-  if (prev.view === 'home' && next.view === 'home')
-    return prev.tab !== next.tab || prev.train !== next.train ? 'tab' : 'none'; // seul le contenu de l'onglet fond
+  if (prev.view === 'home' && next.view === 'home') return prev.tab !== next.tab ? 'tab' : 'none'; // seul le contenu de l'onglet fond ; réglages d'un mode : rien
   if (next.view === 'home') return 'fade'; // retour aux onglets
   if (prev.view === 'home') return 'rise'; // écran plein cadre ouvert depuis les onglets
   if (prev.view !== next.view) return prev.view === 'cards' && next.view === 'quiz' ? 'next' : 'rise';

@@ -271,21 +271,6 @@ button {
     transform 0.12s ease,
     opacity 0.12s ease;
 }
-/* bouton de lancement (Rafale, Pinceau, Duels) : fixé juste au-dessus de la barre d'onglets, centré comme elle */
-.launch {
-  position: fixed;
-  z-index: 19;
-  left: 0;
-  right: 0;
-  bottom: calc(66px + max(8px, env(safe-area-inset-bottom))); /* onglets : 6 + 48 + zone sûre, puis 12 px d'écart */
-  margin: 0 auto;
-  /* un bouton ne s'étire pas entre left et right : largeur explicite, 560 px au plus comme les onglets */
-  width: min(560px, calc(100% - 2 * max(16px, env(safe-area-inset-left), env(safe-area-inset-right))));
-  box-shadow: var(--sh);
-}
-.launch-pad {
-  padding-bottom: 88px; /* la dernière option ne reste pas sous le bouton */
-}
 .btn:active:not(:disabled) {
   transform: scale(0.98);
   opacity: 0.88;
@@ -377,6 +362,15 @@ button {
   margin: 10px 0 0;
   font: var(--t-h1);
   letter-spacing: var(--ls-h1);
+}
+/* carte de l'Accueil ou d'Entraîner sans grands kana : titre, phrase, bouton */
+.hero h2 {
+  margin: 10px 0 0;
+  font: var(--t-h1);
+  letter-spacing: var(--ls-h1);
+}
+.hero-t > p {
+  margin: 6px 0 18px;
 }
 .big-k {
   /* --n : nombre de caractères affichés ; la taille s'ajuste pour tenir sur une ligne */
@@ -2455,6 +2449,175 @@ textarea {
   }
 }
 /* rafale */
+/* Entraîner : liste des modes (src/ui/entrainer-view.js) */
+.ent-t {
+  margin: 22px 2px 10px;
+}
+.ent-t,
+.ent-v {
+  background: var(--pond-veil);
+  box-shadow: 0 0 12px 8px var(--pond-veil);
+  border-radius: var(--r-s);
+}
+.ents {
+  display: grid;
+  gap: 10px;
+}
+.ent {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-l);
+}
+.ent {
+  scroll-margin-top: calc(76px + env(safe-area-inset-top)); /* sous l'en-tête, qui reste en haut */
+}
+.ent.off {
+  background: var(--pond-veil);
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--mut) 45%, transparent);
+}
+.ent-r {
+  display: flex;
+  align-items: center;
+  padding-right: 6px;
+}
+.ent-go {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 72px;
+  padding: 10px 6px 10px 14px;
+  border: 0;
+  border-radius: var(--r-l);
+  background: none;
+  color: var(--ink);
+  text-align: left;
+}
+.ent-g {
+  flex: none;
+  width: calc(var(--u) * 2.5);
+  height: calc(var(--u) * 2.5);
+  border-radius: var(--r-s);
+  background: var(--sand);
+  display: grid;
+  place-items: center;
+  font: var(--t-h2);
+  font-family: var(--f-kana);
+  font-weight: 400;
+}
+.ent-n {
+  flex: 1;
+  display: grid;
+  gap: 2px;
+}
+.ent-n b {
+  font: var(--t-body);
+  font-weight: 600;
+}
+.ent-n span {
+  font: var(--t-sec);
+  letter-spacing: var(--ls-label);
+  color: var(--mut);
+}
+.ent-s {
+  color: var(--mut);
+}
+.ent-s[aria-expanded='true'] {
+  background: var(--sand);
+  color: var(--ink);
+}
+.ent-p {
+  padding: 4px 14px 16px;
+}
+/* réglages dans la carte du mode : la carte est déjà là */
+.ent-p .rset {
+  max-width: none;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.ent-p .rset > .btn {
+  justify-self: stretch;
+}
+/* Point de départ (src/ui/depart-view.js) */
+.dep {
+  display: grid;
+  gap: 8px;
+  padding-top: max(20px, env(safe-area-inset-top));
+}
+.dep h1,
+.dep p {
+  margin: 0;
+}
+.dep-l svg {
+  display: block;
+  margin-bottom: 10px;
+}
+.dep-c {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+}
+.dep-c button {
+  display: grid;
+  gap: 3px;
+  padding: 18px 20px;
+  text-align: left;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-l);
+  color: var(--ink);
+}
+.dep-c b {
+  font: var(--t-h2);
+  letter-spacing: var(--ls-h2);
+}
+.dep-c span {
+  font: var(--t-sec);
+  letter-spacing: var(--ls-label);
+  color: var(--mut);
+}
+.dep-r,
+.nspa {
+  margin: 8px 0 0;
+  text-align: center;
+}
+.dep-g {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin: 6px 0;
+}
+.dep-g > div {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 8px 2px 6px;
+  border: 1px dashed var(--mut);
+  border-radius: var(--r-s);
+  background: var(--card);
+}
+.dep-g > .ok {
+  border: 1px solid var(--ok-line);
+  background: var(--fait);
+}
+.dep-g span {
+  font: var(--t-jp);
+  font-family: var(--f-kana);
+}
+.dep-g small {
+  font: var(--t-small);
+}
+.dep-a {
+  display: grid;
+  gap: 10px;
+  margin-top: 10px;
+}
+.dep-a .btn {
+  height: auto;
+  padding-block: 12px;
+}
 .rset {
   max-width: 640px;
   margin: 0 auto;

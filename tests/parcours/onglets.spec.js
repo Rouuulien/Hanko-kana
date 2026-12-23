@@ -32,9 +32,9 @@ test('chaque onglet a son écran', async ({ hanko }) => {
   await expect(page.locator('.words')).toBeVisible();
   await expect(page.locator('.sheet')).toHaveCount(0);
   await ouvrir(page, 'train');
-  await expect(page.locator('[data-act="rstart"]')).toBeVisible();
+  await expect(page.locator('.ents .ent')).toHaveCount(4);
   await expect(page.locator('.words')).toHaveCount(0);
-  await page.locator('[data-act="page"][data-id="brush"]').click();
+  await ouvrir(page, 'brush');
   await expect(page.locator('[data-act="bstart"]')).toBeVisible();
   await expect(actif(page)).toHaveAttribute('data-id', 'train');
 });
@@ -63,13 +63,14 @@ test('la barre d’onglets disparaît en leçon, en jeu et en réglages, puis re
   await expect(actif(page)).toHaveAttribute('data-id', 'words');
 });
 
-test('effacer la progression ramène sur Accueil', async ({ hanko }) => {
+test('effacer la progression ramène au point de départ', async ({ hanko }) => {
   const page = (await hanko.open({ state: REAL })).page;
   await ouvrir(page, 'words');
   await page.locator('header [data-act="settings"]').click();
   await page.locator('[data-act="reset"]').click();
   await page.locator('[data-act="reset"]').click();
-  await expect(actif(page)).toHaveAttribute('data-id', 'home');
+  await expect(page.locator('.dep h1')).toHaveText('Par où commencer ?');
+  await expect(page.locator('.tabbar')).toHaveCount(0);
 });
 
 test('le bas de l’onglet le plus long reste accessible au-dessus de la barre', async ({ hanko }) => {
@@ -91,8 +92,7 @@ test('l’accueil se limite à la leçon, aux révisions et à la progression', 
   await expect(page.locator('header .pill')).toHaveCount(0); // plus de pastilles flamme / XP du jour
   for (const s of ['.hero', '.rev-n', '.figs', '.prog']) await expect(page.locator(s)).toBeVisible();
   await expect(page.locator('.hero .kick')).toHaveText(/Leçon du jour/);
-  for (const s of ['.unit', '.sheet', '.words', '[data-act="rstart"]', '.seg'])
-    await expect(page.locator(s)).toHaveCount(0);
+  for (const s of ['.unit', '.sheet', '.words', '.ents', '.seg']) await expect(page.locator(s)).toHaveCount(0);
 });
 
 test('accueil d’une sauvegarde neuve', async ({ hanko }) => {
@@ -116,9 +116,27 @@ test('accueil d’un parcours terminé', async ({ hanko }) => {
     H.saveLocal();
   });
   await page.reload();
-  await expect(page.locator('.hero h1')).toHaveText('Tous les kana sont vus !');
+  // il reste toujours quelque chose à faire : la première scène pas encore jouée
+  await expect(page.locator('.hero .kick')).toHaveText('Parcours terminé · 224 kana vus');
+  await expect(page.locator('.hero h1')).toHaveText('La suite : les dialogues');
+  await expect(page.locator('.hero')).toContainText('6 scènes du quotidien t’attendent. La première : « Bonjour ! ».');
   await expect(page.locator('[data-act="lesson"]')).toHaveCount(0);
   await expect(page.locator('[data-act="practice"]')).toBeVisible();
+  await hanko.run(H => {
+    for (const id of ['d-bonjour', 'd-connaitre', 'd-merci', 'd-konbini', 'd-resto']) H.S.scenes[id] = { n: 1, at: 1 };
+    H.render();
+  });
+  await expect(page.locator('.hero')).toContainText('Il te reste une scène à jouer : « Combien ça coûte ? ».');
+  await page.locator('.hero [data-act="scene"]').click();
+  expect(await hanko.run(H => [H.view, H.ses.id])).toEqual(['quiz', 'd-prix']);
+  await page.locator('[data-act="quit"]').click();
+  // toutes les scènes jouées : l'entraînement conseillé
+  await hanko.run(H => {
+    H.S.scenes['d-prix'] = { n: 1, at: 1 };
+    H.render();
+  });
+  await expect(page.locator('.hero h1')).toHaveCount(1);
+  await expect(page.locator('.hero [data-act="jouer"]')).toBeVisible();
 });
 
 test('le retour des Réglages ne promet pas le Parcours quand il ramène ailleurs', async ({ hanko }) => {
@@ -163,6 +181,8 @@ test('un onglet raccourci ne reste pas défilé dans le vide', async ({ hanko })
   await page.locator('header [data-act="settings"]').click();
   await page.locator('[data-act="reset"]').click();
   await page.locator('[data-act="reset"]').click();
+  await page.locator('[data-act="depart"][data-v="zero"]').click();
+  await page.locator('[data-act="quit"]').click();
   await ouvrir(page, 'words');
   const [sy, ih, sh] = await page.evaluate(() => [
     window.scrollY,

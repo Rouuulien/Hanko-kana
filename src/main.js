@@ -16,7 +16,7 @@ loadLocal();
 if (natif) {
   document.documentElement.classList.add('natif');
   // copie de la progression gardée par l'iPhone, réunie avant le premier affichage (ou dès qu'elle arrive)
-  await ouvrirCoffre(() => ui.view === 'home' && render());
+  await ouvrirCoffre(() => (ui.view === 'home' || ui.view === 'depart') && render());
   ouvrirAppareil();
 }
 bindUI({

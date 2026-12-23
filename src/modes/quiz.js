@@ -267,6 +267,7 @@ function settle(ok, extra) {
 }
 function answer(i) {
   if (ui.ses.ans) return;
+  if (ui.ses.repondre) return ui.ses.repondre(i); // vérification du point de départ (src/modes/depart.js)
   const Q = cur();
   if (['dline', 'dkey', 'dfill'].includes(Q.type)) return; // réplique qui arrive, phrase clé, tuiles : pas de choix
   const bon =

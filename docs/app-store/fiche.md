@@ -66,7 +66,7 @@ Tout ce qu'App Store Connect demande, prêt à copier. Longueurs vérifiées par
 
 > Hanko teaches French speakers the two Japanese syllabaries. No account, no network: everything works offline and nothing leaves the device.
 >
-> To reach every feature at once: tap the gear (top right) and turn on "Tout débloquer" (unlock all). Then:
+> On first launch, choose "Je débute" (I'm a beginner) and finish the first lesson, about 2 minutes: it opens the training modes. To reach every lesson and dialogue at once, tap the gear (top right) and turn on "Tout débloquer" (unlock all). Then:
 > - "Parcours": lessons with cards, stroke tracing and quizzes.
 > - "Tableau": press and hold a character to open its card.
 > - "Dialogues": everyday scenes with audio.

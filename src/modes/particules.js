@@ -3,18 +3,15 @@
    docs/superpowers/specs/2026-12-06-particules-design.md. */
 import { entQueue, vues } from '../core/particules.js';
 import { S } from '../core/state.js';
-import { TP } from '../data/particules.js';
+import { TR } from '../data/entrainer.js';
 import { ui } from '../ui/app-state.js';
 import { render } from '../ui/render.js';
 import { initQuiz } from './quiz.js';
 
-/** Écran de départ : les particules vues ; désactivé tant qu'aucune leçon de l'unité n'est faite. */
-function partSetupV() {
-  const ps = vues(S),
-    ok = ps.length > 0;
-  return `<div class="rset"><p class="lead">${TP.lead}</p>
-  ${ok ? `<p class="mut">${TP.vues} <span lang="ja">${ps.join(', ')}</span></p><p class="rbest">${TP.duree}</p>` : `<p class="mut">${TP.ferme}</p>`}
-  <button class="btn ac launch" data-act="pstart" ${ok ? '' : 'disabled'}>${TP.lancer}</button></div>`;
+/** Ligne des Particules dans Entraîner : jouable dès qu'une leçon de l'unité est faite ; aucun réglage. */
+function partEtat() {
+  const ok = vues(S).length > 0;
+  return { ok, ouvert: ok, texte: TR.resume.part };
 }
 
 /** Lance une partie de douze questions (rien sans leçon de particules faite). */
@@ -26,4 +23,4 @@ function startPart() {
   render();
 }
 
-export { partSetupV, startPart };
+export { partEtat, startPart };
