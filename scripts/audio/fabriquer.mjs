@@ -28,7 +28,7 @@ const TITRE_E = JSON.parse(readFileSync(join(ROOT, 'scripts/audio/titres-ecoute.
 const VOIX_D = JSON.parse(readFileSync(join(ROOT, 'scripts/audio/voix-dialogues.json'), 'utf8'));
 // Mots enregistrés chez Lingua Libre sous leur écriture en kanji seulement : mot → titre.
 const TITRE_M = JSON.parse(readFileSync(join(ROOT, 'scripts/audio/titres-mots.json'), 'utf8'));
-// Mots sans enregistrement que la synthèse dit mal tels quels : `lu`, ce qu'elle lit (kanji : bonne lecture, bon accent) ;
+// Mots sans enregistrement (ou dont le téléchargement est abandonné) que la synthèse dit mal tels quels : `lu`, ce qu'elle lit (kanji : bonne lecture, bon accent) ;
 // `porte`, dit dans une phrase puis coupé (Kokoro avale le début d'un mot seul) ; `voix`, celle qui le dit le mieux.
 const VOIX_M = JSON.parse(readFileSync(join(ROOT, 'scripts/audio/voix-mots.json'), 'utf8'));
 
@@ -112,13 +112,14 @@ if (synth.length) {
 }
 
 /* 3. Nettoyage : blancs sous −45 dB coupés aux deux bouts (30 ms gardés), crête à −1 dBFS, mono 24 kHz, MP3 48 kb/s. */
-const TRIM =
-  'silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.03,areverse,' +
-  'silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.03,areverse';
+const DEBUT = 'silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.03';
+const TRIM = `${DEBUT},areverse,${DEBUT},areverse`;
+// mot sorti d'une phrase porteuse : déjà coupé au bon endroit, et un début doux (ホ, ヒ, フ) passerait pour un blanc
+const TRIM_FIN = `areverse,${DEBUT},areverse`;
 const ff = args => execFileSync('ffmpeg', ['-hide_banner', '-nostdin', '-y', ...args], { stdio: 'pipe' });
-function clean(src, dest) {
+function clean(src, dest, trim) {
   const tmp = join(CACHE, 'coupe.wav');
-  ff(['-i', src, '-af', TRIM, '-ac', '1', '-ar', '24000', tmp]);
+  ff(['-i', src, '-af', trim, '-ac', '1', '-ar', '24000', tmp]);
   const log = execFileSync(
     'ffmpeg',
     ['-hide_banner', '-nostdin', '-i', tmp, '-af', 'volumedetect', '-f', 'null', '-'],
@@ -130,9 +131,9 @@ function clean(src, dest) {
   const peak = Number(/max_volume: (-?[\d.]+) dB/.exec(log + '')?.[1] ?? 0);
   ff(['-i', tmp, '-af', `volume=${(-1 - peak).toFixed(2)}dB`, '-c:a', 'libmp3lame', '-b:a', '48k', dest]);
 }
-const ffLog = (src, dest) => {
+const ffLog = (src, dest, trim) => {
   try {
-    clean(src, dest);
+    clean(src, dest, trim);
   } catch (e) {
     throw new Error(`ffmpeg : ${src}\n${e.stderr || e.message}`, { cause: e });
   }
@@ -142,8 +143,9 @@ const ffLog = (src, dest) => {
 const srcFile = join(OUT, 'sources.json');
 const sources = only && existsSync(srcFile) ? JSON.parse(readFileSync(srcFile, 'utf8')) : {};
 for (const x of list) {
-  ffLog(raw.get(x.key), join(OUT, x.file));
   const r = pick.get(x.key);
+  const porte = !r && x.kind === 'word' && VOIX_M[x.key]?.porte;
+  ffLog(raw.get(x.key), join(OUT, x.file), porte ? TRIM_FIN : TRIM);
   sources[x.key] = r
     ? {
         file: x.file,

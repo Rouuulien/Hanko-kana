@@ -21,5 +21,22 @@
   "ベンチ": { "lu": "ベンチ", "porte": true },
   "チェック": { "lu": "チェック", "porte": true },
   "セーター": { "lu": "セーター", "porte": true },
-  "ゴルフ": { "lu": "ゴルフ", "porte": true }
+  "ゴルフ": { "lu": "ゴルフ", "porte": true },
+  "メロン": { "lu": "メロン", "porte": true },
+  "プール": { "lu": "プール", "porte": true },
+  "ピザ": { "lu": "ピザ", "porte": true },
+  "ポスト": { "lu": "ポスト", "porte": true },
+  "ホーム": { "lu": "ホーム", "porte": true },
+  "ロンドン": { "lu": "ロンドン", "porte": true },
+  "フォーク": { "lu": "フォーク", "porte": true },
+  "ナイフ": { "lu": "ナイフ", "porte": true },
+  "パリ": { "lu": "パリ", "porte": true },
+  "コンビニ": { "lu": "コンビニ", "porte": true },
+  "メニュー": { "lu": "メニュー", "porte": true },
+  "きっぷ": { "lu": "切符", "porte": true },
+  "がっこう": { "lu": "学校", "porte": true },
+  "でぐち": { "lu": "出口", "porte": true },
+  "みっつ": { "lu": "三つ", "porte": true, "voix": "jf_gongitsune" },
+  "きって": { "lu": "切手", "porte": true, "voix": "jf_gongitsune" },
+  "とけい": { "lu": "時計", "porte": true, "voix": "jf_tebukuro" }
 }

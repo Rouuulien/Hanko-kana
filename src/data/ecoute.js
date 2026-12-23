@@ -52,7 +52,7 @@ const ENREGISTRES = new Set([
 
 /** Mots sans enregistrement que la synthèse dit mal malgré tout (vérifié par transcription, audio/README.md) : la voix de
  *  l'appareil les dit d'abord, et ils ne sont jamais une question à l'oreille. */
-const MOTS_DOUTEUX = new Set(['こんにゃく']);
+const MOTS_DOUTEUX = new Set(['こんにゃく', 'みゃく', 'キウイ', 'ヒーター']);
 
 /** Voyelles telles qu'un francophone les lit. */
 const VOYELLE = { a: 'a', i: 'i', u: 'ou', e: 'é', o: 'o' };
