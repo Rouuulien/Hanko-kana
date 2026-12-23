@@ -1216,6 +1216,9 @@ button {
   display: grid;
   place-items: center;
 }
+.nb {
+  white-space: nowrap;
+}
 .trou {
   display: inline-block;
   min-width: 3.4em;
