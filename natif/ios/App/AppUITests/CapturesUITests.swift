@@ -114,7 +114,8 @@ final class CapturesUITests: XCTestCase {
         _ = attendre("Commencer la leçon")
         attendrePeint(depuis: debut, "premier-lancement")
         capture("premier-lancement")
-        toucher("10 min") // objectif du jour : la première chose enregistrée
+        // objectif du jour : la première chose enregistrée (déjà choisi si le simulateur a dû recommencer ce test)
+        if element("10 min").waitForExistence(timeout: 10) { element("10 min").tap() }
         _ = attendre("Objectif du jour")
         toucher("Commencer la leçon")
         toucher("Suivant")
