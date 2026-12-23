@@ -636,6 +636,13 @@
   "licence": "CC BY 4.0",
   "url": "https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%84.wav"
  },
+ "いいえ": {
+  "file": "3044-3044-3048.mp3",
+  "src": "lingualibre",
+  "author": "Fukujinzuke",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%84%E3%81%84%E3%81%88.wav"
+ },
  "いえ": {
   "file": "3044-3048.mp3",
   "src": "lingualibre",
@@ -797,6 +804,13 @@
   "licence": "Apache 2.0",
   "voice": "jf_alpha"
  },
+ "えん": {
+  "file": "3048-3093.mp3",
+  "src": "lingualibre",
+  "author": "Fukujinzuke",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%88%E3%82%93.wav"
+ },
  "えんぴつ": {
   "file": "3048-3093-3074-3064.mp3",
   "src": "lingualibre",
@@ -827,6 +841,13 @@
  },
  "おかあさんとはなします。": {
   "file": "304a-304b-3042-3055-3093-3068-306f-306a-3057-307e-3059-3002.mp3",
+  "src": "kokoro",
+  "author": "Kokoro-82M (hexgrad)",
+  "licence": "Apache 2.0",
+  "voice": "jf_alpha"
+ },
+ "おかいけい": {
+  "file": "304a-304b-3044-3051-3044.mp3",
   "src": "kokoro",
   "author": "Kokoro-82M (hexgrad)",
   "licence": "Apache 2.0",
@@ -876,6 +897,27 @@
  },
  "おねがいします": {
   "file": "304a-306d-304c-3044-3057-307e-3059.mp3",
+  "src": "kokoro",
+  "author": "Kokoro-82M (hexgrad)",
+  "licence": "Apache 2.0",
+  "voice": "jf_alpha"
+ },
+ "おはよう": {
+  "file": "304a-306f-3088-3046.mp3",
+  "src": "lingualibre",
+  "author": "Fukujinzuke",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%8A%E3%81%AF%E3%82%88%E3%81%86.wav"
+ },
+ "おべんとう": {
+  "file": "304a-3079-3093-3068-3046.mp3",
+  "src": "lingualibre",
+  "author": "Fukujinzuke",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%8A%E3%81%B9%E3%82%93%E3%81%A8%E3%81%86.wav"
+ },
+ "おやすみなさい": {
+  "file": "304a-3084-3059-307f-306a-3055-3044.mp3",
   "src": "kokoro",
   "author": "Kokoro-82M (hexgrad)",
   "licence": "Apache 2.0",
@@ -1273,12 +1315,26 @@
   "licence": "Apache 2.0",
   "voice": "jf_alpha"
  },
+ "こちら": {
+  "file": "3053-3061-3089.mp3",
+  "src": "lingualibre",
+  "author": "Fukujinzuke",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%93%E3%81%A1%E3%82%89.wav"
+ },
  "このねこはちいさいです。": {
   "file": "3053-306e-306d-3053-306f-3061-3044-3055-3044-3067-3059-3002.mp3",
   "src": "kokoro",
   "author": "Kokoro-82M (hexgrad)",
   "licence": "Apache 2.0",
   "voice": "jf_alpha"
+ },
+ "これ": {
+  "file": "3053-308c.mp3",
+  "src": "lingualibre",
+  "author": "Fukujinzuke",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%93%E3%82%8C.wav"
  },
  "これはだれのかばんですか。": {
   "file": "3053-308c-306f-3060-308c-306e-304b-3070-3093-3067-3059-304b-3002.mp3",
@@ -1352,6 +1408,13 @@
  },
  "ごはん": {
   "file": "3054-306f-3093.mp3",
+  "src": "kokoro",
+  "author": "Kokoro-82M (hexgrad)",
+  "licence": "Apache 2.0",
+  "voice": "jf_alpha"
+ },
+ "ごひゃく": {
+  "file": "3054-3072-3083-304f.mp3",
   "src": "kokoro",
   "author": "Kokoro-82M (hexgrad)",
   "licence": "Apache 2.0",
@@ -1616,6 +1679,13 @@
   "licence": "CC BY 4.0",
   "url": "https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%9B%E3%81%8B%E3%81%84.wav"
  },
+ "せん": {
+  "file": "305b-3093.mp3",
+  "src": "lingualibre",
+  "author": "Fukujinzuke",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%9B%E3%82%93.wav"
+ },
  "せんせい": {
   "file": "305b-3093-305b-3044.mp3",
   "src": "kokoro",
@@ -1672,6 +1742,13 @@
   "licence": "Apache 2.0",
   "voice": "jf_alpha"
  },
+ "それ": {
+  "file": "305d-308c.mp3",
+  "src": "lingualibre",
+  "author": "Fukujinzuke",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%9D%E3%82%8C.wav"
+ },
  "ぞ": {
   "file": "305e.mp3",
   "src": "lingualibre",
@@ -1720,6 +1797,13 @@
   "author": "Fukujinzuke",
   "licence": "CC BY 4.0",
   "url": "https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%A0%E3%81%84%E3%81%8C%E3%81%8F.wav"
+ },
+ "だいじょうぶ": {
+  "file": "3060-3044-3058-3087-3046-3076.mp3",
+  "src": "kokoro",
+  "author": "Kokoro-82M (hexgrad)",
+  "licence": "Apache 2.0",
+  "voice": "jf_alpha"
  },
  "だれがきましたか。": {
   "file": "3060-308c-304c-304d-307e-3057-305f-304b-3002.mp3",
@@ -1987,6 +2071,13 @@
   "licence": "CC BY 4.0",
   "url": "https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%A9.wav"
  },
+ "どうぞ": {
+  "file": "3069-3046-305e.mp3",
+  "src": "lingualibre",
+  "author": "Fukujinzuke",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%A9%E3%81%86%E3%81%9E.wav"
+ },
  "どこ": {
   "file": "3069-3053.mp3",
   "src": "kokoro",
@@ -2063,6 +2154,13 @@
   "author": "Fukujinzuke",
   "licence": "CC BY 4.0",
   "url": "https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%AB%E3%81%BB%E3%82%93.wav"
+ },
+ "にほんご": {
+  "file": "306b-307b-3093-3054.mp3",
+  "src": "lingualibre",
+  "author": "Fukujinzuke",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%AB%E3%81%BB%E3%82%93%E3%81%94.wav"
  },
  "にほんごのほんをよみます。": {
   "file": "306b-307b-3093-3054-306e-307b-3093-3092-3088-307f-307e-3059-3002.mp3",
@@ -2190,6 +2288,13 @@
   "licence": "CC BY 4.0",
   "url": "https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%AF.wav"
  },
+ "はい": {
+  "file": "306f-3044.mp3",
+  "src": "lingualibre",
+  "author": "Fukujinzuke",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%AF%E3%81%84.wav"
+ },
  "はし": {
   "file": "306f-3057.mp3",
   "src": "kokoro",
@@ -2199,6 +2304,20 @@
  },
  "はしでたべます。": {
   "file": "306f-3057-3067-305f-3079-307e-3059-3002.mp3",
+  "src": "kokoro",
+  "author": "Kokoro-82M (hexgrad)",
+  "licence": "Apache 2.0",
+  "voice": "jf_alpha"
+ },
+ "はじめまして": {
+  "file": "306f-3058-3081-307e-3057-3066.mp3",
+  "src": "kokoro",
+  "author": "Kokoro-82M (hexgrad)",
+  "licence": "Apache 2.0",
+  "voice": "jf_alpha"
+ },
+ "はちじゅう": {
+  "file": "306f-3061-3058-3085-3046.mp3",
   "src": "kokoro",
   "author": "Kokoro-82M (hexgrad)",
   "licence": "Apache 2.0",
@@ -2414,6 +2533,20 @@
   "licence": "Apache 2.0",
   "voice": "jf_alpha"
  },
+ "ふくろ": {
+  "file": "3075-304f-308d.mp3",
+  "src": "kokoro",
+  "author": "Kokoro-82M (hexgrad)",
+  "licence": "Apache 2.0",
+  "voice": "jf_alpha"
+ },
+ "ふたり": {
+  "file": "3075-305f-308a.mp3",
+  "src": "kokoro",
+  "author": "Kokoro-82M (hexgrad)",
+  "licence": "Apache 2.0",
+  "voice": "jf_alpha"
+ },
  "ふね": {
   "file": "3075-306d.mp3",
   "src": "lingualibre",
@@ -2504,6 +2637,13 @@
   "author": "Fukujinzuke",
   "licence": "CC BY 4.0",
   "url": "https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%BB%E3%81%97.wav"
+ },
+ "ほんとう": {
+  "file": "307b-3093-3068-3046.mp3",
+  "src": "kokoro",
+  "author": "Kokoro-82M (hexgrad)",
+  "licence": "Apache 2.0",
+  "voice": "jf_alpha"
  },
  "ほんやへいきます。": {
   "file": "307b-3093-3084-3078-3044-304d-307e-3059-3002.mp3",
@@ -2876,6 +3016,13 @@
   "licence": "Apache 2.0",
   "voice": "jf_alpha"
  },
+ "ろっぴゃく": {
+  "file": "308d-3063-3074-3083-304f.mp3",
+  "src": "kokoro",
+  "author": "Kokoro-82M (hexgrad)",
+  "licence": "Apache 2.0",
+  "voice": "jf_alpha"
+ },
  "わ": {
   "file": "308f.mp3",
   "src": "lingualibre",
@@ -3036,6 +3183,13 @@
   "author": "Fukujinzuke",
   "licence": "CC BY 4.0",
   "url": "https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%82%AB%E3%83%A1%E3%83%A9.wav"
+ },
+ "カード": {
+  "file": "30ab-30fc-30c9.mp3",
+  "src": "lingualibre",
+  "author": "Fukujinzuke",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%82%AB%E3%83%BC%E3%83%89.wav"
  },
  "ガイド": {
   "file": "30ac-30a4-30c9.mp3",

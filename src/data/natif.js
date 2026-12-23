@@ -1,11 +1,14 @@
 // @ts-check
 /* ---------- textes propres à l'appli iPhone : réglages de l'appareil, rappels, partage ---------- */
 
+import { TM } from './themes.js';
+
 /** Texte des notifications (src/core/rappel.js). */
 const RAPPEL = {
   titre: 'Hanko',
-  /** @param {number} n */
-  revoir: n => `${n} kana à réviser : c’est le bon moment pour ta mémoire.`,
+  /** @param {number} k kana à réviser @param {number} [m] mots à réviser */
+  revoir: (k, m = 0) =>
+    `${k && m ? TM.detail(k, m) : k ? `${k} kana` : `${m} mot${m > 1 ? 's' : ''}`} à réviser : c’est le bon moment pour ta mémoire.`,
   lecon: 'Rien à réviser : le bon moment pour une nouvelle leçon.',
   premiere: 'Ta première leçon t’attend : les cinq voyelles.',
   libre: 'Quelques minutes suffisent pour garder tes kana.',

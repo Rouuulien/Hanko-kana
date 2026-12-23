@@ -26,6 +26,11 @@ const VOIX = JSON.parse(readFileSync(join(ROOT, 'scripts/audio/voix-particules.j
 const TITRE_E = JSON.parse(readFileSync(join(ROOT, 'scripts/audio/titres-ecoute.json'), 'utf8'));
 // Répliques des dialogues : la voix lit une version avec kanji (clé = id de réplique), vérifiée par verifie-voix.mjs.
 const VOIX_D = JSON.parse(readFileSync(join(ROOT, 'scripts/audio/voix-dialogues.json'), 'utf8'));
+// Mots enregistrés chez Lingua Libre sous leur écriture en kanji seulement : mot → titre.
+const TITRE_M = JSON.parse(readFileSync(join(ROOT, 'scripts/audio/titres-mots.json'), 'utf8'));
+// Mots sans enregistrement que la synthèse dit mal tels quels : `lu`, ce qu'elle lit (kanji : bonne lecture, bon accent) ;
+// `porte`, dit dans une phrase puis coupé (Kokoro avale le début d'un mot seul) ; `voix`, celle qui le dit le mieux.
+const VOIX_M = JSON.parse(readFileSync(join(ROOT, 'scripts/audio/voix-mots.json'), 'utf8'));
 
 const arg = process.argv.indexOf('--seulement');
 const only = arg > 0 ? new Set(process.argv[arg + 1].split(',')) : null;
@@ -50,7 +55,8 @@ for (const x of list) {
   }
   if (x.kind === 'ecoute' && !TITRE_E[x.text])
     throw new Error(`Mot de l'écoute sans titre d'enregistrement (titres-ecoute.json) : ${x.text}`);
-  const recs = idx.get(x.kind === 'ecoute' ? TITRE_E[x.text] : x.text) || [];
+  const titres = x.kind === 'ecoute' ? [TITRE_E[x.text]] : [x.text, ...(x.kind === 'word' ? [TITRE_M[x.text]] : [])];
+  const recs = titres.flatMap(t => idx.get(t) || []);
   const rec = recs.find(r => r.speaker === VOICE) || (x.kind === 'word' ? recs[0] : undefined);
   if ((x.kind === 'base' || x.kind === 'ecoute') && !rec)
     throw new Error(`${x.kind === 'base' ? 'Kana simple' : 'Mot de l’écoute'} sans enregistrement ${VOICE} : ${x.key}`);
@@ -58,6 +64,8 @@ for (const x of list) {
 }
 const recs = [...pick.values()].filter(Boolean);
 const meta = recs.length ? await info(recs.map(r => r.title)) : new Map();
+
+const voixDe = x => (x.kind === 'word' && VOIX_M[x.key]?.voix) || x.voice;
 
 /* 2. Fichiers bruts : téléchargés (Lingua Libre) ou synthétisés (Kokoro). */
 const raw = new Map();
@@ -80,11 +88,20 @@ for (const x of list) {
     throw new Error(`Phrase sans version pour la voix (voix-particules.json) : ${x.key}`);
   if (x.kind === 'dialogue' && !VOIX_D[x.key.slice(1)])
     throw new Error(`Réplique sans version pour la voix (voix-dialogues.json) : ${x.key}`);
-  const spoken = x.kind === 'phrase' ? VOIX[x.key] : x.kind === 'dialogue' ? VOIX_D[x.key.slice(1)] : x.spoken;
-  // réplique : la voix et le texte lu entrent dans le nom du fichier en cache (une réplique corrigée est refaite)
-  const empreinte = x.voice ? `-${createHash('sha1').update(`${x.voice}|${spoken}`).digest('hex').slice(0, 8)}` : '';
+  const M = x.kind === 'word' ? VOIX_M[x.key] : undefined;
+  const voice = voixDe(x);
+  const spoken = x.kind === 'phrase' ? VOIX[x.key] : x.kind === 'dialogue' ? VOIX_D[x.key.slice(1)] : M?.lu || x.spoken;
+  // réplique, mot de voix-mots.json : la voix, le texte lu et la façon de le dire entrent dans le nom du fichier en
+  // cache (corrigé, il est refait)
+  const empreinte =
+    M || x.voice
+      ? `-${createHash('sha1')
+          .update(`${voice}|${spoken}${M?.porte ? '|porte' : ''}`)
+          .digest('hex')
+          .slice(0, 8)}`
+      : '';
   const kk = join(CACHE, 'kk', x.file.replace('.mp3', `${empreinte}.wav`));
-  if (!existsSync(kk)) synth.push({ key: x.key, spoken, out: kk, voice: x.voice });
+  if (!existsSync(kk)) synth.push({ key: x.key, spoken, out: kk, voice, porte: !!M?.porte });
   raw.set(x.key, kk);
 }
 if (synth.length) {
@@ -135,7 +152,7 @@ for (const x of list) {
         licence: meta.get(r.title).licence,
         url: meta.get(r.title).page,
       }
-    : { file: x.file, ...KOKORO, ...(x.voice ? { voice: x.voice } : {}) };
+    : { file: x.file, ...KOKORO, ...(voixDe(x) ? { voice: voixDe(x) } : {}) };
   console.log(r ? 'lingualibre' : 'kokoro', x.key);
 }
 const sorted = Object.fromEntries(Object.entries(sources).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));

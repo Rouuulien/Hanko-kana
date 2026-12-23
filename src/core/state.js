@@ -42,6 +42,7 @@ const fresh = () => ({
   scenes: {}, // scènes de dialogue finies : { n, at } par scène (src/core/dialogues.js)
   dial: {}, // poids des répliques de dialogue ratées : { n, at } par réplique, comme part (src/core/dialogues.js)
   depart: '', // point de départ choisi à la première ouverture : '' (pas encore), 'zero', 'h' ou 'hk' (src/core/depart.js)
+  vocab: {}, // mots appris avec leur sens, par écriture en kana : comme learned (src/core/vocab.js)
 });
 /** La progression du joueur (objet unique). @type {State} */
 const S = fresh();
@@ -65,6 +66,7 @@ const OBJECT_FIELDS = [
   'earMix',
   'scenes',
   'dial',
+  'vocab',
 ];
 /** Champs simples de S et leur type : une valeur d'un autre type est retirée (valeur par défaut au chargement). */
 const NOMBRES = ['xp', 'streak', 'todayXp', 'rdu', 'bn', 'bl', 'at', 'goal'];
@@ -86,7 +88,7 @@ const chaque = (o, f) => {
   return r;
 };
 const objet = (/** @type {unknown} */ v) => !!v && typeof v === 'object' && !Array.isArray(v);
-/** Un kana appris : niveau entre 1 et 6, échéance (à revoir maintenant si elle est illisible). @param {any} L */
+/** Un kana ou un mot appris : niveau entre 1 et 6, échéance (à revoir maintenant si elle est illisible). @param {any} L */
 function kanaLu(L) {
   const box = objet(L) ? nombre(L.box) : null;
   if (box == null) return null;
@@ -108,6 +110,7 @@ const compteLu = v => {
 /** Réparation des entrées, champ par champ. Les nombres sont affichés tels quels : du texte n'y entre jamais. */
 const ENTREES = /** @type {Record<string, (v: any) => unknown>} */ ({
   learned: kanaLu,
+  vocab: kanaLu,
   tests: nombre,
   days: nombre,
   best: compteLu,

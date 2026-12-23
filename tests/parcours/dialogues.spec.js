@@ -30,9 +30,7 @@ async function dialogues(hanko, { h1 = true, scenes = {}, dial = {} } = {}) {
   return page;
 }
 
-test('onglet Dialogues : faces Scènes (par défaut) et Mots ; Mots montre la liste de mots inchangée', async ({
-  hanko,
-}) => {
+test('onglet Dialogues : faces Scènes (par défaut) et Mots ; Mots montre les thèmes', async ({ hanko }) => {
   const page = await dialogues(hanko);
   await expect(page.locator('.tabbar [data-id="words"]')).toContainText('Dialogues');
   await expect(page.locator('.top h1.tabt')).toHaveText('Dialogues');
@@ -41,11 +39,11 @@ test('onglet Dialogues : faces Scènes (par défaut) et Mots ; Mots montre la li
   await expect(page.locator('.words .seg [aria-pressed="true"]')).toHaveText('Scènes');
   await expect(page.locator('.scs .sc')).toHaveCount(6);
   await expect(page.locator('.scs .sc').first()).toContainText('Bonjour !');
-  await expect(page.locator('.wgrid')).toHaveCount(0);
+  await expect(page.locator('.scs .th')).toHaveCount(0);
   await faces.nth(1).click();
   await expect(page.locator('.words .seg [aria-pressed="true"]')).toHaveText('Mots');
-  await expect(page.locator('.wgrid .wd').first()).toBeVisible();
-  await expect(page.locator('.scs')).toHaveCount(0);
+  await expect(page.locator('.scs .th').first()).toBeVisible();
+  await expect(page.locator('.scs [data-act="scene"]')).toHaveCount(0);
 });
 
 test('scènes fermées avant la fin de « Hiragana · les bases », ouvertes ensuite', async ({ hanko }) => {

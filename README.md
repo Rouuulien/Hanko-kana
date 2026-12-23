@@ -12,7 +12,7 @@ Jeu web pour apprendre les hiragana et katakana, avec Koï, une carpe koï qui n
 - **Parcours** : 224 kana (bases, sons voisés, combinaisons, sons étrangers), petit っ, voyelles longues et particules, leçons avec fiches de découverte puis quiz, test de fin d'unité (80 % pour obtenir le tampon).
 - **Révisions espacées** : chaque kana revient de 4 h à 35 jours selon tes réponses (boîtes de Leitner).
 - **Tableau** : grille des kana colorée selon ta maîtrise, touche un kana pour l'entendre.
-- **Dialogues** : six scènes du quotidien à écouter, compléter et rejouer, et 210 mots courants qui se débloquent quand tu connais tous leurs kana.
+- **Dialogues** : six scènes du quotidien à écouter, compléter et rejouer, et 232 mots courants rangés par thèmes : tu apprends leur sens cinq par cinq, dès que tu connais tous leurs kana, et ils reviennent dans tes révisions.
 - **Duels** (kana qui se ressemblent, à l'œil ou à l'oreille) et **Particules** (phrases à trou).
 - **Rafale** : mode vitesse en cartes avec clavier AZERTY intégré, en paquet complet ou contre la montre.
 - **Écriture** : ordre des traits animé et tracé guidé dans les fiches, exercices « dessine ce kana » dans les quiz, et mode **Pinceau** (on reçoit le son, on dessine le kana ; reconnaissance du tracé, de l'ordre et du sens des traits).

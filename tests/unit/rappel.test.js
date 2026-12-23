@@ -37,6 +37,11 @@ test('plan : le texte compte les kana qui seront à revoir à ce moment-là', ()
   assert.equal(p[1].body, RAPPEL.revoir(1));
   assert.equal(p[2].body, RAPPEL.revoir(2), 'le 17 au soir, les deux ; le kana inconnu de cette version ne compte pas');
   assert.match(RAPPEL.revoir(1), /^1 kana à réviser/);
+  S.vocab = { いえ: { box: 1, due: T0 + 2 * HOUR }, みらい: { box: 1, due: T0 } };
+  assert.equal(plan('19:30')[0].body, RAPPEL.revoir(1, 1));
+  assert.match(RAPPEL.revoir(1, 1), /^1 kana et 1 mot à réviser/);
+  S.learned = {};
+  assert.match(plan('19:30')[0].body, /^1 mot à réviser/);
 });
 
 test('plan : rien à revoir → la prochaine leçon ; nouveau joueur → la première', () => {

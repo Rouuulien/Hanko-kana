@@ -46,7 +46,8 @@ const romajiVu = j => (hideRomaji(toks(j.replace(/[ 、。？]/g, ''))) ? '' : r
 
 /** Japonais affiché : une ligne trop courte se coupe après 、 (Safari ne le fait pas seul), et la ponctuation finale
  *  reste avec le dernier kana. @param {string} j */
-const jp = j => j.replace(/([^＿ ])([。？])$/, '<span class="nb">$1$2</span>').replace(/、/g, '、<wbr>');
+const jp = j =>
+  j.replace(/(<b [^>]*>[^<]*<\/b>|[^＿ >])([。？])$/, '<span class="nb">$1$2</span>').replace(/、/g, '、<wbr>');
 /** Romaji sans sa ponctuation finale. @param {string} r */
 const nu = r => r.replace(/[.?]$/, '');
 /** Ce qui se lit sous une réplique : tout, seulement son romaji, seulement son français, ou rien.
@@ -197,4 +198,4 @@ function saisV(id) {
   return `<div class="dsais"><h2>${TD.sais}</h2>${ls}</div>`;
 }
 
-export { oeil, scenesV, sceneQV, saisV };
+export { jp, oeil, scenesV, sceneQV, saisV };

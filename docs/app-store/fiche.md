@@ -31,6 +31,9 @@ Tout ce qu'App Store Connect demande, prêt à copier. Longueurs vérifiées par
 > DES RÉPLIQUES DU QUOTIDIEN
 > Se saluer, faire connaissance, acheter au konbini, commander au restaurant, demander un prix : écoute, complète, réponds.
 >
+> DES MOTS UTILES
+> 232 mots par thèmes, dès que tu sais les lire : découvre leur sens, retrouve-le à la lecture, puis à l'oreille.
+>
 > RETENIR
 > Les révisions reviennent au bon moment, de quelques heures à plusieurs semaines. Tes confusions deviennent des duels. Le romaji s'efface à mesure que tu progresses.
 >

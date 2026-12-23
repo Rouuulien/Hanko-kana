@@ -1,7 +1,7 @@
 // Types de Hanko, utilisés par les annotations JSDoc et vérifiés par `npm run typecheck` (tsc, sans compilation).
 // Le format de sauvegarde (State) ne peut évoluer que par ajout de champs : voir CLAUDE.md.
 
-/** Un kana appris : boîte de Leitner (1 à 6) et prochaine révision (horodatage en ms). */
+/** Un kana ou un mot appris : boîte de Leitner (1 à 6) et prochaine révision (horodatage en ms). */
 export interface Learned {
   box: number;
   due: number;
@@ -75,6 +75,8 @@ export interface State {
   dial: Record<string, { n: number; at: number }>;
   /** Point de départ choisi à la première ouverture : '' (pas encore), 'zero', 'h' ou 'hk' (src/core/depart.js). */
   depart: string;
+  /** Mots appris avec leur sens, par écriture en kana (src/core/vocab.js), notés comme `learned`. */
+  vocab: Record<string, Learned>;
   /** Horodatage de la dernière sauvegarde (absent sur un appareil qui n'a jamais rien enregistré). */
   at?: number;
   /** Champs d'une version plus récente du jeu : conservés tels quels. */

@@ -10,7 +10,7 @@ export const sortKeys = o =>
  *  duel), qui ont aussi leur bouton de lancement. Particules (part) n'a pas de réglages : voir `lancer`. */
 export async function ouvrir(page, id) {
   if (id === 'mots') {
-    // la liste de mots : onglet Dialogues (id words), face Mots
+    // les thèmes de mots : onglet Dialogues (id words), face Mots
     await page.locator('.tabbar [data-act="page"][data-id="words"]').click();
     await page.locator('[data-act="wface"][data-v="mots"]').click();
     return;
@@ -22,6 +22,11 @@ export async function ouvrir(page, id) {
     return;
   }
   await page.locator(`[data-act="page"][data-id="${id}"]`).first().click();
+}
+/** Geste du joueur : ouvrir un thème de mots (src/data/themes.js). */
+export async function ouvrirTheme(page, id) {
+  await ouvrir(page, 'mots');
+  await page.locator(`[data-act="theme"][data-id="${id}"]`).click();
 }
 /** Geste du joueur : toucher un mode de la liste d'Entraîner (rush, brush, duel, part) le lance. */
 export async function lancer(page, id) {

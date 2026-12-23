@@ -68,6 +68,39 @@ test('aucune faute d’accessibilité sur les écrans du jeu', async ({ hanko })
   await page.locator('.opt').first().click();
   await note('scène, réponse');
   await page.locator('[data-act="quit"]').click();
+  await page.locator('[data-act="wface"][data-v="mots"]').click();
+  await page.locator('.th:enabled').first().click();
+  await note('thème de mots');
+  await page.locator('.words > .btn').click();
+  await note('mot, fiche');
+  await hanko.run(H => {
+    H.ses.ci = H.ses.items.length - 1;
+    H.render();
+  });
+  await page.locator('[data-act="go"]').click();
+  await note('mot, question');
+  await page.locator('.opt').first().click();
+  await note('mot, réponse');
+  for (const type of ['vson', 'vmot']) {
+    await hanko.run((H, t) => {
+      Object.assign(H.ses, { ans: null });
+      H.ses.queue[H.ses.i].type = t;
+      H.render();
+    }, type);
+    await note(`mot, ${type}`);
+  }
+  await hanko.run(H => {
+    H.ses.i = H.ses.queue.length - 1;
+    H.render();
+  });
+  await page.locator('.opt').first().click();
+  await hanko.run(H => {
+    H.ses.queue.length = H.ses.i + 1; // une erreur ne revient pas : fin de la séance
+  });
+  await page.locator('#nb').click();
+  await expect(page.locator('h1')).toContainText('de plus');
+  await note('mots, fin');
+  await page.locator('.gacts .gh').click();
   await ouvrir(page, 'rush');
   await page.locator('[data-act="rstart"]').click();
   await note('rafale');

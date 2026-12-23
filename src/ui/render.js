@@ -144,7 +144,7 @@ function render() {
     const s = b.parentElement;
     s.scrollLeft = b.offsetLeft - s.offsetLeft - (s.clientWidth - b.offsetWidth) / 2;
   }
-  if (ui.view === 'cards') say(LES[ui.ses.id].items[ui.ses.ci]);
+  if (ui.view === 'cards') say(ui.ses.items[ui.ses.ci]);
   if (ui.view === 'quiz') {
     const Q = cur();
     if (ui.ses.ans) {
@@ -160,10 +160,15 @@ function render() {
         ui.ses.ans.lu = true;
         say(dialKey(Q.c));
       }
+      // mots : le mot est dit après la réponse, quand la question ne le faisait pas entendre
+      if ((Q.type === 'vsens' || Q.type === 'vmot') && !ui.ses.ans.lu && S.snd !== false) {
+        ui.ses.ans.lu = true;
+        say(Q.c);
+      }
     } else if (Q.type === 'type' || Q.type === 'wtype') {
       const i = document.getElementById('ti');
       i && i.focus({ preventScroll: true });
-    } else if (Q.type === 'ear') say(Q.c);
+    } else if (Q.type === 'ear' || Q.type === 'vson') say(Q.c);
     else if (Q.type === 'wear') say(earKey(Q.c));
     else if (['dline', 'dkey', 'dfill', 'dsens', 'drep'].includes(Q.type) && ui.ses.dlu !== ui.ses.i) {
       // une réplique qui arrive est dite une fois (pas à chaque tuile touchée) ; « Que réponds-tu ? » fait entendre ce
