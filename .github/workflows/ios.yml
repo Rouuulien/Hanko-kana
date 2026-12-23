@@ -22,13 +22,9 @@ concurrency:
 
 jobs:
   simulateur:
-    # Machine Intel : plus lente que `macos-26`, mais les machines ARM de GitHub manquent souvent (tâche annulée après
-    # 15 min d'attente). Xcode 26, accepté par l'App Store jusqu'en avril 2027.
-    runs-on: ${{ matrix.machine }}
-    strategy:
-      fail-fast: false
-      matrix:
-        machine: [macos-26, macos-26-intel]
+    # Xcode 26, accepté par l'App Store jusqu'en avril 2027 ; ensuite : xcode-27 (ici et dans ios-publier.yml).
+    # Ces machines manquent parfois : tâche annulée après 15 min d'attente, il suffit de la relancer.
+    runs-on: macos-26
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
@@ -73,6 +69,6 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: captures-iphone-${{ matrix.machine }}
+          name: captures-iphone
           path: natif/ios/App/build/captures
           retention-days: 30
