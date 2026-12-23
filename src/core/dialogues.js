@@ -2,17 +2,19 @@
 /* ---------- dialogues : ouverture des scènes, tuiles, file d'une scène, choix, romaji, notes ----------
    Une scène passe par le moteur des quiz (src/modes/quiz.js, ui.ses.kind = 'scene'), en trois étapes : Découvre (une
    entrée `dline` par réplique), Retiens (une carte `dkey` par phrase clé), Réponds (les exercices `dsens`, `drep`,
-   `dfill`). Les répliques ratées pèsent dans S.dial (comme S.part), les scènes finies sont comptées dans S.scenes.
+   `dfill`, et `dprix` pour un prix entendu : src/core/prix.js). Les répliques ratées pèsent dans S.dial (comme S.part),
+   les scènes finies sont comptées dans S.scenes.
    Conception : docs/superpowers/specs/2026-12-23-dialogues-trois-temps-design.md. */
 import { LIGNE, SCENE, SCENES, SENS } from '../data/dialogues.js';
 import { ITEMS, UN } from '../data/kana.js';
 import { shuffleWith } from '../util.js';
 import { adversaires, memeLecture } from './ecoute.js';
+import { questionPrix } from './prix.js';
 import { romaji } from './romaji.js';
 import { S } from './state.js';
 
 /** @typedef {import('../data/dialogues.js').Exo} Exo */
-/** @typedef {{ c: string, type: 'dline' | 'dkey' | 'dfill' | 'dsens' | 'drep', o?: string[] }} QD */
+/** @typedef {{ c: string, type: 'dline' | 'dkey' | 'dfill' | 'dsens' | 'drep' | 'dprix', o?: string[], n?: number }} QD */
 
 /** Les scènes s'ouvrent quand les leçons de « Hiragana · les bases » (h1) sont toutes faites, ou avec « Tout débloquer ». */
 const ouvertes = () => S.unlock || UN.h1.lessons.every(l => S.done[l.id]);
@@ -77,6 +79,7 @@ function question(id, rnd) {
   if (!e) return null;
   const l = LIGNE[id];
   if (e.t === 'complete') return { c: id, type: 'dfill', o: tuiles(e.mot, rnd) };
+  if (e.t === 'prix') return questionPrix(id, rnd);
   if (e.t === 'reponse') return { c: id, type: 'drep', o: shuffleWith([l.j, ...e.pieges], rnd) };
   const autres = shuffleWith(
     [...new Set(SCENE[l.scene].lignes.map(x => x.f))].filter(f => f !== l.f),
@@ -86,19 +89,24 @@ function question(id, rnd) {
 }
 
 /** Rang d'un exercice dans l'étape Réponds : du plus simple au plus difficile. @type {Record<Exo['t'], number>} */
-const RANG = { sens: 0, reponse: 1, complete: 2 };
+const RANG = { sens: 0, reponse: 1, complete: 2, prix: 3 };
+/** Un prix ne se pose qu'à l'oreille. @param {Exo} e @param {boolean} oreille l'écoute est possible */
+const posable = (e, oreille) => oreille || e.t !== 'prix';
 
 /**
  * File d'une scène : toutes les répliques (Découvre), les phrases clés (Retiens), puis les exercices (Réponds).
- * @param {string} id @param {() => number} [rnd] @returns {QD[]}
+ * @param {string} id @param {() => number} [rnd] @param {boolean} [oreille] l'écoute est possible @returns {QD[]}
  */
-function sceneQueue(id, rnd = Math.random) {
+function sceneQueue(id, rnd = Math.random, oreille = true) {
   const s = SCENE[id];
   if (!s) return [];
   return [
     ...s.lignes.map(l => /** @type {QD} */ ({ c: l.id, type: 'dline' })),
     ...s.sais.map(c => /** @type {QD} */ ({ c, type: 'dkey' })),
-    ...[...s.exos].sort((a, b) => RANG[a.t] - RANG[b.t]).map(e => /** @type {QD} */ (question(e.l, rnd))),
+    ...s.exos
+      .filter(e => posable(e, oreille))
+      .sort((a, b) => RANG[a.t] - RANG[b.t])
+      .map(e => /** @type {QD} */ (question(e.l, rnd))),
   ];
 }
 /** Début de chaque étape dans la file d'une scène : Découvre, Retiens, Réponds. @param {string} id */
@@ -125,8 +133,9 @@ function choisi(Q, i) {
   return l ? { j: l.j, f: x } : null;
 }
 
-/** Bonne réponse : le mot à compléter, le sens, ou la réplique. @param {{ c: string, type: string }} Q */
+/** Bonne réponse : le mot à compléter, le sens, le prix, ou la réplique. @param {{ c: string, type: string, n?: number }} Q */
 function bonneD(Q) {
+  if (Q.type === 'dprix') return String(Q.n);
   if (Q.type === 'dfill') {
     const e = exo(Q.c);
     return e && e.t === 'complete' ? e.mot : '';
@@ -162,14 +171,15 @@ function finScene(id) {
 }
 
 /**
- * Questions de dialogue de la fin des révisions : « Complète » et « Que réponds-tu ? » des scènes faites, les répliques
- * ratées d'abord. Vide sans scène faite. @param {number} [n] @param {() => number} [rnd] @returns {QD[]}
+ * Questions de dialogue de la fin des révisions : « Complète », « Que réponds-tu ? » et « Quel prix entends-tu ? » des
+ * scènes faites, les répliques ratées d'abord. Vide sans scène faite.
+ * @param {number} [n] @param {() => number} [rnd] @param {boolean} [oreille] l'écoute est possible @returns {QD[]}
  */
-function dialRevue(n = 2, rnd = Math.random) {
+function dialRevue(n = 2, rnd = Math.random, oreille = true) {
   const poids = (/** @type {Exo} */ e) => (S.dial[e.l] && S.dial[e.l].n) || 0;
   const es = SCENES.filter(s => S.scenes[s.id])
     .flatMap(s => s.exos)
-    .filter(e => e.t === 'complete' || e.t === 'reponse');
+    .filter(e => e.t !== 'sens' && posable(e, oreille));
   return shuffleWith(es, rnd)
     .sort((a, b) => poids(b) - poids(a))
     .slice(0, n)

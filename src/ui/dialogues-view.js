@@ -5,12 +5,14 @@
    L'œil de la barre du haut cache romaji et français, pour se tester.
    Conception : docs/superpowers/specs/2026-12-23-dialogues-trois-temps-design.md. */
 import { bonneD, choisi, etapeDe, etapes, exo, ouvertes, precedente, romajiLigne, trou } from '../core/dialogues.js';
+import { ecrit, kanaPrix, morceaux, nombreKana } from '../core/nombres.js';
 import { hideRomaji } from '../core/reading.js';
 import { toks } from '../core/romaji.js';
-import { dialKey } from '../core/sound.js';
+import { dialKey, sonD } from '../core/sound.js';
 import { S } from '../core/state.js';
 import { LIGNE, SCENE, SCENES, TD } from '../data/dialogues.js';
 import { ITEMS } from '../data/kana.js';
+import { TX } from '../data/prix.js';
 import { ui } from './app-state.js';
 import { CHECK, OEIL, OEIL_OFF, SPK } from './icons.js';
 import { koiSeal } from './koi.js';
@@ -52,14 +54,16 @@ const jp = j =>
 const nu = r => r.replace(/[.?]$/, '');
 /** Ce qui se lit sous une réplique : tout, seulement son romaji, seulement son français, ou rien.
  *  @typedef {'tout' | 'romaji' | 'francais' | 'rien'} Aide */
+/** @typedef {{ j: string, f: string, son: string }} Dit */
 
 /**
  * Une bulle : la réplique (ou `texte` à sa place), son bouton d'écoute, et sous elle romaji et français quand l'œil
- * est ouvert et que `aide` le permet. `nom` : qui parle, quand la personne change.
- * @param {string} id @param {{ now?: boolean, texte?: string, aide?: Aide, nom?: boolean }} [o]
+ * est ouvert et que `aide` le permet. `nom` : qui parle, quand la personne change. `dit` : ce que la réplique dit cette
+ * fois (un autre prix), avec son son.
+ * @param {string} id @param {{ now?: boolean, texte?: string, aide?: Aide, nom?: boolean, dit?: Dit }} [o]
  */
-function bulle(id, { now = false, texte, aide = 'tout', nom = false } = {}) {
-  const l = LIGNE[id];
+function bulle(id, { now = false, texte, aide = 'tout', nom = false, dit } = {}) {
+  const l = { ...LIGNE[id], son: dialKey(id), ...dit };
   const qui = l.qui === 'toi' ? TD.toi : SCENE[l.scene].autre;
   const r = aide === 'tout' || aide === 'romaji' ? nu(romajiVu(l.j)) : '',
     f = aide === 'tout' || aide === 'francais' ? l.f : '';
@@ -67,10 +71,10 @@ function bulle(id, { now = false, texte, aide = 'tout', nom = false } = {}) {
     ui.trad && (r || f)
       ? `<span class="tr">${r ? `<span class="r">${r}</span> ` : ''}${f ? `<span class="f">${f}</span>` : ''}</span>`
       : '';
-  return `<div class="bl ${l.qui}${now ? ' now' : ''}">${nom ? `<span class="qui">${qui}</span>` : ''}<div class="bb"><span class="tx"><span class="j" lang="ja">${texte ?? jp(l.j)}</span>${tr}</span><button class="say" data-act="say" data-t="${dialKey(id)}" aria-label="Réécouter">${SPK}</button></div></div>`;
+  return `<div class="bl ${l.qui}${now ? ' now' : ''}">${nom ? `<span class="qui">${qui}</span>` : ''}<div class="bb"><span class="tx"><span class="j" lang="ja">${texte ?? jp(l.j)}</span>${tr}</span><button class="say" data-act="say" data-t="${l.son}" aria-label="Réécouter">${SPK}</button></div></div>`;
 }
 
-/** Les bulles, avec le nom de qui parle quand la personne change. @param {{ id: string, now?: boolean, texte?: string, aide?: Aide }[]} xs */
+/** Les bulles, avec le nom de qui parle quand la personne change. @param {{ id: string, now?: boolean, texte?: string, aide?: Aide, dit?: Dit }[]} xs */
 const bulles = xs =>
   xs.map((x, i) => bulle(x.id, { ...x, nom: i === 0 || LIGNE[xs[i - 1].id].qui !== LIGNE[x.id].qui })).join('');
 
@@ -96,7 +100,7 @@ function cleV(id) {
   <div class="cnav un"><button class="btn ac" data-act="dsuite">${last ? TD.questions : TD.suivant}</button></div>`;
 }
 
-/** Zone de réponse : tuiles de « Complète » ou trois choix. @param {import('../core/dialogues.js').QD} Q */
+/** Zone de réponse : tuiles de « Complète », quatre prix, ou trois choix. @param {import('../core/dialogues.js').QD} Q */
 function zone(Q) {
   const A = ui.ses.ans;
   if (Q.type === 'dfill') {
@@ -114,6 +118,15 @@ function zone(Q) {
     <div class="dacts"><button class="btn gh" data-act="teff" ${vide ? 'disabled' : ''}>${TD.effacer}</button><button class="btn ac" data-act="tval" ${vide ? 'disabled' : ''}>${TD.valider}</button></div>`;
   }
   const bon = bonneD(Q);
+  if (Q.type === 'dprix') {
+    const prix = /** @type {string[]} */ (Q.o)
+      .map((o, i) => {
+        const cls = A ? (o === bon ? 'ok' : i === A.i ? 'bad' : '') : '';
+        return `<button class="opt px ${cls}" data-act="opt" data-i="${i}" ${A ? 'disabled' : ''}>${ecrit(Number(o))}\u00a0¥${cls === 'ok' ? CHECK : ''}</button>`;
+      })
+      .join('');
+    return `<p class="ask2">${TX.ask}</p><div class="opts prix">${prix}</div>`;
+  }
   const choix = /** @type {string[]} */ (Q.o)
     .map((o, i) => {
       const cls = A ? (o === bon ? 'ok' : i === A.i ? 'bad' : '') : '';
@@ -135,6 +148,12 @@ function explication(Q) {
   const bon = cite(bonneD(Q)),
     x = choisi(Q, ui.ses.ans.i);
   if (Q.type === 'dfill') return jaTxt(TD.bonne(bon));
+  if (Q.type === 'dprix') {
+    const n = Number(bon),
+      faux = Number(/** @type {string[]} */ (Q.o)[ui.ses.ans.i]);
+    const ms = morceaux(n).map(m => ({ j: m.j, n: ecrit(m.v) }));
+    return jaTxt(`${TX.decoupe(ms, ecrit(n))}<br>${TX.seDit(ecrit(faux), nombreKana(faux))}`);
+  }
   if (Q.type === 'drep')
     return jaTxt(`${x ? TD.veutDire(cite(x.j), cite(x.f)) + '<br>' : ''}${TD.bonneRep(bon, cite(LIGNE[Q.c].f))}`);
   return jaTxt(`${x ? TD.seDit(cite(x.f), cite(x.j)) + '<br>' : ''}${TD.bonSens(bon)}`);
@@ -146,6 +165,8 @@ function retour(Q) {
   return `<div class="fb ${A.ok ? 'ok' : 'bad'}"><div class="fb-in"><div class="fb-m"><div class="msg" id="fbm"><b>${A.msg}</b>${A.ok ? '' : `<span class="note">${explication(Q)}</span>`}</div></div><button class="btn ${A.ok ? 'ac' : 'gh'}" data-act="next" id="nb" aria-describedby="fbm">Continuer</button></div></div>`;
 }
 
+/** Réplique à trou, prête à afficher. @param {string} j */
+const aTrou = j => jp(j).replace('＿＿', `<span class="trou" aria-label="${TD.trou}">＿＿</span>`);
 /** Bulles d'une question : la réplique interrogée, ou pour « Que réponds-tu ? » ce que l'autre vient de dire, puis ta
  *  réplique une fois la réponse donnée. Jamais ce qui soufflerait la réponse. @param {import('../core/dialogues.js').QD} Q */
 function contexte(Q) {
@@ -154,10 +175,21 @@ function contexte(Q) {
     const p = precedente(Q.c);
     return [...(p ? [{ id: p, now: !A }] : []), ...(A ? [{ id: Q.c, now: true }] : [])];
   }
+  if (Q.type === 'dprix') {
+    const n = /** @type {number} */ (Q.n),
+      dit = { j: kanaPrix(n), f: TX.yens(ecrit(n)), son: sonD(Q) };
+    return [
+      {
+        id: Q.c,
+        now: true,
+        dit,
+        ...(A ? {} : { aide: /** @type {Aide} */ ('rien'), texte: aTrou('＿＿ えん です。') }),
+      },
+    ];
+  }
   if (A) return [{ id: Q.c, now: true }];
   if (Q.type === 'dsens') return [{ id: Q.c, now: true, aide: /** @type {Aide} */ ('romaji') }];
-  const texte = jp(trou(Q.c)).replace('＿＿', `<span class="trou" aria-label="${TD.trou}">＿＿</span>`);
-  return [{ id: Q.c, now: true, aide: /** @type {Aide} */ ('francais'), texte }];
+  return [{ id: Q.c, now: true, aide: /** @type {Aide} */ ('francais'), texte: aTrou(trou(Q.c)) }];
 }
 
 /**

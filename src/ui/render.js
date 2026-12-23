@@ -1,7 +1,7 @@
 /* ---------- affichage de l'écran courant, montage de la zone de dessin, focus, voix ---------- */
 import { LES } from '../data/kana.js';
 import { sonQ } from '../core/particules.js';
-import { dialKey, earKey } from '../core/sound.js';
+import { earKey, sonD } from '../core/sound.js';
 import { nouveau } from '../core/depart.js';
 import { precedente } from '../core/dialogues.js';
 import { S } from '../core/state.js';
@@ -156,9 +156,9 @@ function render() {
         say(sonQ(Q));
       }
       // dialogues : la réplique est relue après la réponse (ta réplique, pour « Que réponds-tu ? »)
-      if ((Q.type === 'dfill' || Q.type === 'dsens' || Q.type === 'drep') && !ui.ses.ans.lu && S.snd !== false) {
+      if (['dfill', 'dsens', 'drep', 'dprix'].includes(Q.type) && !ui.ses.ans.lu && S.snd !== false) {
         ui.ses.ans.lu = true;
-        say(dialKey(Q.c));
+        say(sonD(Q));
       }
       // mots : le mot est dit après la réponse, quand la question ne le faisait pas entendre
       if ((Q.type === 'vsens' || Q.type === 'vmot') && !ui.ses.ans.lu && S.snd !== false) {
@@ -170,12 +170,12 @@ function render() {
       i && i.focus({ preventScroll: true });
     } else if (Q.type === 'ear' || Q.type === 'vson') say(Q.c);
     else if (Q.type === 'wear') say(earKey(Q.c));
-    else if (['dline', 'dkey', 'dfill', 'dsens', 'drep'].includes(Q.type) && ui.ses.dlu !== ui.ses.i) {
+    else if (['dline', 'dkey', 'dfill', 'dsens', 'drep', 'dprix'].includes(Q.type) && ui.ses.dlu !== ui.ses.i) {
       // une réplique qui arrive est dite une fois (pas à chaque tuile touchée) ; « Que réponds-tu ? » fait entendre ce
       // que l'autre vient de dire
       ui.ses.dlu = ui.ses.i;
       const id = Q.type === 'drep' ? precedente(Q.c) : Q.c;
-      if (id) say(dialKey(id));
+      if (id) say(sonD({ ...Q, c: id }));
     }
     // la conversation s'allonge : la dernière réplique reste à l'écran, au-dessus de « Continuer »
     if (Q.type === 'dline') window.scrollTo(0, document.documentElement.scrollHeight);

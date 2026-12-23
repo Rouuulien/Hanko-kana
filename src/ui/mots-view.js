@@ -8,7 +8,7 @@ import { toks } from '../core/romaji.js';
 import { S } from '../core/state.js';
 import { MINI, SEANCE, aApprendre, connus, exemple, ouvertPar, proposition } from '../core/vocab.js';
 import { AIDE } from '../data/aide.js';
-import { THEME, THEMES, TM } from '../data/themes.js';
+import { NOTES_MOTS, THEME, THEMES, TM } from '../data/themes.js';
 import { WORD, WORDS } from '../data/words.js';
 import { jaTxt } from '../util.js';
 import { ui } from './app-state.js';
@@ -17,6 +17,8 @@ import { CHECK, CLOSE, RETOUR, SPK } from './icons.js';
 import { koiSeal } from './koi.js';
 import { ICONES_THEMES } from './themes-icones.js';
 
+/** Un sens écrit en chiffres (les nombres) se lit en grand. @param {string} f */
+const chf = f => (/^\d/.test(f) ? ' chf' : '');
 /** Mots appris d'un thème. @param {{ m: string[] }} t */
 const appris = t => t.m.filter(j => Object.hasOwn(S.vocab, j)).length;
 
@@ -48,7 +50,7 @@ function motV(j) {
   const w = WORD[j],
     ok = canRead(w),
     b = Object.hasOwn(S.vocab, j) ? S.vocab[j].box : 0;
-  return `<button class="wd${ok || b ? '' : ' locked'}" data-act="say" data-t="${j}" aria-label="${j}, ${w.r}, ${w.f}, ${TM.niveau(b)}"><span class="j" lang="ja">${j}</span><span class="r${hideRomaji(w.t) ? ' rh' : ''}">${w.r}</span><span class="f">${w.f}</span>${ok || b ? `<span class="lv" aria-hidden="true">${[1, 2, 3, 4, 5, 6].map(k => `<b${k <= b ? ' class="on"' : ''}></b>`).join('')}</span>` : ''}</button>`;
+  return `<button class="wd${ok || b ? '' : ' locked'}" data-act="say" data-t="${j}" aria-label="${j}, ${w.r}, ${w.f}, ${TM.niveau(b)}"><span class="j" lang="ja">${j}</span><span class="r${hideRomaji(w.t) ? ' rh' : ''}">${w.r}</span><span class="f${chf(w.f)}">${w.f}</span>${ok || b ? `<span class="lv" aria-hidden="true">${[1, 2, 3, 4, 5, 6].map(k => `<b${k <= b ? ' class="on"' : ''}></b>`).join('')}</span>` : ''}</button>`;
 }
 
 /** Un thème ouvert : où on en est, les prochains mots à apprendre, puis tous ses mots, lisibles d'abord. @param {import('../data/themes.js').Theme} t */
@@ -99,7 +101,7 @@ function motCarteV() {
     w = WORD[js[i]],
     last = i === js.length - 1;
   return `<div class="qtop"><button class="x" data-act="quit" aria-label="Quitter">${CLOSE}</button><div class="bar"><i style="width:${Math.round(((i + 1) / js.length) * 30)}%"></i></div></div>
-  <div class="qz"><p class="qcap" role="heading" aria-level="1">${THEME[ui.ses.id].t}</p><div class="card phrase mot">${grand(w.j)}<p class="r">${w.r}</p><p class="f">${w.f}</p><button class="say" data-act="say" data-t="${w.j}">${SPK} Écouter</button>${exempleV(w.j)}</div>
+  <div class="qz"><p class="qcap" role="heading" aria-level="1">${THEME[ui.ses.id].t}</p><div class="card phrase mot">${grand(w.j)}<p class="r">${w.r}</p><p class="f${chf(w.f)}">${w.f}</p><button class="say" data-act="say" data-t="${w.j}">${SPK} Écouter</button>${NOTES_MOTS[w.j] ? `<p class="nx">${jaTxt(NOTES_MOTS[w.j])}</p>` : ''}${exempleV(w.j)}</div>
   <div class="dots">${js.map((/** @type {string} */ _, /** @type {number} */ k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('')}</div>
   <div class="cnav"><button class="btn gh" data-act="prev" ${i ? '' : 'disabled'}>Précédent</button><button class="btn ac" data-act="${last ? 'go' : 'cnext'}">${last ? 'Passer au quiz' : 'Suivant'}</button></div></div>`;
 }
@@ -129,7 +131,7 @@ function motQV(Q, top) {
   const choix = Q.o
     .map((j, i) => {
       const cls = A ? (j === Q.c ? 'ok' : i === A.i ? 'bad' : '') : '';
-      return `<button class="opt ${fr ? 'ka kw' : 'fr'} ${cls}" data-act="opt" data-i="${i}" ${A ? 'disabled' : ''}><kbd aria-hidden="true">${i + 1}</kbd><span${fr ? ' lang="ja"' : ''}>${fr ? j : WORD[j].f}</span>${cls === 'ok' ? CHECK : ''}</button>`;
+      return `<button class="opt ${fr ? 'ka kw' : `fr${chf(WORD[j].f)}`} ${cls}" data-act="opt" data-i="${i}" ${A ? 'disabled' : ''}><kbd aria-hidden="true">${i + 1}</kbd><span${fr ? ' lang="ja"' : ''}>${fr ? j : WORD[j].f}</span>${cls === 'ok' ? CHECK : ''}</button>`;
     })
     .join('');
   const note = A ? noteMot(Q, A) : '';

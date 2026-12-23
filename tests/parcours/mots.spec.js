@@ -31,7 +31,7 @@ test('face Mots : la prochaine séance, 21 thèmes, ceux qu’on ne sait pas enc
   await expect(page.locator('.words .hero .kick')).toHaveText('5 nouveaux mots · environ 2 min');
   await expect(page.locator('.words .hero h2')).toHaveText('Saluer');
   await expect(page.locator('.vm span')).toHaveCount(5);
-  await expect(page.locator('.mt span')).toHaveText('1 mot connu sur 232');
+  await expect(page.locator('.mt span')).toHaveText('1 mot connu sur 242');
   await expect(page.locator('.th')).toHaveCount(21);
   await expect(page.locator('.th[data-id="saluer"]')).toContainText('1 mot sur 12');
   await expect(page.locator('.th[data-id="payer"]')).toContainText('11 mots');

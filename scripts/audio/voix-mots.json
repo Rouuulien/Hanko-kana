@@ -6,6 +6,8 @@
   "ごひゃく": { "lu": "五百" },
   "ろっぴゃく": { "lu": "六百", "porte": true },
   "さんびゃく": { "lu": "三百", "porte": true },
+  "はっぴゃく": { "lu": "八百", "porte": true },
+  "いちまん": { "lu": "一万", "porte": true, "voix": "jf_gongitsune" },
   "ぎょうざ": { "lu": "餃子", "porte": true },
   "ぴょんぴょん": { "lu": "ぴょんぴょん", "porte": true },
   "るす": { "lu": "留守", "porte": true, "voix": "jf_gongitsune" },

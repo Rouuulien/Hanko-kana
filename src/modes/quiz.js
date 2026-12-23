@@ -4,6 +4,7 @@ import { canRead, wordsWith } from '../core/reading.js';
 import { lookalikes, noteMix, pairHint } from '../core/duels.js';
 import { earHint, earOpts, noteEar, sosiesSon, wearQueue, wearRevue } from '../core/ecoute.js';
 import { TE } from '../data/ecoute.js';
+import { sonD } from '../core/sound.js';
 import { IV, appris, grade } from '../core/srs.js';
 import { S } from '../core/state.js';
 import { ITEMS, LES, UN, unitItems } from '../data/kana.js';
@@ -148,7 +149,7 @@ function startReview(practice) {
   initQuiz([
     ...shuffle(xs).map(({ c, mot }) => (mot ? revision(c, earOK()) : { c, type: pickType(S.learned[c].box, c) })),
     ...(earOK() ? wearRevue(2) : []),
-    ...dialRevue(2),
+    ...dialRevue(2, Math.random, earOK()),
   ]);
   render();
 }
@@ -180,7 +181,7 @@ function ungrade() {
   save();
 }
 /** Exercices des dialogues (une réplique qui arrive, `dline`, ou une phrase clé, `dkey`, n'est pas une question). */
-const DIAL = new Set(['dfill', 'dsens', 'drep']);
+const DIAL = new Set(['dfill', 'dsens', 'drep', 'dprix']);
 function settle(ok, extra) {
   const Q = cur();
   if (ok) {
@@ -259,7 +260,7 @@ function settle(ok, extra) {
     if (ok) {
       ui.ses.ok++;
       ui.ses.xp += 2;
-    } else ui.ses.miss.add(mot ? 'v:' + Q.c : Q.c);
+    } else ui.ses.miss.add(mot ? 'v:' + Q.c : Q.type === 'dprix' ? sonD(Q) : Q.c);
     // seuls les kana et les mots appris avec leur sens ont un niveau : un mot de l'écoute n'est jamais noté
     const cle = mot ? 'v:' + Q.c : Q.c;
     const g = mot
@@ -290,7 +291,7 @@ function answer(i) {
   const Q = cur();
   if (['dline', 'dkey', 'dfill'].includes(Q.type)) return; // réplique qui arrive, phrase clé, tuiles : pas de choix
   const bon =
-    Q.type === 'dsens' || Q.type === 'drep'
+    Q.type === 'dsens' || Q.type === 'drep' || Q.type === 'dprix'
       ? bonneD(Q)
       : Q.type === 'part' || Q.type === 'pread'
         ? bonne(Q)

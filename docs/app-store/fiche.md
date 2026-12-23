@@ -29,10 +29,10 @@ Tout ce qu'App Store Connect demande, prêt à copier. Longueurs vérifiées par
 > Chaque kana, chaque mot et chaque réplique se fait entendre, avec des duels à l'oreille pour distinguer les sons proches.
 >
 > DES RÉPLIQUES DU QUOTIDIEN
-> Se saluer, faire connaissance, acheter au konbini, commander au restaurant, demander un prix : écoute, complète, réponds.
+> Se saluer, faire connaissance, acheter au konbini, commander au restaurant, demander un prix et le comprendre à l'oreille : écoute, complète, réponds.
 >
 > DES MOTS UTILES
-> 232 mots par thèmes, dès que tu sais les lire : découvre leur sens, retrouve-le à la lecture, puis à l'oreille.
+> 242 mots par thèmes, dès que tu sais les lire : découvre leur sens, retrouve-le à la lecture, puis à l'oreille.
 >
 > RETENIR
 > Les révisions reviennent au bon moment, de quelques heures à plusieurs semaines. Tes confusions deviennent des duels. Le romaji s'efface à mesure que tu progresses.

@@ -76,7 +76,7 @@ test('toucher une carte lance la scène (vue quiz, kind scene)', async ({ hanko 
     'scene',
     'd-konbini',
     0,
-    15,
+    16,
   ]);
 });
 
@@ -177,7 +177,7 @@ test('scène jouée en entier : Découvre, Retiens, Réponds, puis le récapitul
   await expect(page.locator('.etapes [aria-current="step"]')).toHaveText('3. Réponds');
   const types = [];
   while ((await hanko.run(H => H.view)) === 'quiz') types.push((await etape(hanko)).type);
-  expect(types).toEqual(['dsens', 'drep', 'drep', 'dfill']);
+  expect(types).toEqual(['dsens', 'drep', 'drep', 'dfill', 'dprix']);
 
   await expect(page.locator('.gres h1')).toHaveText('Scène terminée');
   await expect(page.locator('.dsais h2')).toHaveText('Tu sais dire');
@@ -247,7 +247,7 @@ test('Que réponds-tu ? : la situation, ce que l’autre vient de dire, et l’e
   await expect(page.locator('.bl.toi')).toContainText('いいえ、だいじょうぶ です。');
   await expect.poll(() => joue(page)).toContain(fichier('d-konbini-03'));
   expect(await hanko.run(H => H.S.dial['d-konbini-03'].n)).toBe(1);
-  expect(await hanko.run(H => H.ses.queue.length)).toBe(15);
+  expect(await hanko.run(H => H.ses.queue.length)).toBe(16);
 });
 
 test('Complète : le français aide, pas le romaji ; tuiles dans l’ordre, Effacer retire la dernière', async ({
@@ -379,15 +379,15 @@ async function revisions(hanko, { scenes = {}, dial = {} } = {}) {
   await page.locator('[data-act="review"]').first().click();
   return page;
 }
-const D_TYPES = ['dfill', 'dsens', 'drep'];
+const D_TYPES = ['dfill', 'dsens', 'drep', 'dprix'];
 
 test('révisions : deux questions de dialogue en fin de séance après une scène faite, la réplique ratée d’abord', async ({
   hanko,
 }) => {
   await revisions(hanko, { scenes: { 'd-konbini': { n: 1, at: 1 } }, dial: { 'd-konbini-05': { n: 2, at: 1 } } });
   const q = await hanko.run(H => H.ses.queue);
-  const d = q.filter(x => ['dfill', 'dsens', 'drep', 'dline'].includes(x.type));
-  expect(d.map(x => x.type).every(t => t === 'dfill' || t === 'drep')).toBe(true);
+  const d = q.filter(x => D_TYPES.includes(x.type) || x.type === 'dline');
+  expect(d.every(x => ['dfill', 'drep', 'dprix'].includes(x.type))).toBe(true);
   expect(d.length).toBe(2);
   expect(q.slice(-2)).toEqual(d);
   expect(d[0].c).toBe('d-konbini-05');

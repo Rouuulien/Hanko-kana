@@ -7,7 +7,7 @@ import { LIGNE, SCENE } from '../data/dialogues.js';
 import { MOTS_DOUTEUX } from '../data/ecoute.js';
 import { UNITS, unitItems } from '../data/kana.js';
 import { PHRASES } from '../data/particules.js';
-import { EXEMPLES, THEME, THEME_DE, THEMES } from '../data/themes.js';
+import { EXEMPLES, SANS_EXEMPLE, THEME, THEME_DE, THEMES } from '../data/themes.js';
 import { WORD, WORDS } from '../data/words.js';
 import { shuffleWith } from '../util.js';
 import { pleine } from './particules.js';
@@ -137,6 +137,7 @@ const SOURCES = [
 /** Une phrase où le mot sert tel quel (un mot entier, pas toute la phrase), avec son son ; null s'il n'y en a pas.
  *  @param {string} j @returns {{ j: string, f: string, son: string, titre: string } | null} */
 function exemple(j) {
+  if (SANS_EXEMPLE.has(j)) return null;
   const coupe = (/** @type {string} */ s) => s.split(/[ 、。？]+/).filter(Boolean);
   const choisie = EXEMPLES[j] && dialKey(EXEMPLES[j]);
   return SOURCES.find(x => (choisie ? x.son === choisie : coupe(x.j).length > 1 && coupe(x.j).includes(j))) || null;

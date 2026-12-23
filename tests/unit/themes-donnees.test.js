@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { fauxStockage } from './_outils.js';
 fauxStockage();
 const { WORD, WORDS } = await import('../../src/data/words.js');
-const { THEMES, THEME, TM } = await import('../../src/data/themes.js');
+const { THEMES, THEME, NOTES_MOTS, TM } = await import('../../src/data/themes.js');
 const { ICONES_THEMES } = await import('../../src/ui/themes-icones.js');
 
 test('chaque mot est dans un thème et un seul, chaque mot d’un thème existe', () => {
@@ -43,6 +43,19 @@ test('deux mots ne se lisent jamais pareil : à l’oreille, une seule réponse 
     r.filter((x, i) => r.indexOf(x) !== i),
     [],
   );
+});
+
+test('compter : de 1 à 10 dans l’ordre d’abord, sens en chiffres ; une note par nombre piégeux', () => {
+  const m = THEME.compter.m,
+    f = m.map(j => WORD[j].f.replace(/\s/g, ''));
+  assert.deepEqual(f.slice(0, 10), ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10']);
+  for (const x of f) assert.match(x, /^\d+(\(objets\))?$/);
+  assert.equal(m.length, 20);
+  for (const [j, t] of Object.entries(NOTES_MOTS)) {
+    assert.ok(m.includes(j), j);
+    assert.match(t, /\.$/, j);
+    assert.ok(t.length <= 70, `${j} : ${t.length} signes`);
+  }
 });
 
 test('textes : singulier et pluriel', () => {
