@@ -145,6 +145,13 @@ test('aucune faute sur la fin d’une leçon et la fin d’une étape', async ({
     expect(await fautes(page), `reste ${reste}`).toEqual([]);
     await page.locator('.gres [data-act="home"]').first().click();
   }
+  // les bases finies : la première scène, à l'Accueil et dans le Parcours
+  await ouvrir(page, 'home');
+  await expect(page.locator('.hero-s')).toBeVisible();
+  expect(await fautes(page), 'accueil, scène').toEqual([]);
+  await ouvrir(page, 'path');
+  await expect(page.locator('.halte.cur')).toBeVisible();
+  expect(await fautes(page), 'parcours, scène').toEqual([]);
 });
 
 test('après une réponse, le bouton Continuer annonce le résultat', async ({ hanko }) => {

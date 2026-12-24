@@ -1,11 +1,16 @@
 // @ts-check
-/* ---------- données : textes du repérage (étapes de « Ta progression », place d'une leçon, fin d'une leçon) ----------
-   Conception : docs/superpowers/specs/2026-12-24-se-reperer-design.md. */
+/* ---------- données : textes du repérage (étapes de « Ta progression », place d'une leçon, fin d'une leçon) et place des
+   scènes de dialogue dans le Parcours ----------
+   Conception : docs/superpowers/specs/2026-12-24-se-reperer-design.md et 2026-12-24-un-seul-chemin-design.md. */
 import { TR } from './entrainer.js';
 
 /** @typedef {'base' | 'scenes' | 'phrases' | 'kata'} EtapeId */
 /** @typedef {'ok' | 'cur' | 'commencee' | 'avenir'} Etat finie, en cours (la prochaine leçon y est), commencée à côté, à venir */
 /** @typedef {{ id: EtapeId, fait: number, total: number, etat: Etat }} Etape */
+
+/** Scène posée après chaque unité, dans l'ordre des Dialogues : à cette place, on sait déjà lire presque tous ses kana.
+ *  @type {Record<string, string>} */
+const HALTES = { h1: 'd-bonjour', h2: 'd-connaitre', h3: 'd-merci', h4: 'd-konbini', hp: 'd-resto', k1: 'd-prix' };
 
 const pl = (/** @type {number} */ n) => (n > 1 ? 's' : '');
 
@@ -53,8 +58,19 @@ const CH = {
     s === 'k'
       ? `<b>La suite : les katakana.</b> Les menus, les enseignes et les mots venus d’ailleurs. Encore ${n} leçon${pl(n)}.`
       : `<b>La suite : les hiragana.</b> Encore ${n} leçon${pl(n)} pour lire des phrases entières.`,
+  /** Une scène du parcours : son étiquette, et sa place parmi les scènes. */
+  dialogue: 'Dialogue',
+  /** @param {number} n @param {number} total */
+  rang: (n, total) => `Scène ${n} sur ${total}`,
+  /** Fin d'une unité : la scène posée après elle, puis l'écriture qui suit quand l'étape est finie.
+   *  @param {string} t titre de la scène @param {import('../../types/hanko').Script} [s] */
+  scene: (t, s) =>
+    `<b>La suite : une scène.</b> « ${t} », ${s ? `puis les ${s === 'k' ? 'katakana' : 'hiragana'}` : 'pour te servir de ce que tu sais lire'}.`,
+  leconSuivante: 'Leçon suivante',
+  commencer: 'Commencer',
+  jouer: 'Jouer la scène',
   premiere: 'Jouer la première scène',
   prochaine: 'Jouer la scène suivante',
 };
 
-export { CH };
+export { CH, HALTES };

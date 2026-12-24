@@ -1,5 +1,14 @@
 /* ---------- écrans : accueil, parcours, tableau, mots, fiches, quiz, résultats, réglages ---------- */
-import { chemin, finLecon, place, sceneSuivante, scenesRestantes } from '../core/chemin.js';
+import {
+  chemin,
+  finLecon,
+  place,
+  sceneApres,
+  sceneDuTour,
+  sceneSuivante,
+  scenesRestantes,
+  suiteScene,
+} from '../core/chemin.js';
 import { ouvertes } from '../core/dialogues.js';
 import { allDone, ld, nextLesson, streak, testOpen, unlocked } from '../core/progress.js';
 import { canRead, hideRomaji, wordsWith } from '../core/reading.js';
@@ -46,7 +55,7 @@ import {
 } from './icons.js';
 import { hintBtn, padHTML, padTools } from './pad.js';
 import { koiSeal } from './koi.js';
-import { oeil, saisV, sceneQV, scenesV } from './dialogues-view.js';
+import { halteV, oeil, saisV, sceneHeroV, sceneQV, scenesV } from './dialogues-view.js';
 import { conseilV, trainV } from './entrainer-view.js';
 import { logoSeal } from './logo.js';
 import { missMot, motCarteV, motQV, motsDuJourV, motsFinV, motsV, themeOuvert } from './mots-view.js';
@@ -119,15 +128,18 @@ function todayV() {
     due = dus.length,
     dm = dus.filter(x => x.mot).length,
     nl = appris().length,
-    pl = nx && place(nx);
+    pl = nx && place(nx),
+    sc = nx && sceneDuTour();
   return `<section class="band"><div class="wrap today-g">
   ${
-    nx
-      ? `<article class="hero"><div class="hero-h"><p class="kick">${nx.u.t}</p><p class="kick">${CH.lecon(pl.n, pl.total)}</p></div>
+    sc
+      ? sceneHeroV(sc, nx)
+      : nx
+        ? `<article class="hero"><div class="hero-h"><p class="kick">${nx.u.t}</p><p class="kick">${CH.lecon(pl.n, pl.total)}</p></div>
   <h1>${nx.t}</h1>
   ${bigK(nx.notion ? [/** @type {string} */ (nx.g)] : nx.items.slice(0, 5))}
   <button class="btn ac" data-act="lesson" data-id="${nx.id}">Commencer la leçon</button></article>`
-      : suiteV(nl)
+        : suiteV(nl)
   }
   <div class="rev"><span class="rev-n">${due}</span><div class="rev-t"><b>${due ? TM.aRevoir(due - dm, dm) : 'Révisions à jour'}</b><span>${due ? (dm && dm < due ? TM.detail(due - dm, dm) : 'Le bon moment pour ta mémoire.') : nextDue()}</span></div>
   ${due ? `<button class="btn gh" data-act="review">Réviser</button>` : nl ? `<button class="btn gh" data-act="practice">Entraînement libre</button>` : ''}</div>
@@ -179,10 +191,14 @@ function goalV() {
   return `<div class="goal"><div class="goal-top">${tete}<div class="goal-t"><b>${ok ? OBJ.atteint : OBJ.titre}</b><span>${ok ? OBJ.fait(m) : OBJ.enCours(m, g)}</span></div></div>
   <div class="goal-w" role="list" aria-label="${OBJ.semaine}">${jours}</div></div>`;
 }
-/** Onglet Parcours : les unités et leurs leçons. */
+/** Onglet Parcours : les unités et leurs leçons, une scène après chacune des six premières. */
 function pathV() {
-  const nx = nextLesson();
-  return `<section class="band par"><div class="wrap">${UNITS.map(u => unitV(u, nx)).join('')}</div></section>`;
+  const sc = sceneDuTour(),
+    nx = sc ? null : nextLesson();
+  return `<section class="band par"><div class="wrap">${UNITS.map(u => {
+    const h = sceneApres(u);
+    return unitV(u, nx) + (h ? halteV(h, h === sc) : '');
+  }).join('')}</div></section>`;
 }
 const XS = [0, 52, 72, 52, 0, -52, -72, -52];
 function unitV(u, nx) {
@@ -192,7 +208,7 @@ function unitV(u, nx) {
     n = u.lessons.length;
   let k = 0;
   const node = (cls, act, id, dis, glyph, label, isCur) =>
-    `<button class="stp ${cls}" style="--x:${XS[k++ % 8]}px" data-act="${act}" data-id="${id}" ${dis ? 'disabled' : ''}>${isCur ? '<span class="go">Commencer</span>' : ''}<span class="sk" lang="ja">${glyph}</span><span class="sl">${label}</span></button>`;
+    `<button class="stp ${cls}" style="--x:${XS[k++ % 8]}px" data-act="${act}" data-id="${id}" ${dis ? 'disabled' : ''}>${isCur ? `<span class="go">${CH.commencer}</span>` : ''}<span class="sk" lang="ja">${glyph}</span><span class="sl">${label}</span></button>`;
   return `<div class="unit"><div class="uhead ${best >= 80 ? 'full' : ''}"><div class="ub"><h3 aria-level="2">${u.t}</h3><div class="ubar"><i style="width:${Math.round((d / n) * 100)}%"></i></div></div><span class="mut">${d} / ${n}</span></div><div class="trail">
   ${u.lessons
     .map(l => {
@@ -465,6 +481,10 @@ function missV(c) {
 /** Fin d'une leçon : ce qui reste avant la suite, ou l'étape finie, au-dessus des trois chiffres. @param {ReturnType<typeof finLecon>} f */
 const gpasV = f =>
   `<div class="gpas"><p><span>${f.finie ? CH.barre[f.id] : CH.encore(f.id, f.reste, ouvertes())}</span><span class="pas-n">${f.fait} / ${f.total}</span></p><div class="ubar"><i style="width:${Math.round((f.fait / f.total) * 100)}%"></i></div></div>`;
+/** Fin d'une scène : la leçon suivante quand la scène était à sa place dans le parcours, sinon les autres scènes.
+ *  @param {import('../../types/hanko').Lesson | null} l */
+const sceneActsV = l =>
+  `${l ? `<button class="btn ac" data-act="lesson" data-id="${l.id}">${CH.leconSuivante}</button>` : ''}<button class="btn ${l ? 'gh' : 'ac'}" data-act="scene" data-id="${ui.ses.id}" data-n="2">${TD.rejouer}</button>${l ? '' : `<button class="btn gh" data-act="dautres">${TD.autres}</button>`}`;
 function resV() {
   if (ui.ses.kind === 'mots') return motsFinV();
   const pc = Math.round(ui.ses.score * 100),
@@ -474,7 +494,8 @@ function resV() {
     nw = ui.ses.newWords || [],
     fl = k === 'lesson' ? finLecon(ui.ses.id, ui.ses.neuf) : null,
     finie = !!fl && fl.finie, // cette leçon termine une étape du parcours
-    sc = fl && fl.scene;
+    sc = fl && fl.scene, // la scène posée après cette unité
+    apres = k === 'scene' ? suiteScene(ui.ses.id) : null; // scène jouée à sa place dans le parcours : la leçon suivante
   const title = finie
     ? CH.sais[fl.id]
     : k === 'lesson'
@@ -495,7 +516,11 @@ function resV() {
       ? `Il faut 80 % pour valider le test. Tu as ${pc} %.`
       : `${pc} % du premier coup · meilleure série ×${ui.ses.best} · +${ui.ses.xp} XP`;
   let talk;
-  if (sc) talk = CH.ouverts(scenesRestantes(), SCENES.length, sc.t);
+  if (sc)
+    talk =
+      nl && fl.id !== 'base'
+        ? CH.scene(sc.t, fl.autre ? fl.autre.s : undefined)
+        : CH.ouverts(scenesRestantes(), SCENES.length, sc.t);
   else if (fl && fl.autre) talk = CH.suite(fl.autre.s, fl.autre.n);
   else if (nw.length)
     talk = `Nouveau ! Tu peux maintenant lire :<br>${nw
@@ -534,7 +559,7 @@ function resV() {
   <div class="rfigs">${fl && (fl.reste || finie) ? gpasV(fl) : ''}<div class="fig1"><b>${pc} %</b><span>du premier coup</span></div><div class="fig1"><b>×${ui.ses.best}</b><span>meilleure série</span></div><div class="fig1"><b>+${ui.ses.xp}</b><span>XP</span></div></div>
   ${k === 'scene' ? saisV(ui.ses.id) : miss.length ? `<div class="gmiss"><p>À retravailler</p><div class="mrow">${[...new Set(miss.map(missV))].join('')}</div></div>` : ''}
   <p class="lead">${talk}</p>
-  <div class="gacts">${sc ? `<button class="btn ac" data-act="scene" data-id="${sc.id}">${scenesRestantes() === SCENES.length ? CH.premiere : CH.prochaine}</button>` : ''}${nl ? `<button class="btn ${sc ? 'gh' : 'ac'}" data-act="lesson" data-id="${nl.id}">Leçon suivante</button>` : ''}${k === 'test' && !ui.ses.pass ? `<button class="btn ac" data-act="test" data-id="${ui.ses.id}">Retenter</button>` : ''}${k === 'duel' ? '<button class="btn ac" data-act="dstart">Rejouer</button>' : ''}${k === 'part' ? '<button class="btn ac" data-act="pstart">Rejouer</button>' : ''}${k === 'scene' ? `<button class="btn ac" data-act="scene" data-id="${ui.ses.id}" data-n="2">${TD.rejouer}</button><button class="btn gh" data-act="dautres">${TD.autres}</button>` : sc && nl ? '' : '<button class="btn gh" data-act="home">Retour</button>'}</div></div>`;
+  <div class="gacts">${sc ? `<button class="btn ac" data-act="scene" data-id="${sc.id}">${sc === SCENES[0] ? CH.premiere : nl ? CH.jouer : CH.prochaine}</button>` : ''}${nl ? `<button class="btn ${sc ? 'gh' : 'ac'}" data-act="lesson" data-id="${nl.id}">${CH.leconSuivante}</button>` : ''}${k === 'test' && !ui.ses.pass ? `<button class="btn ac" data-act="test" data-id="${ui.ses.id}">Retenter</button>` : ''}${k === 'duel' ? '<button class="btn ac" data-act="dstart">Rejouer</button>' : ''}${k === 'part' ? '<button class="btn ac" data-act="pstart">Rejouer</button>' : ''}${k === 'scene' ? sceneActsV(apres) : sc && nl ? '' : '<button class="btn gh" data-act="home">Retour</button>'}</div></div>`;
 }
 
 /** Section « Objectif du jour » des Réglages : choix, « Autre » (champ en minutes), « Aucun ». */

@@ -18,6 +18,7 @@ export default [
     rules: {
       'no-unused-vars': ['error', { args: 'none', caughtErrors: 'none' }],
       'no-empty': ['error', { allowEmptyCatch: true }],
+      'no-template-curly-in-string': 'error', // `${…}` entre apostrophes s'afficherait tel quel à l'écran
     },
   },
 ];

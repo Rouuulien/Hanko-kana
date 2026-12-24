@@ -77,6 +77,32 @@ export async function finirQuiz(hanko, { erreurs = 0 } = {}) {
   throw new Error('Quiz sans fin');
 }
 
+/** Répond à la question courante de la scène (juste, ou faux si son type est dans `faux`), puis continue. */
+export async function etape(hanko, faux = new Set()) {
+  const page = hanko.page;
+  const Q = await hanko.run(H => {
+    const Q = H.ses.queue[H.ses.i];
+    return { ...Q, bon: H.dialogues.bonneD(Q) };
+  });
+  if (Q.type === 'dline' || Q.type === 'dkey') {
+    await page.locator('[data-act="dsuite"]').click();
+    return Q;
+  }
+  if (Q.type === 'dfill') {
+    const mot = faux.has('dfill')
+      ? Q.o.filter(x => !Q.bon.includes(x)).slice(0, 1)
+      : await hanko.run((H, m) => H.dialogues.decoupe(m), Q.bon);
+    for (const k of mot) await page.locator('.tile:enabled', { hasText: k }).first().click();
+    await page.locator('[data-act="tval"]').click();
+  } else {
+    const i = faux.has(Q.type) ? Q.o.findIndex(x => x !== Q.bon) : Q.o.indexOf(Q.bon);
+    await page.locator(`.opt[data-i="${i}"]`).click();
+  }
+  await expect(page.locator('.fb')).toBeVisible();
+  await page.locator('#nb').click();
+  return Q;
+}
+
 /** Ouvre la leçon du jour (ligne T) et passe les fiches. */
 export async function ouvrirQuiz(hanko, { voix = false } = {}) {
   if (voix)

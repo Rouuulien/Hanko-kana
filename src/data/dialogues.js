@@ -225,13 +225,15 @@ const SCENES = [
   }),
 ];
 
-/** Sens des mauvaises réponses qui ne sont la réplique d'aucune scène, pour expliquer une erreur. @type {Record<string, string>} */
+/** Sens de ce qui n'est la réplique exacte d'aucune scène : mauvaises réponses (pour expliquer une erreur) et phrase clé.
+ *  @type {Record<string, string>} */
 const SENS = {
   'はじめまして。': 'Enchanté(e) !',
   'はい、じょうず です。': 'Oui, je suis doué(e).',
   'こちらこそ。': 'Moi de même.',
   'どういたしまして。': 'Je vous en prie.',
   'ひとつ です。': 'Un seul, pour un objet.',
+  'これ は いくら ですか。': 'C’est combien ?',
 };
 
 /** @type {Record<string, Scene>} */

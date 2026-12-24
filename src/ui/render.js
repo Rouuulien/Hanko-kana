@@ -4,6 +4,7 @@ import { sonQ } from '../core/particules.js';
 import { earKey, sonD } from '../core/sound.js';
 import { nouveau } from '../core/depart.js';
 import { precedente } from '../core/dialogues.js';
+import { sceneDuTour } from '../core/chemin.js';
 import { nextLesson } from '../core/progress.js';
 import { S } from '../core/state.js';
 import { KS, ksP, loadKS } from '../draw/strokes.js';
@@ -66,15 +67,16 @@ function replacer(touche, neuf) {
   if (neuf) e.tabIndex = -1;
   e.focus({ preventScroll: true });
 }
-/** Parcours : le défilement qui place la leçon en cours un peu au-dessus du milieu de l'écran (en haut s'il est fini). */
+/** Parcours : le défilement qui place la leçon en cours, ou la scène dont c'est le tour, un peu au-dessus du milieu de
+ *  l'écran (en haut quand tout est fait). */
 function yLecon() {
-  const c = app.querySelector('.stp.cur');
+  const c = app.querySelector('.stp.cur, .halte.cur button');
   return c ? Math.max(0, Math.round(c.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.45)) : 0;
 }
-/** Défilement d'un onglet qui s'ouvre : où on l'avait laissé ; le Parcours, sur la leçon en cours quand elle a changé. */
+/** Défilement d'un onglet qui s'ouvre : où on l'avait laissé ; le Parcours, sur la leçon (ou la scène) en cours quand elle a changé. */
 function yOnglet() {
   if (ui.tab === 'path') {
-    const nx = nextLesson(),
+    const nx = sceneDuTour() || nextLesson(),
       id = nx ? nx.id : '';
     if (ui.ici !== id) {
       ui.ici = id;
