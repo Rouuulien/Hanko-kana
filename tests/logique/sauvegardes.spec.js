@@ -38,7 +38,7 @@ test('la vraie sauvegarde est relue à l’identique', async ({ hanko }) => {
 test('accueil sur la vraie sauvegarde : étapes affichées', async ({ hanko }) => {
   await hanko.open({ state: REAL });
   // l'XP n'est plus affichée (objectif du jour) ; elle reste dans la sauvegarde
-  await expect(hanko.page.locator('.pas-n')).toHaveText(['3 / 10', '6 scènes', '17 leçons', '25 leçons']);
+  await expect(hanko.page.locator('.pas-n')).toHaveText(['3 / 10', '17 leçons', '6 scènes', '25 leçons']);
   expect(await hanko.run(H => H.S.xp)).toBe(500);
   await expect(hanko.page.locator('.rev-n')).toHaveText('0');
   await expect(hanko.page.locator('.hero h1')).toHaveText('Ligne T'); // leçon suivante : h-ta

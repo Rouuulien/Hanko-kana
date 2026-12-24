@@ -19,6 +19,10 @@ async function avant(hanko, jusqua) {
 
 test('Parcours : unité « lire des mots » sans tampon, leçon du jour avec son glyphe', async ({ hanko }) => {
   const page = await avant(hanko, 'h-sokuon');
+  await hanko.run(H => {
+    H.S.scenes['d-merci'] = { n: 1, at: 1 }; // la scène posée après les combinaisons, déjà jouée
+    H.render();
+  });
   await expect(page.locator('.hero h1')).toHaveText('Le petit っ');
   await expect(page.locator('.hero')).toContainText('っ');
   await ouvrir(page, 'path');

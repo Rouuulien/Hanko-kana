@@ -364,6 +364,8 @@ button {
   margin: 10px 0 0;
   font: var(--t-h1);
   letter-spacing: var(--ls-h1);
+  hyphens: auto; /* « connaissance » en grand texte sur un petit écran */
+  overflow-wrap: anywhere;
 }
 /* carte de l'Accueil ou d'Entraîner sans grands kana : titre, phrase, bouton */
 .hero h2 {
@@ -373,6 +375,37 @@ button {
 }
 .hero-t > p {
   margin: 6px 0 18px;
+}
+/* scène dont c'est le tour, à la place de la leçon */
+.hero-s {
+  display: flex;
+  flex-wrap: wrap; /* phrase trop large à côté de l'icône (petit écran, grand texte) : elle passe dessous */
+  gap: 8px 16px;
+  align-items: center;
+  margin: 18px 0 20px;
+}
+.hero-s .ic {
+  width: 44px;
+  height: 44px;
+}
+.hero-s p {
+  flex: 1 1 min-content;
+  margin: 0;
+}
+.hero-s b {
+  display: block;
+  font: var(--t-h2);
+  word-break: keep-all;
+  line-break: strict;
+  overflow-wrap: break-word;
+}
+.hero-s span {
+  font: var(--t-sec);
+  color: var(--mut);
+}
+.hero-a {
+  display: grid;
+  gap: 10px;
 }
 .big-k {
   /* --n : nombre de caractères affichés ; la taille s'ajuste pour tenir sur une ligne */
@@ -425,6 +458,7 @@ button {
 .rev .btn,
 .nv .btn {
   flex: none;
+  max-width: 100%; /* « Entraînement libre » en grand texte sur un petit écran */
   min-height: 44px;
   padding: 0 18px;
   border-radius: var(--r-s);
@@ -727,7 +761,8 @@ button {
     z-index: 4;
     box-shadow: var(--sh);
   }
-  .stp {
+  .stp,
+  .halte button {
     scroll-margin-top: calc(var(--h-top) + 130px); /* au clavier, jamais sous les deux en-têtes */
   }
 }
@@ -836,6 +871,10 @@ button {
   color: var(--mut);
   text-align: center;
 }
+/* première leçon d'une unité : la place de la bulle « Commencer » sous l'en-tête, qui passe par-dessus */
+.trail > .stp.cur:first-child {
+  margin-top: 16px;
+}
 .stp.cur .sl {
   color: var(--ink);
   font-weight: 600;
@@ -860,6 +899,88 @@ button {
   border: 5px solid transparent;
   border-bottom: 0;
   border-top-color: var(--ink);
+}
+/* une scène de dialogue posée entre deux unités (src/ui/dialogues-view.js) : une carte plus étroite que les en-têtes
+   d'unité, à part des leçons, qui ne compte dans aucune unité */
+.halte {
+  max-width: 560px;
+  margin: 16px auto 0;
+  display: grid;
+  justify-items: center;
+}
+.halte button {
+  position: relative;
+  width: min(100%, calc(var(--u) * 19));
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: var(--r-l);
+  background: var(--card);
+  color: var(--ink);
+}
+.halte .ic {
+  width: 32px;
+  height: 32px;
+}
+.ht > * {
+  display: block;
+}
+.ht small {
+  font: var(--t-small);
+  letter-spacing: var(--ls-small);
+  color: var(--mut);
+}
+.ht b {
+  font: var(--t-h2);
+  letter-spacing: var(--ls-h2);
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+.ht .cle {
+  margin-top: 2px;
+  font: var(--t-sec);
+  color: var(--mut);
+  word-break: keep-all;
+  line-break: strict;
+  overflow-wrap: break-word; /* いらっしゃいませ。 en grand texte sur un petit écran */
+}
+.halte .seal {
+  width: 26px;
+  height: 26px;
+}
+.halte button:disabled {
+  /* sur l'eau, comme les leçons fermées */
+  border: 2px dashed color-mix(in srgb, var(--mut) 45%, transparent);
+  background: var(--pond-veil);
+  color: var(--mut);
+}
+.halte button:disabled .ic {
+  opacity: 0.5;
+}
+.halte.cur {
+  margin-top: 26px;
+  padding-top: calc(var(--u) * 1.6); /* la place de la bulle « Commencer », qui grandit avec le texte */
+}
+.halte.cur button {
+  border: 3px solid var(--ac);
+  padding: 12px 14px;
+  animation: pulse 2s infinite;
+}
+.halte .go {
+  top: auto;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .stp.cur .sk,
+  .halte.cur button {
+    animation: none;
+  }
 }
 /* sheet */
 .sheet {

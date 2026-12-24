@@ -4,7 +4,7 @@ import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { hasard } from './_outils.js';
 import { ITEMS, UN } from '../../src/data/kana.js';
-import { LIGNE, SCENE } from '../../src/data/dialogues.js';
+import { LIGNE, SCENE, SCENES } from '../../src/data/dialogues.js';
 import { S, fresh, replaceState } from '../../src/core/state.js';
 import { memeLecture } from '../../src/core/ecoute.js';
 import {
@@ -18,6 +18,7 @@ import {
   etapeDe,
   choisi,
   bonneD,
+  sensCle,
   romajiLigne,
   noteDial,
   finScene,
@@ -207,4 +208,18 @@ test('precedente : la réplique d’avant dans la scène, null pour la première
   assert.equal(precedente('d-konbini-03'), 'd-konbini-02');
   assert.equal(precedente('d-konbini-01'), null);
   assert.equal(precedente('inconnue'), null);
+});
+
+test('phrase clé d’une scène : son français, dit par toi si possible', () => {
+  assert.deepEqual(
+    SCENES.map(s => sensCle(s)),
+    [
+      'Bonjour (le matin) !',
+      'Enchanté(e) !',
+      'Merci beaucoup !',
+      'Bienvenue.',
+      'Vous êtes combien ?',
+      'C’est combien ?',
+    ],
+  );
 });

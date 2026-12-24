@@ -4,12 +4,24 @@
    toi à droite, traduites), Retiens (une carte par phrase clé), Réponds (les exercices, chacun avec son contexte).
    L'œil de la barre du haut cache romaji et français, pour se tester.
    Conception : docs/superpowers/specs/2026-12-23-dialogues-trois-temps-design.md. */
-import { bonneD, choisi, etapeDe, etapes, exo, ouvertes, precedente, romajiLigne, trou } from '../core/dialogues.js';
+import {
+  bonneD,
+  choisi,
+  etapeDe,
+  etapes,
+  exo,
+  ouvertes,
+  precedente,
+  romajiLigne,
+  sensCle,
+  trou,
+} from '../core/dialogues.js';
 import { ecrit, kanaPrix, morceaux, nombreKana } from '../core/nombres.js';
 import { hideRomaji } from '../core/reading.js';
 import { toks } from '../core/romaji.js';
 import { dialKey, sonD } from '../core/sound.js';
 import { S } from '../core/state.js';
+import { CH } from '../data/chemin.js';
 import { LIGNE, SCENE, SCENES, TD } from '../data/dialogues.js';
 import { ITEMS } from '../data/kana.js';
 import { TX } from '../data/prix.js';
@@ -42,6 +54,23 @@ function scenesV() {
   }).join('');
   return `<p class="lead">${ok ? TD.lead : TD.ferme}</p><div class="scs">${cartes}</div>`;
 }
+
+/** @typedef {import('../data/dialogues.js').Scene} Scene */
+/**
+ * Une scène posée dans le Parcours, après une unité : une carte à part, pour ne jamais passer pour une leçon de l'unité
+ * qui manque. Fermée comme dans la grille ; sceau quand elle est faite. @param {Scene} s @param {boolean} cur c'est son tour
+ */
+function halteV(s, cur) {
+  const n = S.scenes[s.id] ? S.scenes[s.id].n : 0;
+  return `<div class="halte${cur ? ' cur' : ''}"><button data-act="scene" data-id="${s.id}" ${ouvertes() ? '' : 'disabled'}>${cur ? `<span class="go">${CH.commencer}</span>` : ''}${ICONES[s.icone] || ''}<span class="ht"><small>${CH.dialogue}</small><b>${s.t}</b><span class="cle" lang="ja">${s.cle}</span></span>${n > 0 ? `${koiSeal(26)}<span class="vh">${TD.faite(n)}</span>` : ''}</button></div>`;
+}
+/** Accueil : la scène dont c'est le tour, à la place de la leçon ; la leçon suivante reste à un appui.
+ *  @param {Scene} s @param {import('../../types/hanko').Lesson} nx */
+const sceneHeroV = (s, nx) =>
+  `<article class="hero"><div class="hero-h"><p class="kick">${CH.dialogue}</p><p class="kick">${CH.rang(SCENES.indexOf(s) + 1, SCENES.length)}</p></div>
+  <h1>${s.t}</h1>
+  <div class="hero-s">${ICONES[s.icone] || ''}<p><b lang="ja">${s.cle}</b><span>${sensCle(s)}</span></p></div>
+  <div class="hero-a"><button class="btn ac" data-act="scene" data-id="${s.id}">${CH.jouer}</button><button class="btn gh" data-act="lesson" data-id="${nx.id}">${CH.leconSuivante}</button></div></article>`;
 
 /** Romaji d'une réplique, sauf si tous ses kana sont bien sus (règle de hideRomaji, réglage S.romaji). @param {string} j */
 const romajiVu = j => (hideRomaji(toks(j.replace(/[ 、。？]/g, ''))) ? '' : romajiLigne(j));
@@ -230,4 +259,4 @@ function saisV(id) {
   return `<div class="dsais"><h2>${TD.sais}</h2>${ls}</div>`;
 }
 
-export { jp, oeil, scenesV, sceneQV, saisV };
+export { jp, oeil, scenesV, sceneQV, saisV, halteV, sceneHeroV };

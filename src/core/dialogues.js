@@ -143,6 +143,15 @@ function bonneD(Q) {
   return Q.type === 'dsens' ? LIGNE[Q.c].f : LIGNE[Q.c].j;
 }
 
+/** Le français de la phrase clé d'une scène : dite par toi, sinon par l'autre ou dans une autre scène.
+ *  @param {import('../data/dialogues.js').Scene} s */
+function sensCle(s) {
+  const dite = [...s.lignes.filter(l => l.qui === 'toi'), ...s.lignes, ...Object.values(LIGNE)].find(
+    l => l.j === s.cle,
+  );
+  return dite ? dite.f : SENS[s.cle] || '';
+}
+
 /** Particules seules lues autrement qu'écrites. @type {Record<string, string>} */
 const PARTICULE = { は: 'wa', へ: 'e', を: 'o' };
 /** @type {Record<string, string>} */
@@ -198,6 +207,7 @@ export {
   etapeDe,
   choisi,
   bonneD,
+  sensCle,
   romajiLigne,
   noteDial,
   finScene,

@@ -1,13 +1,16 @@
 // @ts-check
-/* ---------- se repérer : les quatre étapes du parcours, la place d'une leçon, ce qui reste avant la suite ----------
+/* ---------- se repérer : les quatre étapes du parcours, la place d'une leçon, les scènes posées entre les unités, ce qui
+   reste avant la suite ----------
    Rien n'est gardé dans la sauvegarde : tout se calcule à partir des leçons (S.done) et des scènes (S.scenes) faites.
-   Conception : docs/superpowers/specs/2026-12-24-se-reperer-design.md. */
-import { SCENES } from '../data/dialogues.js';
+   Conception : docs/superpowers/specs/2026-12-24-se-reperer-design.md et 2026-12-24-un-seul-chemin-design.md. */
+import { HALTES } from '../data/chemin.js';
+import { SCENE, SCENES } from '../data/dialogues.js';
 import { LES, SL, UN, UNITS } from '../data/kana.js';
 import { nextLesson } from './progress.js';
 import { S } from './state.js';
 
-/** @typedef {import('../../types/hanko').Lesson} Lesson */
+/** @typedef {import('../../types/hanko').Lesson} Lesson @typedef {import('../../types/hanko').Unit} Unit */
+/** @typedef {import('../data/dialogues.js').Scene} Scene */
 /** @typedef {import('../data/chemin.js').Etape} Etape @typedef {import('../data/chemin.js').EtapeId} EtapeId */
 
 /** Étape où se range une leçon. @param {Lesson} l @returns {EtapeId} */
@@ -27,14 +30,37 @@ const sceneSuivante = () => SCENES.find(s => !jouee(s)) || null;
 /** Scènes pas encore jouées. */
 const scenesRestantes = () => SCENES.filter(s => !jouee(s)).length;
 
-/** Les quatre étapes, dans l'ordre. Parcours fini : les scènes qui restent sont l'étape en cours. @returns {Etape[]} */
+/** Scène posée après une unité, jamais comptée dans l'unité. @param {Unit} u @returns {Scene | null} */
+const sceneApres = u => SCENE[HALTES[u.id]] || null;
+/** La scène posée juste devant la prochaine leçon : l'unité de cette leçon n'est pas commencée. @param {Lesson} nx */
+const sceneDevant = nx => {
+  const i = UNITS.indexOf(nx.u);
+  return i > 0 && !nx.u.lessons.some(l => S.done[l.id]) ? sceneApres(UNITS[i - 1]) : null;
+};
+/**
+ * La scène dont c'est le tour, à proposer avant la prochaine leçon ; parcours fini, la première pas encore jouée.
+ * Finir cette leçon la saute : elle reste ouverte à sa place, sans être proposée de nouveau.
+ */
+function sceneDuTour() {
+  const nx = nextLesson();
+  if (!nx) return sceneSuivante();
+  const s = sceneDevant(nx);
+  return s && !jouee(s) ? s : null;
+}
+/** Leçon qui suit une scène jouée à sa place dans le parcours (null ailleurs). @param {string} id */
+function suiteScene(id) {
+  const nx = nextLesson();
+  return nx && sceneDevant(nx) === SCENE[id] ? nx : null;
+}
+
+/** Les quatre étapes, dans l'ordre où elles se finissent. Parcours fini : les scènes qui restent sont l'étape en cours. @returns {Etape[]} */
 function chemin() {
   const nx = nextLesson(),
     cur = nx ? etapeLecon(nx) : 'scenes';
   return [
     faites('base'),
-    { id: /** @type {const} */ ('scenes'), fait: SCENES.length - scenesRestantes(), total: SCENES.length },
     faites('phrases'),
+    { id: /** @type {const} */ ('scenes'), fait: SCENES.length - scenesRestantes(), total: SCENES.length },
     faites('kata'),
   ].map(e => ({
     ...e,
@@ -59,8 +85,8 @@ function finLecon(id, neuf) {
     ...e,
     reste,
     finie,
-    /** Les dialogues : ouverts par les bases, ou seule suite d'un parcours fini. */
-    scene: finie && (e.id === 'base' || !nx) ? sceneSuivante() : null,
+    /** Unité finie : la scène posée après elle ; parcours fini : la prochaine scène. */
+    scene: neuf && LES[id].u.lessons.every(l => S.done[l.id]) ? sceneDuTour() : null,
     /** Écriture de la prochaine leçon, et ses leçons qui restent. */
     autre:
       finie && e.id !== 'base' && nx
@@ -69,4 +95,4 @@ function finLecon(id, neuf) {
   };
 }
 
-export { chemin, finLecon, place, sceneSuivante, scenesRestantes };
+export { chemin, finLecon, place, sceneApres, sceneDuTour, sceneSuivante, scenesRestantes, suiteScene };

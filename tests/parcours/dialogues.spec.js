@@ -1,6 +1,7 @@
 // Dialogues (docs/superpowers/specs/2026-12-07-dialogues-design.md et 2026-12-23-dialogues-trois-temps-design.md) :
 // onglet, scènes en trois étapes (Découvre, Retiens, Réponds), exercices, révisions.
 import { test, expect } from '../helpers/hanko.js';
+import { etape } from '../helpers/joueur.js';
 import { REAL } from './_commun.js';
 
 test('son de secours : une réplique sans fichier est dite par la voix de l’appareil, sans « @ »', async ({ hanko }) => {
@@ -94,32 +95,6 @@ const espion = hanko =>
 const joue = page => page.evaluate(() => window.__joue);
 /** Fichier du son d'une réplique. */
 const fichier = id => 'audio/' + [...('@' + id)].map(c => c.codePointAt(0).toString(16)).join('-') + '.mp3';
-
-/** Répond à la question courante de la scène (juste, ou faux si son type est dans `faux`), puis continue. */
-async function etape(hanko, faux = new Set()) {
-  const page = hanko.page;
-  const Q = await hanko.run(H => {
-    const Q = H.ses.queue[H.ses.i];
-    return { ...Q, bon: H.dialogues.bonneD(Q) };
-  });
-  if (Q.type === 'dline' || Q.type === 'dkey') {
-    await page.locator('[data-act="dsuite"]').click();
-    return Q;
-  }
-  if (Q.type === 'dfill') {
-    const mot = faux.has('dfill')
-      ? Q.o.filter(x => !Q.bon.includes(x)).slice(0, 1)
-      : await hanko.run((H, m) => H.dialogues.decoupe(m), Q.bon);
-    for (const k of mot) await page.locator('.tile:enabled', { hasText: k }).first().click();
-    await page.locator('[data-act="tval"]').click();
-  } else {
-    const i = faux.has(Q.type) ? Q.o.findIndex(x => x !== Q.bon) : Q.o.indexOf(Q.bon);
-    await page.locator(`.opt[data-i="${i}"]`).click();
-  }
-  await expect(page.locator('.fb')).toBeVisible();
-  await page.locator('#nb').click();
-  return Q;
-}
 
 /** Ouvre une scène à l'étape voulue (0 Découvre, 1 Retiens, 2 Réponds). */
 async function scene(hanko, id, etape = 0, options) {
