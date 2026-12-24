@@ -16,7 +16,7 @@ test('stockage de la page vidé par iOS : la progression revient des préférenc
   hanko,
 }) => {
   const page = await appli(hanko, { prefs: { [CLE]: JSON.stringify(REAL) } });
-  await expect(page.locator('.figs .fig1 b').first()).toHaveText('15 / 224');
+  await expect(page.locator('.pas-n').first()).toHaveText('3 / 10');
   expect((await hanko.stored()).learned).toEqual(REAL.learned);
 });
 
@@ -24,7 +24,7 @@ test('chaque sauvegarde est recopiée dans les préférences ; préférences ill
   hanko,
 }) => {
   const page = await appli(hanko, { state: REAL, prefs: { [CLE]: '{"learned":' } });
-  await expect(page.locator('.figs .fig1 b').first()).toHaveText('15 / 224');
+  await expect(page.locator('.pas-n').first()).toHaveText('3 / 10');
   await hanko.run(H => H.addXp(7));
   expect(JSON.parse((await iphone(page)).prefs[CLE]).xp).toBe(REAL.xp + 7);
 });
@@ -33,10 +33,10 @@ test('iPhone lent à répondre : le jeu s’ouvre, puis la progression arrive ; 
   hanko,
 }) => {
   const page = await appli(hanko, { prefs: { [CLE]: JSON.stringify(REAL) }, lent: 4000 });
-  await expect(page.locator('.figs .fig1 b').first()).toHaveText('0 / 224');
+  await expect(page.locator('.pas-n').first()).toHaveText('0 / 10');
   await hanko.run(H => H.addXp(3)); // une sauvegarde avant que la copie soit lue
   expect(JSON.parse((await iphone(page)).prefs[CLE])).toEqual(REAL);
-  await expect(page.locator('.figs .fig1 b').first()).toHaveText('15 / 224', { timeout: 8000 });
+  await expect(page.locator('.pas-n').first()).toHaveText('3 / 10', { timeout: 8000 });
   const copie = JSON.parse((await iphone(page)).prefs[CLE]);
   expect(copie.learned).toEqual(REAL.learned);
   expect(copie.xp).toBe(REAL.xp);

@@ -4,6 +4,7 @@ import { sonQ } from '../core/particules.js';
 import { earKey, sonD } from '../core/sound.js';
 import { nouveau } from '../core/depart.js';
 import { precedente } from '../core/dialogues.js';
+import { nextLesson } from '../core/progress.js';
 import { S } from '../core/state.js';
 import { KS, ksP, loadKS } from '../draw/strokes.js';
 import { modelSVG } from '../draw/svg.js';
@@ -64,6 +65,23 @@ function replacer(touche, neuf) {
   if (!e) return;
   if (neuf) e.tabIndex = -1;
   e.focus({ preventScroll: true });
+}
+/** Parcours : le défilement qui place la leçon en cours un peu au-dessus du milieu de l'écran (en haut s'il est fini). */
+function yLecon() {
+  const c = app.querySelector('.stp.cur');
+  return c ? Math.max(0, Math.round(c.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.45)) : 0;
+}
+/** Défilement d'un onglet qui s'ouvre : où on l'avait laissé ; le Parcours, sur la leçon en cours quand elle a changé. */
+function yOnglet() {
+  if (ui.tab === 'path') {
+    const nx = nextLesson(),
+      id = nx ? nx.id : '';
+    if (ui.ici !== id) {
+      ui.ici = id;
+      return yLecon();
+    }
+  }
+  return ui.scroll[ui.tab] || 0; // le navigateur borne si l'onglet a raccourci
 }
 function render() {
   // L'écran affiché était un onglet : on retient sa position de défilement avant de le remplacer.
@@ -131,7 +149,7 @@ function render() {
   if (ui.view === 'rush') rPaint();
   const where = ui.view === 'home' ? `home:${ui.tab}` : ui.view;
   if (where !== ui.lastView) {
-    window.scrollTo(0, ui.view === 'home' ? ui.scroll[ui.tab] || 0 : 0); // le navigateur borne si l'onglet a raccourci
+    window.scrollTo(0, ui.view === 'home' ? yOnglet() : 0);
     ui.lastView = where;
   }
   // réglages d'un mode qui viennent de s'ouvrir : sa carte remonte sous l'en-tête s'ils dépassent de l'écran
@@ -183,4 +201,4 @@ function render() {
   replacer(touche, neuf);
 }
 
-export { app, render };
+export { app, render, yLecon };

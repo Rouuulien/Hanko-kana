@@ -11,6 +11,7 @@ const ui = {
   theme: '', // thème de mots ouvert dans la face Mots (src/data/themes.js) ; '' : la liste des thèmes
   trad: true, // dialogues : romaji et français affichés sous les bulles (œil), visibles au départ, non sauvegardé
   scroll: {}, // position de défilement de chaque onglet, retrouvée au retour (non sauvegardée)
+  ici: null, // leçon en cours quand le Parcours s'est ouvert : il se rouvre sur elle seulement si elle a changé (non sauvegardé)
   aide: {}, // aides repliées ouvertes (Tableau : sheet, Mots : wlong), gardées aux réaffichages (non sauvegardé)
   goalAutre: false, // Réglages : champ « Autre » de l'objectif du jour ouvert
   sceauNeuf: false, // objectif atteint pendant l'exercice : le sceau est pressé au prochain affichage de l'Accueil

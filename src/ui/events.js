@@ -35,7 +35,7 @@ import { reglerHeure, reglerRappel, reglerVibrations } from '../native/appareil.
 import { iphone } from '../native/pont.js';
 import { ui } from './app-state.js';
 import { BASE_AID, strokesOf } from './pad.js';
-import { app, render } from './render.js';
+import { app, render, yLecon } from './render.js';
 import { resetLabel } from './views.js';
 import { muteBtn, sfx } from './sounds.js';
 import { say } from './voice.js';
@@ -99,9 +99,10 @@ app.addEventListener('click', e => {
         ui.tab = 'train';
       } else {
         if (id === ui.tab && ui.view === 'home') {
-          ui.scroll[id] = 0; // toucher l'onglet déjà ouvert remonte en haut, et referme un thème de mots
+          // toucher l'onglet déjà ouvert remonte en haut (Parcours : à la leçon en cours), et referme un thème de mots
+          ui.scroll[id] = id === 'path' ? yLecon() : 0;
           if (id === 'words') ui.theme = '';
-          window.scrollTo(0, 0);
+          window.scrollTo(0, ui.scroll[id]);
         }
         ui.tab = id;
       }
