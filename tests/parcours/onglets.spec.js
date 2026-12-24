@@ -90,8 +90,8 @@ test('l’accueil se limite à la leçon, aux révisions et à la progression', 
   await expect(page.locator('header .brand')).toHaveText('Hanko');
   await expect(page.locator('header')).toContainText('jours de suite');
   await expect(page.locator('header .pill')).toHaveCount(0); // plus de pastilles flamme / XP du jour
-  for (const s of ['.hero', '.rev-n', '.figs', '.prog']) await expect(page.locator(s)).toBeVisible();
-  await expect(page.locator('.hero .kick')).toHaveText(/Leçon du jour/);
+  for (const s of ['.hero', '.rev-n', '.pas']) await expect(page.locator(s)).toBeVisible();
+  await expect(page.locator('.hero .kick')).toHaveText(['Hiragana · les bases', 'Leçon 4 sur 10']);
   for (const s of ['.unit', '.sheet', '.words', '.ents', '.seg']) await expect(page.locator(s)).toHaveCount(0);
 });
 
@@ -170,7 +170,11 @@ test('le défilement de chaque onglet est retrouvé', async ({ hanko }) => {
   await toucher('[data-act="lesson"][data-id="h-ta"]');
   await toucher('[data-act="quit"]');
   await expect.poll(y).toBe(y0);
-  await toucher('.tabbar [data-id="path"]'); // toucher l'onglet déjà ouvert remonte en haut
+  // toucher l'onglet déjà ouvert remonte en haut (le Parcours, lui, à la leçon en cours : reperes.spec.js)
+  await toucher('.tabbar [data-id="sheet"]');
+  await page.evaluate(() => window.scrollTo(0, 400));
+  await expect.poll(y).toBeGreaterThan(300);
+  await toucher('.tabbar [data-id="sheet"]');
   await expect.poll(y).toBe(0);
 });
 

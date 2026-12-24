@@ -67,6 +67,7 @@
   --pond-eye: light-dark(#6f7a74, #102220);
   --pond-shadow: light-dark(#1d282638, #00000090);
   --pond-scale: light-dark(#28282414, #00000030);
+  --h-top: calc(65px + env(safe-area-inset-top)); /* hauteur de l'en-tête .top, pour ce qui se colle dessous */
   --pond-veil: light-dark(#d9e4dff2, #102220db);
   /* Logo « La plaque de nuit » (docs/logo/guide.md) : plaque d'eau de nuit, couleur des cartes en sombre pour se détacher */
   --logo-plaque: light-dark(#102220, #172d2a);
@@ -346,9 +347,10 @@ button {
 }
 .hero-h {
   display: flex;
+  flex-wrap: wrap; /* unité et place de la leçon : l'une sous l'autre quand le texte grandit */
   justify-content: space-between;
   align-items: baseline;
-  gap: 12px;
+  gap: 2px 12px;
   font: var(--t-small);
   letter-spacing: var(--ls-small);
 }
@@ -427,50 +429,83 @@ button {
   padding: 0 18px;
   border-radius: var(--r-s);
 }
-.progress {
+/* « Ta progression » : quatre étapes, un sceau quand elle est finie */
+.pas {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-l);
+  padding: 18px 20px 8px;
+}
+@media (max-width: 380px) {
+  /* iPhone SE et mini : chaque étape tient sur une ligne avec son compte */
+  .pas {
+    padding-inline: 16px;
+  }
+}
+.pas h2 {
+  margin: 0 0 4px;
+  font: var(--t-label);
+  letter-spacing: var(--ls-label);
+  color: var(--mut);
+}
+.pas ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.pas li {
   display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  align-items: center;
   gap: 10px;
-  padding: 4px 2px 0;
+  padding: 11px 0;
+  border-top: 1px solid var(--line);
+}
+.pas li:first-child {
+  border-top: 0;
+}
+.pas i {
+  width: 24px;
+  height: 24px;
+  display: grid;
+}
+.pas .avenir i {
+  border: 1.5px dashed var(--mut);
+  border-radius: 50%;
+  opacity: 0.6;
+}
+.pas circle[class^='goal-ring'] {
+  stroke-width: 3.5;
+}
+/* le compte passe sous le nom de l'étape quand la ligne est trop courte, aligné sur lui */
+.pas li > div,
+.gpas p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 8px;
+}
+.pas b {
   font: var(--t-sec);
   letter-spacing: var(--ls-label);
+  font-weight: 500;
 }
-.prog {
-  height: 4px;
-  background: var(--sand);
-  overflow: hidden;
+.pas .avenir b {
+  color: var(--mut);
 }
-.prog i {
-  display: block;
-  height: 100%;
-  background: var(--sage);
+.pas .cur b {
+  font-weight: 600;
 }
-.figs {
-  /* grille stricte : colonnes séparées par des filets, chiffres et libellés alignés */
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(calc(var(--u) * 5), 1fr)); /* 4 colonnes, 2 quand le texte grandit */
-  border-top: 1px solid var(--line);
-  /* chaque chiffre a son filet à gauche : la grille est décalée du filet et de la marge, qu'on masque ; ainsi chaque
-     rangée commence au bord, quel que soit le nombre de colonnes */
-  margin-left: -11px;
-  clip-path: inset(0 0 0 11px);
-}
-.figs .fig1 {
-  border: 0;
-  border-left: 1px solid var(--line);
-  background: none;
-  padding: 10px 0 0 10px;
-  border-radius: 0;
-  display: grid;
-  align-content: start;
-  gap: 2px;
-}
-.figs .fig1 b {
-  font: 500 calc(var(--u) * 1.1875)/1 var(--f-ui); /* 19 px à la taille normale */
-  /* chiffres proportionnels : « 15 / 210 » tient dans sa colonne à 375 px (ces chiffres ne s'animent pas) */
-}
-.figs .fig1 span {
+.pas-n {
   font: var(--t-small);
   letter-spacing: var(--ls-small);
+  color: var(--mut);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.pas .cur .pas-n {
+  color: var(--ink);
 }
 .streak {
   font: var(--t-top);
@@ -508,7 +543,6 @@ button {
 }
 /* Voile sous les textes posés sur l'eau (relevé : tests/parcours/bassin.spec.js). Couleur de l'eau, bords fondus par
    l'ombre : invisible tant que Koï n'est pas dessous, il ne l'estompe que sous le texte. Partout ailleurs, Koï se voit. */
-.progress,
 .sl,
 .words > .lead,
 .words > .aide {
@@ -673,6 +707,29 @@ button {
   border-radius: var(--r-l);
   background: var(--card);
   border: 1px solid var(--line);
+}
+/* reste sous l'en-tête pendant qu'on défile son unité ; une bande à la couleur de l'eau, collée aussi, masque les kana
+   entre les deux (posée sur le Parcours et non sur chaque en-tête d'unité, où elle couperait Koï) */
+@media (min-height: 500px) {
+  .par::before {
+    content: '';
+    display: block;
+    position: sticky;
+    top: var(--h-top);
+    z-index: 3;
+    height: 8px;
+    margin-bottom: -8px;
+    background: var(--bg);
+  }
+  .uhead {
+    position: sticky;
+    top: calc(var(--h-top) + 8px);
+    z-index: 4;
+    box-shadow: var(--sh);
+  }
+  .stp {
+    scroll-margin-top: calc(var(--h-top) + 130px); /* au clavier, jamais sous les deux en-têtes */
+  }
 }
 .uhead.full {
   background: color-mix(in srgb, var(--ac) 10%, var(--card));
@@ -3170,6 +3227,26 @@ textarea {
 .gres .rfigs .fig1 span {
   font: var(--t-small);
   letter-spacing: var(--ls-small);
+}
+.gres .kick {
+  margin-bottom: -6px;
+}
+/* fin d'une leçon : où en est l'étape, au-dessus des trois chiffres */
+.gpas {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 8px;
+  padding: 0 10px 14px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--line);
+}
+.gpas p {
+  margin: 0;
+  font: var(--t-sec);
+  letter-spacing: var(--ls-label);
+}
+.gpas .ubar {
+  margin: 0;
 }
 .gmiss {
   align-self: stretch;

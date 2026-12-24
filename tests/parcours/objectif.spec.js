@@ -137,8 +137,8 @@ test('objectif atteint pendant un exercice : le sceau est pressé au retour à l
   await expect(carte(page).locator('.goal-stamp.neuf')).toHaveCount(0);
 });
 
-test('« Ta progression » : plus d’XP, trois chiffres', async ({ hanko }) => {
+test('« Ta progression » : plus d’XP, quatre étapes', async ({ hanko }) => {
   const page = (await hanko.open({ state: { learned: {}, goal: 10, xp: 500 } })).page;
-  await expect(page.locator('.figs .fig1')).toHaveCount(3);
-  await expect(page.locator('.figs')).not.toContainText('XP');
+  await expect(page.locator('.pas li')).toHaveCount(4);
+  await expect(page.locator('.pas')).not.toContainText('XP');
 });

@@ -2,6 +2,7 @@
 // changement d'écran, petits écrans (320 px : iPhone SE en affichage agrandi).
 import { createRequire } from 'node:module';
 import { test, expect } from '../helpers/hanko.js';
+import { finirQuiz } from '../helpers/joueur.js';
 import { REAL, ouvrir } from './_commun.js';
 
 const AXE = createRequire(import.meta.url).resolve('axe-core/axe.min.js');
@@ -120,6 +121,30 @@ test('aucune faute d’accessibilité sur les écrans du jeu', async ({ hanko })
   await page.locator('[data-act="bstart"]').click();
   await note('pinceau');
   expect(Object.fromEntries(Object.entries(vu).filter(([, f]) => f.length))).toEqual({});
+});
+
+test('aucune faute sur la fin d’une leçon et la fin d’une étape', async ({ hanko }) => {
+  await hanko.page.emulateMedia({ reducedMotion: 'reduce' });
+  const page = (await hanko.open({ state: { ...REAL, draw: false, ear: false } })).page;
+  for (const reste of [1, 0]) {
+    // il manque une leçon de plus que `reste` à « Hiragana · les bases »
+    await hanko.run((H, reste) => {
+      const l = H.UNITS[0].lessons;
+      H.S.done = Object.fromEntries(l.slice(0, l.length - reste - 1).map(x => [x.id, true]));
+      H.render();
+    }, reste);
+    await ouvrir(page, 'home');
+    await page.locator('.hero [data-act="lesson"]').click();
+    await page.locator('[data-act="go"]').first().click();
+    await hanko.run(H => {
+      H.ses.i = H.ses.queue.length - 1;
+      H.render();
+    });
+    await finirQuiz(hanko);
+    await expect(page.locator('.gpas')).toContainText(reste ? 'Encore 1 leçon avant les dialogues' : '10 / 10');
+    expect(await fautes(page), `reste ${reste}`).toEqual([]);
+    await page.locator('.gres [data-act="home"]').first().click();
+  }
 });
 
 test('après une réponse, le bouton Continuer annonce le résultat', async ({ hanko }) => {

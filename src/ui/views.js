@@ -1,7 +1,10 @@
 /* ---------- écrans : accueil, parcours, tableau, mots, fiches, quiz, résultats, réglages ---------- */
+import { chemin, finLecon, place, sceneSuivante, scenesRestantes } from '../core/chemin.js';
+import { ouvertes } from '../core/dialogues.js';
 import { allDone, ld, nextLesson, streak, testOpen, unlocked } from '../core/progress.js';
 import { canRead, hideRomaji, wordsWith } from '../core/reading.js';
 import { AIDE } from '../data/aide.js';
+import { CH } from '../data/chemin.js';
 import { DEP } from '../data/depart.js';
 import { TR } from '../data/entrainer.js';
 import { OBJ } from '../data/objectif.js';
@@ -11,7 +14,7 @@ import { TXT } from '../data/carte.js';
 import { appris, nextDue } from '../core/srs.js';
 import { aReviser, surMot } from '../core/vocab.js';
 import { S } from '../core/state.js';
-import { ITEMS, LES, TOTAL, UNITS, lineCue, unitItems } from '../data/kana.js';
+import { ITEMS, LES, UNITS, lineCue, unitItems } from '../data/kana.js';
 import { tipsFor } from '../data/notes.js';
 import { NOTIONS } from '../data/notions.js';
 import { PHRASE, PLECONS, TP } from '../data/particules.js';
@@ -105,9 +108,9 @@ function homeV() {
 }
 /** Accueil, parcours terminé : la prochaine scène à jouer, puis l'entraînement conseillé. @param {number} vus kana vus */
 function suiteV(vus) {
-  const reste = SCENES.filter(s => !(S.scenes[s.id] && S.scenes[s.id].n > 0));
-  if (!reste.length) return conseilV('h1', TR.fini(vus));
-  return `<article class="hero hero-t"><div class="hero-h"><p class="kick">${TR.fini(vus)}</p></div><h1>${TR.suite}</h1><p>${TR.scenes(reste.length, SCENES.length, reste[0].t)}</p><button class="btn ac" data-act="scene" data-id="${reste[0].id}">${TR.scene}</button></article>`;
+  const sc = sceneSuivante();
+  if (!sc) return conseilV('h1', TR.fini(vus));
+  return `<article class="hero hero-t"><div class="hero-h"><p class="kick">${TR.fini(vus)}</p></div><h1>${TR.suite}</h1><p>${TR.scenes(scenesRestantes(), SCENES.length, sc.t)}</p><button class="btn ac" data-act="scene" data-id="${sc.id}">${TR.scene}</button></article>`;
 }
 /** Onglet Accueil (maquette « Accueil clair ») : leçon du jour, révisions, progression compacte (Koï nage en fond : src/ui/pond.js). */
 function todayV() {
@@ -115,15 +118,12 @@ function todayV() {
     dus = aReviser(),
     due = dus.length,
     dm = dus.filter(x => x.mot).length,
-    sus = appris(),
-    nl = sus.length,
-    ms = sus.filter(c => S.learned[c].box >= 4).length;
-  const rw = WORDS.filter(w => canRead(w)).length;
-  const fig = (b, t) => `<div class="fig1"><b>${b}</b><span>${t}</span></div>`;
+    nl = appris().length,
+    pl = nx && place(nx);
   return `<section class="band"><div class="wrap today-g">
   ${
     nx
-      ? `<article class="hero"><div class="hero-h"><p class="kick">Leçon du jour</p></div>
+      ? `<article class="hero"><div class="hero-h"><p class="kick">${nx.u.t}</p><p class="kick">${CH.lecon(pl.n, pl.total)}</p></div>
   <h1>${nx.t}</h1>
   ${bigK(nx.notion ? [/** @type {string} */ (nx.g)] : nx.items.slice(0, 5))}
   <button class="btn ac" data-act="lesson" data-id="${nx.id}">Commencer la leçon</button></article>`
@@ -133,10 +133,24 @@ function todayV() {
   ${due ? `<button class="btn gh" data-act="review">Réviser</button>` : nl ? `<button class="btn gh" data-act="practice">Entraînement libre</button>` : ''}</div>
   ${motsDuJourV(due)}
   ${goalV()}
-  <div class="progress"><span class="mut">Ta progression</span><div class="prog"><i style="width:${Math.round((nl / TOTAL) * 100)}%"></i></div>
-  <div class="figs">${fig(`${nl} / ${TOTAL}`, 'kana vus')}${fig(ms, 'maîtrisés')}${fig(`${rw} / ${WORDS.length}`, 'mots lisibles')}</div></div>
+  ${etapesV()}
   </div></section>`;
 }
+/** Marque d'une étape : sceau Koï (finie), anneau (commencée), rond pointillé (à venir). @param {import('../data/chemin.js').Etape} e */
+const marque = e =>
+  e.etat === 'ok'
+    ? koiSeal(24)
+    : e.etat === 'avenir'
+      ? ''
+      : `<svg viewBox="0 0 24 24" aria-hidden="true"><circle class="goal-ring-f" cx="12" cy="12" r="10"/>${e.fait ? `<circle class="goal-ring-p" cx="12" cy="12" r="10" stroke-dasharray="${(2 * Math.PI * 10 * (e.fait / e.total)).toFixed(1)} 999" transform="rotate(-90 12 12)"/>` : ''}</svg>`;
+/** Carte « Ta progression » de l'Accueil : quatre étapes, dites en ce qu'on sait faire (src/core/chemin.js). */
+const etapesV = () =>
+  `<section class="pas"><h2>${CH.titre}</h2><ol role="list">${chemin()
+    .map(
+      e =>
+        `<li class="${e.etat}"${e.etat === 'cur' ? ' aria-current="step"' : ''}><i>${marque(e)}</i><div><b>${CH.etapes[e.id]}</b><span class="pas-n">${CH.compte(e)}</span>${e.etat === 'ok' ? `<span class="vh">${CH.faite}</span>` : ''}</div></li>`,
+    )
+    .join('')}</ol></section>`;
 /** Anneau de progression de l'objectif du jour (part `p` de 0 à 1). @param {number} p */
 const anneau = p =>
   `<svg class="goal-ring" viewBox="0 0 52 52" aria-hidden="true"><circle class="goal-ring-f" cx="26" cy="26" r="22"/><circle class="goal-ring-p" cx="26" cy="26" r="22" stroke-dasharray="${(2 * Math.PI * 22 * p).toFixed(1)} 999" transform="rotate(-90 26 26)"/></svg>`;
@@ -168,7 +182,7 @@ function goalV() {
 /** Onglet Parcours : les unités et leurs leçons. */
 function pathV() {
   const nx = nextLesson();
-  return `<section class="band"><div class="wrap">${UNITS.map(u => unitV(u, nx)).join('')}</div></section>`;
+  return `<section class="band par"><div class="wrap">${UNITS.map(u => unitV(u, nx)).join('')}</div></section>`;
 }
 const XS = [0, 52, 72, 52, 0, -52, -72, -52];
 function unitV(u, nx) {
@@ -448,15 +462,22 @@ function missV(c) {
     return `<button class="mk mkp" data-act="say" data-t="${dialKey(c)}"><span lang="ja">${LIGNE[c].j}</span><small>${LIGNE[c].f}</small></button>`;
   return `<button class="mk" data-act="say" data-t="${c}"><span lang="ja">${c}</span><small>${ITEMS[c] ? ITEMS[c].r : WORD[c].r}</small></button>`;
 }
+/** Fin d'une leçon : ce qui reste avant la suite, ou l'étape finie, au-dessus des trois chiffres. @param {ReturnType<typeof finLecon>} f */
+const gpasV = f =>
+  `<div class="gpas"><p><span>${f.finie ? CH.barre[f.id] : CH.encore(f.id, f.reste, ouvertes())}</span><span class="pas-n">${f.fait} / ${f.total}</span></p><div class="ubar"><i style="width:${Math.round((f.fait / f.total) * 100)}%"></i></div></div>`;
 function resV() {
   if (ui.ses.kind === 'mots') return motsFinV();
   const pc = Math.round(ui.ses.score * 100),
     k = ui.ses.kind,
     miss = [...ui.ses.miss],
     nl = k === 'lesson' ? nextLesson() : null,
-    nw = ui.ses.newWords || [];
-  const title =
-    k === 'lesson'
+    nw = ui.ses.newWords || [],
+    fl = k === 'lesson' ? finLecon(ui.ses.id, ui.ses.neuf) : null,
+    finie = !!fl && fl.finie, // cette leçon termine une étape du parcours
+    sc = fl && fl.scene;
+  const title = finie
+    ? CH.sais[fl.id]
+    : k === 'lesson'
       ? 'Leçon terminée'
       : k === 'test'
         ? ui.ses.pass
@@ -474,7 +495,9 @@ function resV() {
       ? `Il faut 80 % pour valider le test. Tu as ${pc} %.`
       : `${pc} % du premier coup · meilleure série ×${ui.ses.best} · +${ui.ses.xp} XP`;
   let talk;
-  if (nw.length)
+  if (sc) talk = CH.ouverts(scenesRestantes(), SCENES.length, sc.t);
+  else if (fl && fl.autre) talk = CH.suite(fl.autre.s, fl.autre.n);
+  else if (nw.length)
     talk = `Nouveau ! Tu peux maintenant lire :<br>${nw
       .slice(0, 4)
       .map(w => wordHTML(w))
@@ -507,11 +530,11 @@ function resV() {
   if (allDone() && k === 'lesson' && !nl) talk = 'Tu as vu tous les kana, bravo ! Tes révisions feront le reste.';
   return `<div class="gres"><div class="gres-top"><button class="x" data-act="home" aria-label="Fermer">${CLOSE}</button></div>
   <div class="stamp ${ui.ses.pass ? 'on' : 'off'}">${ui.ses.pass ? koiSeal(96) : `<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="currentColor" stroke-width="6"/><circle cx="60" cy="60" r="43" fill="none" stroke="currentColor" stroke-width="2"/><text x="60" y="78" text-anchor="middle" font-size="52" fill="currentColor">再</text></svg>`}</div>
-  <h1>${title}</h1>${k === 'test' && !ui.ses.pass ? `<p class="gsub">${sub}</p>` : ''}
-  <div class="rfigs"><div class="fig1"><b>${pc} %</b><span>du premier coup</span></div><div class="fig1"><b>×${ui.ses.best}</b><span>meilleure série</span></div><div class="fig1"><b>+${ui.ses.xp}</b><span>XP</span></div></div>
+  ${finie ? `<p class="kick">${CH.finie}</p>` : ''}<h1>${title}</h1>${k === 'test' && !ui.ses.pass ? `<p class="gsub">${sub}</p>` : ''}
+  <div class="rfigs">${fl && (fl.reste || finie) ? gpasV(fl) : ''}<div class="fig1"><b>${pc} %</b><span>du premier coup</span></div><div class="fig1"><b>×${ui.ses.best}</b><span>meilleure série</span></div><div class="fig1"><b>+${ui.ses.xp}</b><span>XP</span></div></div>
   ${k === 'scene' ? saisV(ui.ses.id) : miss.length ? `<div class="gmiss"><p>À retravailler</p><div class="mrow">${[...new Set(miss.map(missV))].join('')}</div></div>` : ''}
   <p class="lead">${talk}</p>
-  <div class="gacts">${nl ? `<button class="btn ac" data-act="lesson" data-id="${nl.id}">Leçon suivante</button>` : ''}${k === 'test' && !ui.ses.pass ? `<button class="btn ac" data-act="test" data-id="${ui.ses.id}">Retenter</button>` : ''}${k === 'duel' ? '<button class="btn ac" data-act="dstart">Rejouer</button>' : ''}${k === 'part' ? '<button class="btn ac" data-act="pstart">Rejouer</button>' : ''}${k === 'scene' ? `<button class="btn ac" data-act="scene" data-id="${ui.ses.id}" data-n="2">${TD.rejouer}</button><button class="btn gh" data-act="dautres">${TD.autres}</button>` : '<button class="btn gh" data-act="home">Retour</button>'}</div></div>`;
+  <div class="gacts">${sc ? `<button class="btn ac" data-act="scene" data-id="${sc.id}">${scenesRestantes() === SCENES.length ? CH.premiere : CH.prochaine}</button>` : ''}${nl ? `<button class="btn ${sc ? 'gh' : 'ac'}" data-act="lesson" data-id="${nl.id}">Leçon suivante</button>` : ''}${k === 'test' && !ui.ses.pass ? `<button class="btn ac" data-act="test" data-id="${ui.ses.id}">Retenter</button>` : ''}${k === 'duel' ? '<button class="btn ac" data-act="dstart">Rejouer</button>' : ''}${k === 'part' ? '<button class="btn ac" data-act="pstart">Rejouer</button>' : ''}${k === 'scene' ? `<button class="btn ac" data-act="scene" data-id="${ui.ses.id}" data-n="2">${TD.rejouer}</button><button class="btn gh" data-act="dautres">${TD.autres}</button>` : sc && nl ? '' : '<button class="btn gh" data-act="home">Retour</button>'}</div></div>`;
 }
 
 /** Section « Objectif du jour » des Réglages : choix, « Autre » (champ en minutes), « Aucun ». */

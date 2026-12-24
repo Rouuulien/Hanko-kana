@@ -200,7 +200,7 @@ for (const [label, raw] of [
       expect(typeof S[k] === 'object' && S[k] !== null && !Array.isArray(S[k]), k).toBe(true);
     if (raw.done) expect(S.done).toEqual({ 'h-a': true });
     if (raw.learned && !Array.isArray(raw.learned)) expect(S.learned).toEqual(raw.learned);
-    await expect(hanko.page.locator('.figs .fig1')).toHaveCount(3); // accueil affiché (l'XP n'y est plus, elle reste dans S)
+    await expect(hanko.page.locator('.pas li')).toHaveCount(4); // accueil affiché (l'XP n'y est plus, elle reste dans S)
     expect(errors).toEqual([]);
   });
 }

@@ -31,7 +31,6 @@ export const GRANDS = [
   '.tf input',
   // chiffres
   '.fig1 b',
-  '.figs .fig1 b',
   '.rev-n',
   '.nv-n', // le même carré chiffré, pour les nouveaux mots
   '.big-n',

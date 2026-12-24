@@ -35,12 +35,10 @@ test('la vraie sauvegarde est relue à l’identique', async ({ hanko }) => {
   );
 });
 
-test('accueil sur la vraie sauvegarde : chiffres affichés', async ({ hanko }) => {
+test('accueil sur la vraie sauvegarde : étapes affichées', async ({ hanko }) => {
   await hanko.open({ state: REAL });
-  const figs = await hanko.page.locator('.figs .fig1 b').allTextContents();
-  const words = await hanko.run(H => H.WORDS.filter(w => H.canRead(w)).length);
   // l'XP n'est plus affichée (objectif du jour) ; elle reste dans la sauvegarde
-  expect(figs).toEqual(['15 / 224', '0', `${words} / ${await hanko.run(H => H.WORDS.length)}`]);
+  await expect(hanko.page.locator('.pas-n')).toHaveText(['3 / 10', '6 scènes', '17 leçons', '25 leçons']);
   expect(await hanko.run(H => H.S.xp)).toBe(500);
   await expect(hanko.page.locator('.rev-n')).toHaveText('0');
   await expect(hanko.page.locator('.hero h1')).toHaveText('Ligne T'); // leçon suivante : h-ta

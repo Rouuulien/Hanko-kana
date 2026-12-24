@@ -109,12 +109,12 @@ test('aucun texte hors échelle : les deux pages de la carte d’un kana', async
   expect(await horsEchelle(page), 'Mémo').toEqual([]);
 });
 
-test('à 320 px, onglets, chiffres, étapes et cases du Tableau ne débordent pas', async ({ hanko }) => {
+test('à 320 px, onglets, comptes, étapes et cases du Tableau ne débordent pas', async ({ hanko }) => {
   const page = (await hanko.open({ state: REAL })).page;
   await page.setViewportSize({ width: 320, height: 640 });
   const debords = () =>
     page.evaluate(() =>
-      [...document.querySelectorAll('.tabbar button, .sl, .cell small, .figs .fig1')]
+      [...document.querySelectorAll('.tabbar button, .sl, .cell small, .pas-n')]
         .filter(e => e.checkVisibility() && e.scrollWidth > e.clientWidth + 1)
         .map(e => `${e.className} « ${e.textContent.trim().slice(0, 16)} » ${e.scrollWidth}>${e.clientWidth}`),
     );
@@ -126,15 +126,13 @@ test('à 320 px, onglets, chiffres, étapes et cases du Tableau ne débordent pa
   for (const [k, v] of Object.entries(vus)) expect(v, k).toEqual([]);
 });
 
-test('à 375 px (iPhone SE et mini), les chiffres de « Ta progression » tiennent dans leur colonne', async ({
+test('à 375 px (iPhone SE et mini), chaque étape de « Ta progression » tient sur une ligne avec son compte', async ({
   hanko,
 }) => {
   const page = (await hanko.open({ state: REAL })).page;
   await page.setViewportSize({ width: 375, height: 667 });
-  const debords = await page.evaluate(() =>
-    [...document.querySelectorAll('.figs .fig1')]
-      .filter(e => e.scrollWidth > e.clientWidth)
-      .map(e => `« ${e.querySelector('b').textContent} » ${e.scrollWidth}>${e.clientWidth}`),
+  const hauteurs = await page.evaluate(() =>
+    [...document.querySelectorAll('.pas li > div')].map(d => d.clientHeight < 1.6 * d.querySelector('b').clientHeight),
   );
-  expect(debords).toEqual([]);
+  expect(hauteurs).toEqual([true, true, true, true]);
 });

@@ -337,6 +337,7 @@ function finish() {
   let pass = true;
   if (ui.ses.kind === 'lesson') {
     const before = new Set(WORDS.filter(w => canRead(w)).map(w => w.j));
+    ui.ses.neuf = !S.done[ui.ses.id]; // première fois : elle peut terminer une étape
     S.done[ui.ses.id] = true;
     for (const c of ui.ses.items) if (!S.learned[c]) S.learned[c] = { box: 1, due: Date.now() + IV[1] };
     ui.ses.xp += 10;
