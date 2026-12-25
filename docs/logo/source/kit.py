@@ -115,10 +115,12 @@ def decoupe(sujet, clip):
     return out
 def poly_path(pts): return 'M' + 'L'.join(f'{f(x)} {f(y)}' for x, y in pts) + 'Z'
 
-def plaque(disc, ligne, koi, taches=None, petit=False):
-    """Plaque complète (petit=False) ou version des petites tailles (disque, bord épais, Koï seule)."""
+def plaque(disc, ligne, koi, taches=None, petit=False, vide=False):
+    """Plaque complète (petit=False) ou version des petites tailles (disque, bord épais, Koï seule).
+    vide : la plaque sans Koï, ondes refermées (l'ouverture de l'appli, quand Koï l'a quittée)."""
     if petit: fin, queue, polys = koi_geom(126, 132, 32, 0.95)
     else: fin, queue, polys = koi_geom(126, 132, 32, 0.86)
+    if vide: polys = [[(-9999, -9999), (-9998, -9999), (-9998, -9998)]]
     ecart = 7.5
     b = [f'<circle cx="128" cy="128" r="127" fill="{disc}"/>']
     if petit:
@@ -136,6 +138,7 @@ def plaque(disc, ligne, koi, taches=None, petit=False):
             for a, z in libre(r, 2, [(-160 + d, -30 + d), (20 + d, 150 + d)], polys, ecart):
                 ondes += bande(r, 2, a, z)
         b.append(f'<path d="{ondes}" fill="{ligne}"/>')
+    if vide: return ''.join(b)
     k = ''.join(f'<path transform="{mat_svg(fin)}" d="{d}"/>' for d in (CORPS, NAG_G, NAG_D)) + f'<path transform="{mat_svg(queue)}" d="{QUEUE}"/>'
     b.append(f'<g fill="{koi}">{k}</g>')
     if taches:
@@ -183,8 +186,11 @@ open(f'{K}/svg/icon-ios.svg', 'w').write(
     f'<rect width="512" height="512" fill="{JADE}"/>\n<g transform="translate(256 256) scale(1.68) translate(-128 -128)">{plaque(d, l, k, t)}</g>\n</svg>\n')
 open(f'{K}/svg/favicon.svg', 'w').write(svg(plaque(d, l, k, t, petit=True)))
 # sceau de l'en-tête (src/ui/logo.js) : version des petites tailles, couleurs remplacées par des classes CSS
-seau = plaque('@d', '@l', '@k', '@t', petit=True)
-for marque, cls in (('@d', 'logo-d'), ('@l', 'logo-l'), ('@k', 'logo-k'), ('@t', 'logo-t')):
-    seau = seau.replace(f'fill="{marque}"', f'class="{cls}"')
-open(f'{K}/svg/sceau.txt', 'w').write(seau)
+def classes(s):
+    for marque, cls in (('@d', 'logo-d'), ('@l', 'logo-l'), ('@k', 'logo-k'), ('@t', 'logo-t')):
+        s = s.replace(f'fill="{marque}"', f'class="{cls}"')
+    return s
+open(f'{K}/svg/sceau.txt', 'w').write(classes(plaque('@d', '@l', '@k', '@t', petit=True)))
+# ouverture de l'appli : la plaque complète (index.html), puis la même sans Koï (src/ui/logo.js)
+open(f'{K}/svg/ouverture.txt', 'w').write(classes(plaque('@d', '@l', '@k', '@t')) + '\n' + classes(plaque('@d', '@l', '@k', vide=True)) + '\n')
 print('ok')

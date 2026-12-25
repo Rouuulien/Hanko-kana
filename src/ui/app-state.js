@@ -23,6 +23,7 @@ const ui = {
   aidAnim: false,
   PAD: null, // aide animée au prochain affichage, zone de dessin montée
   card: null, // carte d'un kana (src/ui/kanacard.js) : { c, state: 'ready' | 'open' | 'closing' }, ou null
+  ouvre: false, // ouverture animée en cours (src/ui/ouverture.js) : l'écran affiché est encore caché
   bs: null,
   rs: null, // partie de Pinceau, partie de Rafale
 };

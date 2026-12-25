@@ -60,6 +60,11 @@ final class CapturesUITests: XCTestCase {
         add(a)
     }
 
+    /// Première ouverture de la journée : Koï fait le tour de l'écran, et un appui pendant ce temps ne fait que le passer.
+    private func finOuverture() {
+        Thread.sleep(forTimeInterval: 5)
+    }
+
     private func capture(_ nom: String) {
         Thread.sleep(forTimeInterval: 2) // fin des animations
         let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
@@ -119,6 +124,7 @@ final class CapturesUITests: XCTestCase {
         let debutant = element("Je débute")
         if debutant.waitForExistence(timeout: 120) {
             attendrePeint(depuis: debut, "premier-lancement")
+            finOuverture()
             capture("premier-lancement")
             debutant.tap()
             toucher("Quitter")
@@ -142,6 +148,8 @@ final class CapturesUITests: XCTestCase {
 
     func test2RappelQuotidien() {
         app.launch()
+        _ = attendre("Réglages")
+        finOuverture()
         toucher("Réglages")
         let rappel = attendre("Rappel quotidien")
         rappel.tap()
@@ -164,6 +172,7 @@ final class CapturesUITests: XCTestCase {
             app.launch()
             _ = attendre("Commencer la leçon")
             attendrePeint(depuis: debut, "captures")
+            finOuverture()
             if element("12 jours de suite").waitForExistence(timeout: 20) { break }
         }
         _ = attendre("12 jours de suite", 5) // la progression relue dans les préférences

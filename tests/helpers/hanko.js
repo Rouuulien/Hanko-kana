@@ -32,13 +32,26 @@ export const test = base.extend({
       page,
       /** Ouvre le jeu. `state` : objet écrit dans localStorage avant le chargement (ou chaîne brute).
        *  Sans `state` : quelqu'un qui débute et a déjà choisi son point de départ ; `neuf: true` : toute première ouverture.
+       *  `ouverture: true` : première ouverture de la journée, avec le tour de Koï (sinon l'appli s'ouvre directement).
        *  `supabase: { session, remote }` ou `claude: { remote }` : faux service de sauvegarde en ligne. */
-      async open({ state, neuf = false, now = T0, seed = 42, hook = true, supabase, claude, path } = {}) {
+      async open({
+        state,
+        neuf = false,
+        ouverture = false,
+        now = T0,
+        seed = 42,
+        hook = true,
+        supabase,
+        claude,
+        path,
+      } = {}) {
         if (state === undefined && !neuf) state = { learned: {}, depart: 'zero' };
         await page.clock.setFixedTime(now);
         if (supabase) await page.addInitScript(fauxSupabase, supabase);
         if (claude) await page.addInitScript(fauxClaude, claude);
         await page.addInitScript(seedRandom, seed);
+        if (!ouverture)
+          await page.addInitScript(() => localStorage.setItem('hanko-kana-ouverture', new Date().toDateString()));
         if (state !== undefined) {
           await page.addInitScript(
             ([k, v]) => {
