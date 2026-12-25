@@ -146,7 +146,7 @@ function render() {
     neuf = !!ui.shot && ['view', 'tab', 'step'].some(k => ui.shot[k] !== shot[k]);
   const ouvreReglages = !!ui.train && (!ui.shot || ui.shot.train !== ui.train || ui.shot.tab !== ui.tab);
   enter(transitionFor(ui.shot, shot));
-  showPond(ui.view === 'home'); // Koï nage derrière les onglets, pas en leçon, en jeu ni en réglages
+  showPond(ui.view === 'home' || ui.ouvre); // Koï nage derrière les onglets, pas en leçon, en jeu ni en réglages
   ui.shot = shot;
   if (ui.view === 'rush') rPaint();
   const where = ui.view === 'home' ? `home:${ui.tab}` : ui.view;

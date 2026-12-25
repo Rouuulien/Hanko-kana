@@ -36,6 +36,8 @@ export async function buildClaude({ root = process.cwd(), out = join(root, 'dist
   // politique de contenu du site : elle refuserait le code en ligne ; claude.ai applique la sienne
   html = html.replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/, '');
   swap('<link rel="stylesheet" href="styles.css">', `<style>\n${css}</style>`);
+  const avant = readFileSync(join(root, 'src/ouverture.js'), 'utf8');
+  swap('<script src="src/ouverture.js"></script>', `<script>\n${avant}</script>`);
   swap('<script type="module" src="src/main.js"></script>', `<script type="module">\n${js}</script>`);
   rmSync(out, { recursive: true, force: true });
   mkdirSync(join(out, 'icons'), { recursive: true });

@@ -31,3 +31,11 @@ test('la plaque occupe 69 % des icônes masquables et 84 % de l’icône iOS', (
     /translate\(256 256\) scale\(1\.68\) translate\(-128 -128\)/,
   );
 });
+
+test('la plaque de l’ouverture vient du générateur du logo, avec et sans Koï', () => {
+  const [plaque, vide] = readFileSync(ROOT + 'docs/logo/svg/ouverture.txt', 'utf8').split('\n');
+  assert.ok(readFileSync(ROOT + 'index.html', 'utf8').includes(`<svg viewBox="0 0 256 256">${plaque}</svg>`));
+  assert.ok(readFileSync(ROOT + 'src/ui/logo.js', 'utf8').includes(`'${vide}'`));
+  assert.match(plaque, /class="logo-k"/);
+  assert.doesNotMatch(vide, /logo-[kt]/);
+});

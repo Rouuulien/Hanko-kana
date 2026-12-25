@@ -11,6 +11,7 @@ import { natif } from './native/pont.js';
 import { startActif } from './ui/actif.js';
 import { ui } from './ui/app-state.js';
 import { bindCard } from './ui/kanacard.js';
+import { ouvrir } from './ui/ouverture.js';
 import { render } from './ui/render.js';
 loadLocal();
 if (natif) {
@@ -30,6 +31,7 @@ bindUI({
   },
 });
 render();
+ouvrir(); // première ouverture de la journée : Koï quitte la plaque du logo ; sinon la plaque s'en va
 bindCard(document.getElementById('app'));
 startActif(); // temps actif de l'objectif du jour
 cloudInit();

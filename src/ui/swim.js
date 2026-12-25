@@ -91,12 +91,16 @@ function noise(r, fmin, fmax) {
  * @property {number} beat battement de queue (0-1)
  * @property {number} spread ouverture des nageoires pectorales (0 plaquées, 1 ouvertes)
  * @property {number} deep hauteur dans l'eau (0 près du fond, 1 près de la surface)
+ * @property {number} ombre force de l'ombre au fond (1, sauf quand Koï quitte la plaque : src/ui/tour.js)
  * @property {string} mode allure : cruise, lazy, burst, glide ou hover
  * @property {Float64Array} chain colonne de base (px), articulations [x0, y0, x1, y1, …] ; milieu en chain[N]
  */
 
+/** Taille de Koï dans le bassin (px par unité de dessin). */
+const K = 0.88;
+
 /** Nouvelle Koï, quelque part vers le milieu d'une fenêtre W × H. @returns {Swim} */
-function createSwim({ W, H, seed = 1, k = 0.88 }) {
+function createSwim({ W, H, seed = 1, k = K }) {
   const r = rng(seed);
   const st = {
     k,
@@ -113,6 +117,7 @@ function createSwim({ W, H, seed = 1, k = 0.88 }) {
     beat: 0.4,
     spread: 0.5,
     deep: 0.5,
+    ombre: 1,
     turn: 0,
     mode: 'cruise',
     left: 4,
@@ -165,9 +170,11 @@ function stepSwim(st, dt, W, H) {
     st.W = W;
     st.H = H;
   }
-  const k = st.k,
-    BL = B * k,
-    seg = SEG * k;
+  // Koï sort du tour d'ouverture (src/ui/tour.js), parfois en plein élan : elle finit de grandir et freine.
+  if (st.k < K) st.k = Math.min(K, st.k + dt);
+  if (st.ombre < 1) st.ombre = Math.min(1, st.ombre + 2 * dt);
+  const BL = B * st.k;
+  if (st.v > 0.75 * BL) st.v = Math.max(0.75 * BL, st.v * Math.exp(-dt / 0.08));
   st.t += dt;
   if ((st.left -= dt) <= 0) {
     st.mode = pick(st, NEXT[st.mode]);
@@ -226,7 +233,13 @@ function stepSwim(st, dt, W, H) {
   st.spread += (clamp(1.15 - st.v / (0.42 * BL), 0.05, 1) - st.spread) * (1 - Math.exp(-dt / 0.8));
   st.deep = 0.5 + 0.5 * st.depth(st.t);
 
-  // Colonne de base : chaque articulation suit la précédente, dans la limite de la raideur.
+  suivre(st);
+}
+
+/** Colonne de base : le museau est en (x, y), cap a ; chaque articulation suit la précédente, dans la limite de la
+ *  raideur. @param {Swim} st */
+function suivre(st) {
+  const seg = SEG * st.k;
   const c = st.chain;
   c[0] = st.x;
   c[1] = st.y;
@@ -276,7 +289,7 @@ function spineOf(st) {
 
 /** Pose immobile (« Réduire les animations ») : Koï au repos dans le bas de la fenêtre, tête vers le haut à gauche,
  *  corps à peine courbé, nageoires ouvertes. @returns {Swim} */
-function restSwim(W, H, k = 0.88) {
+function restSwim(W, H, k = K) {
   const st = createSwim({ W, H, seed: 1, k });
   st.x = 0.6 * W;
   st.y = 0.68 * H;
@@ -306,4 +319,4 @@ function bend(sp, k, pts, out, ox, oy) {
   return out;
 }
 
-export { B, KW, N, SEG, bend, createSwim, restSwim, spineOf, stepSwim };
+export { B, K, KW, N, SEG, bend, createSwim, lay, restSwim, spineOf, stepSwim, suivre };

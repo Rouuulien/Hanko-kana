@@ -67,6 +67,7 @@
   --pond-eye: light-dark(#6f7a74, #102220);
   --pond-shadow: light-dark(#1d282638, #00000090);
   --pond-scale: light-dark(#28282414, #00000030);
+  --pond-rond: light-dark(#ffffffd9, #dfe9e44d);
   --h-top: calc(65px + env(safe-area-inset-top)); /* hauteur de l'en-tête .top, pour ce qui se colle dessous */
   --pond-veil: light-dark(#d9e4dff2, #102220db);
   /* Logo « La plaque de nuit » (docs/logo/guide.md) : plaque d'eau de nuit, couleur des cartes en sombre pour se détacher */
@@ -129,6 +130,7 @@
     --pond-eye: #6f7a74;
     --pond-shadow: #1d282638;
     --pond-scale: #28282414;
+    --pond-rond: #ffffffd9;
     --pond-veil: #d9e4dff2;
     --logo-plaque: #102220;
     --shade: rgb(16 34 32 / 0.38);
@@ -156,6 +158,7 @@
       --pond-eye: #102220;
       --pond-shadow: #00000090;
       --pond-scale: #00000030;
+      --pond-rond: #dfe9e44d;
       --pond-veil: #102220db;
       --logo-plaque: #172d2a;
       --shade: rgb(0 0 0 / 0.55);
@@ -574,6 +577,115 @@ button {
   top: 0;
   left: 0;
   overflow: visible;
+}
+/* Ouverture (src/ouverture.js, src/ui/ouverture.js) : la plaque du logo, posée dans index.html, s'affiche avant le code.
+   Même taille et même place que l'écran de lancement de l'appli iPhone. Le reste de la journée (sans .premiere), elle
+   n'apparaît que si l'appli tarde. Sous Koï (z-index -2), dont le bassin est à -1. */
+#plaque {
+  position: fixed;
+  z-index: -2;
+  left: calc(50% - 64px);
+  top: calc(50% - 64px);
+  width: 128px;
+  height: 128px;
+  pointer-events: none;
+  animation: tr-fade 0.3s ease 0.7s backwards;
+}
+.premiere #plaque,
+.natif #plaque,
+.eveil #plaque {
+  animation: none;
+}
+#plaque svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+#plaque .logo-k,
+#plaque .logo-t {
+  transition: opacity 0.22s ease;
+}
+#plaque.part .logo-k,
+#plaque.part .logo-t {
+  opacity: 0;
+}
+.plaque-v {
+  opacity: 0;
+  transition: opacity 0.7s ease 0.25s;
+}
+.vide .plaque-v {
+  opacity: 1;
+}
+.premiere #app {
+  opacity: 0;
+}
+.premiere .pond {
+  animation: tr-fade 0.2s ease;
+}
+/* l'Accueil apparaît (fondu seul sur #app : un déplacement décrocherait la barre d'onglets), la plaque se range */
+.eveil #app {
+  animation: tr-fade 0.55s ease 0.1s backwards;
+}
+.eveil .tabv {
+  animation: monte 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) 0.1s backwards;
+}
+.eveil #plaque {
+  opacity: 0;
+  transform: translate(var(--x, 0), var(--y, 0)) scale(var(--e, 1));
+  transition:
+    transform 0.65s cubic-bezier(0.55, 0, 0.2, 1),
+    opacity 0.12s linear 0.58s;
+}
+/* un appui : l'écran est là en un cinquième de seconde */
+.vite #app,
+.vite .tabv {
+  animation-duration: 0.2s;
+  animation-delay: 0s;
+}
+.vite #plaque {
+  transition-duration: 0.25s, 0.1s;
+  transition-delay: 0s, 0.15s;
+}
+@keyframes monte {
+  from {
+    transform: translateY(14px);
+  }
+}
+.ronds {
+  position: fixed;
+  z-index: -2;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.ronds i {
+  position: absolute;
+  width: calc(2 * var(--r));
+  height: calc(2 * var(--r));
+  margin: calc(-1 * var(--r)) 0 0 calc(-1 * var(--r));
+  border: 2px solid var(--pond-rond);
+  border-radius: 50%;
+  opacity: 0;
+  animation: rond 1.5s cubic-bezier(0.2, 0.6, 0.35, 1);
+}
+@keyframes rond {
+  from {
+    transform: scale(0.12);
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+.passer {
+  position: fixed;
+  z-index: 60;
+  inset: 0;
+  touch-action: none;
 }
 /* Voile sous les textes posés sur l'eau (relevé : tests/parcours/bassin.spec.js). Couleur de l'eau, bords fondus par
    l'ombre : invisible tant que Koï n'est pas dessous, il ne l'estompe que sous le texte. Partout ailleurs, Koï se voit. */

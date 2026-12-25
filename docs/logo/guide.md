@@ -71,6 +71,7 @@ Autour du symbole, garder au moins la largeur du bord, rivets compris : 22 sur 2
 ## Où le logo apparaît dans l'appli
 
 - **Icône d'appli, favicon et sceau de l'en-tête (Accueil) :** la plaque de nuit.
+- **Ouverture de l'appli :** la plaque de nuit complète, 128 px au centre, comme l'écran de lancement de l'appli iPhone. À la première ouverture de la journée, Koï la quitte et les ondes se referment (`ouverture.txt` : la plaque avec Koï pour `index.html`, puis sans elle pour `src/ui/logo.js`).
 - **Tampon de fin de leçon :** le sceau Koï rouge (`koiSeal`, `src/ui/koi.js`). C'est le hanko qu'on presse quand on réussit, donc il reste un tampon.
 
 ## Limites
